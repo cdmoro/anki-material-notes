@@ -85,7 +85,7 @@ body.card {
   padding: var(--note-padding);
 }
 
-.note.front > .body.center {
+.note.front > .body.front-content {
   padding-inline: calc(var(--note-padding) + 8px);
 }
 
