@@ -16,7 +16,7 @@ export default defineConfig({
     siteTitle: 'Material Notes',
     nav: [
       { text: 'Home', link: '/' },
-      { text: 'Demos', link: '/demos' },
+      { text: 'Demos', link: '/demos/' },
       { text: 'Card styling', link: '/card-styling' },
       { text: 'Multiple Choice', link: '/multiple-choice' },
     ],
@@ -26,7 +26,7 @@ export default defineConfig({
           text: 'Get started',
           items: [
             { text: 'Overview', link: '/' },
-            { text: 'Interactive demos', link: '/demos' },
+            { text: 'Interactive demos', link: '/demos/' },
           ],
         },
         {
@@ -34,6 +34,7 @@ export default defineConfig({
           items: [
             { text: 'Card styling', link: '/card-styling' },
             { text: 'Multiple Choice', link: '/multiple-choice' },
+            { text: 'Multiple Choice settings', link: '/multiple-choice-settings' },
             { text: 'Style tags', link: '/style-tags' },
           ],
         },

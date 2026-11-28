@@ -1,3 +1,4 @@
+(function initializeMaterialNotesDemo() {
 const card = document.querySelector(".card");
 const examples = document.querySelectorAll(".card-example");
 const notes = document.querySelectorAll(".card-example .note");
@@ -63,7 +64,9 @@ function showSelectedExample() {
     });
 }
 
-exampleSelect.value = readPreference(keys.example) ?? exampleSelect.value;
+const requestedExample = card.dataset.defaultExample;
+exampleSelect.value = examples.some(example => example.id === requestedExample)
+    ? requestedExample : readPreference(keys.example) ?? exampleSelect.value;
 if (!exampleSelect.value) exampleSelect.selectedIndex = 0;
 showSelectedExample();
 exampleSelect.disabled = false;
@@ -866,3 +869,4 @@ document.querySelectorAll(".multiple-choice-js-example").forEach(resetMultipleCh
 updateMultipleChoice2Preview(showAnswer);
 updateMultipleChoice2Fields();
 updateTemplatePreviews();
+})();

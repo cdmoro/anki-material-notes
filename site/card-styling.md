@@ -1,6 +1,6 @@
 # Style a Basic card
 
-Start with the add-on’s **Basic** note type, which creates **Front** and **Back** fields. You can create as many note types and notes as you need. Copy the Basic Front and Back templates and the shared Styling from the [interactive demo](./demos), or use the files in the repository.
+Start with the add-on’s **Basic** note type, which creates **Front** and **Back** fields. You can create as many note types and notes as you need. Copy the Basic Front and Back templates and the shared Styling from the [interactive demo](/demos/), or use the files in the repository.
 
 The style classes below can be added to field content through Anki’s HTML editor. To copy a snippet, use the **Copy HTML** button. The examples show the markup that goes inside a field.
 
@@ -106,7 +106,7 @@ Combine `flex` with `flex-row` or `flex-col`. These layouts work well for placin
 
 For content inside an existing field, open the field’s HTML editor while adding a note. For a new structure around fields, open the note type’s **Cards…** screen and edit its Front or Back Template. The demo’s **Fields** tab provides copyable field examples; the **Front**, **Back**, and **Style** tabs provide the matching templates and stylesheet.
 
-<div class="home-actions"><a class="home-primary" href="/demos">Open the interactive demo</a></div>
+<div class="home-actions"><a class="home-primary" href="/demos/">Open the interactive demo</a></div>
 
 <script setup>
 import { onMounted, onUnmounted } from 'vue'

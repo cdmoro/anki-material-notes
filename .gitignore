@@ -4,4 +4,5 @@ __pycache__/
 /node_modules/
 /site/public/
 /site/.vitepress/dist/
+/site/multiple-choice-settings.md
 /public/

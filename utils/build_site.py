@@ -1,4 +1,4 @@
-"""Copy the shared interactive demo assets into the VitePress public directory."""
+"""Prepare VitePress docs and copy the interactive demo's shared assets."""
 
 import shutil
 from pathlib import Path
@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def copy_demo_assets():
     output = ROOT / "site" / "public"
     output.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "docs" / "multiple-choice-settings.md", ROOT / "site" / "multiple-choice-settings.md")
     for name in ("src", "models"):
         shutil.rmtree(output / name, ignore_errors=True)
     (output / "demo.html").unlink(missing_ok=True)

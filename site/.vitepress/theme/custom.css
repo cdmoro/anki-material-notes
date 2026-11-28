@@ -98,50 +98,50 @@
   border-color: var(--vp-c-brand-1);
 }
 
-body:has(.vp-doc._demos) .VPSidebar,
-body:has(.vp-doc._demos) .VPLocalNav {
+body:has(.vp-doc[class*="_demos"]) .VPSidebar,
+body:has(.vp-doc[class*="_demos"]) .VPLocalNav {
   display: none;
 }
 
-#VPContent:has(.vp-doc._demos) {
+#VPContent:has(.vp-doc[class*="_demos"]) {
   margin-left: 0;
   padding-inline-start: 0;
 }
 
-.VPDoc:has(.vp-doc._demos) {
+.VPDoc:has(.vp-doc[class*="_demos"]) {
   padding: 0;
 }
 
-.VPDoc:has(.vp-doc._demos) .container,
-.VPDoc:has(.vp-doc._demos) .content,
-.VPDoc:has(.vp-doc._demos) .content-container {
+.VPDoc:has(.vp-doc[class*="_demos"]) .container,
+.VPDoc:has(.vp-doc[class*="_demos"]) .content,
+.VPDoc:has(.vp-doc[class*="_demos"]) .content-container {
   width: 100%;
   max-width: none;
 }
 
-.VPDoc:has(.vp-doc._demos) .aside {
+.VPDoc:has(.vp-doc[class*="_demos"]) .aside {
   display: none;
 }
 
-.VPDoc:has(.vp-doc._demos) .content {
+.VPDoc:has(.vp-doc[class*="_demos"]) .content {
   width: 100%;
   padding: 0;
 }
 
-.VPDoc:has(.vp-doc._demos) .content-container {
+.VPDoc:has(.vp-doc[class*="_demos"]) .content-container {
   width: 100%;
 }
 
-.VPDoc:has(.vp-doc._demos) .main,
-.VPDoc:has(.vp-doc._demos) .VPDocFooter {
+.VPDoc:has(.vp-doc[class*="_demos"]) .main,
+.VPDoc:has(.vp-doc[class*="_demos"]) .VPDocFooter {
   max-width: none;
 }
 
-.VPDoc:has(.vp-doc._demos) .VPDocFooter {
+.VPDoc:has(.vp-doc[class*="_demos"]) .VPDocFooter {
   display: none;
 }
 
-.vp-doc._demos {
+.vp-doc[class*="_demos"] {
   max-width: none;
   padding: 0 clamp(1rem, 4vw, 4rem);
 }
@@ -166,23 +166,71 @@ body:has(.vp-doc._demos) .VPLocalNav {
   --review-selected-text: #cbdef8;
 }
 
-.material-demo .section-heading {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 1.5rem clamp(1rem, 4vw, 4rem) .5rem;
-}
-
-.material-demo .section-heading h1 {
-  margin: .5rem 0;
-  font-size: clamp(1.8rem, 3vw, 2.5rem);
-}
-
-.material-demo .section-heading p {
-  color: var(--vp-c-text-2);
-}
-
 .material-demo .settings {
   top: var(--vp-nav-height);
+}
+
+.demo-page[data-default-example="base"] .card-example:not([id="base"]),
+.demo-page[data-default-example="vocabulary-with-hints"] .card-example:not([id="vocabulary-with-hints"]),
+.demo-page[data-default-example="emoji-and-pills"] .card-example:not([id="emoji-and-pills"]),
+.demo-page[data-default-example="symbols"] .card-example:not([id="symbols"]),
+.demo-page[data-default-example="audio-stacked"] .card-example:not([id="audio-stacked"]),
+.demo-page[data-default-example="audio-inline"] .card-example:not([id="audio-inline"]),
+.demo-page[data-default-example="image-only"] .card-example:not([id="image-only"]),
+.demo-page[data-default-example="image-and-text"] .card-example:not([id="image-and-text"]),
+.demo-page[data-default-example="grammar"] .card-example:not([id="grammar"]),
+.demo-page[data-default-example="multiple-choice-2-single"] .card-example:not([id="multiple-choice-2-single"]),
+.demo-page[data-default-example="multiple-choice-2"] .card-example:not([id="multiple-choice-2"]) {
+  display: none !important;
+}
+
+.demo-page[data-default-example] .card-guide {
+  display: none !important;
+}
+
+.demo-page[data-default-example] .settings .input-group:first-child {
+  display: none !important;
+}
+
+.demo-directory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.demo-directory-card {
+  display: grid;
+  align-content: start;
+  gap: .5rem;
+  min-height: 7rem;
+  padding: 1.25rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .2s, transform .2s;
+}
+
+.demo-directory-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--vp-c-brand-1);
+}
+
+.demo-directory-card strong {
+  color: var(--vp-c-text-1);
+}
+
+.demo-directory-card span {
+  color: var(--vp-c-text-2);
+  font-size: .9rem;
+  line-height: 1.5;
+}
+
+.demo-back-link {
+  margin: 1rem 0;
+  font-size: .9rem;
 }
 
 .vp-doc .guide-example {

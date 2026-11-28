@@ -19,8 +19,8 @@ When creating or editing a note type, choose defaults for:
 
 Monochrome feedback uses solid and dashed outlines to distinguish correct and incorrect options without relying on color. Blue/orange is an alternative to green/red. Layout, labels, feedback mode, palette, symbols, and shuffle can each be overridden per note with Anki tags.
 
-See the [complete Multiple Choice tag reference](https://github.com/cdmoro/anki-material-notes/blob/main/docs/multiple-choice-settings.md) for valid tags, defaults, and examples. The same defaults can be edited in **Cards… → Front Template** after creation; they are stored in the template and do not require the add-on.
+See the [complete Multiple Choice tag reference](./multiple-choice-settings) for valid tags, defaults, and examples. The same defaults can be edited in **Cards… → Front Template** after creation; they are stored in the template and do not require the add-on.
 
 ## Use the web demo without the add-on
 
-The [interactive demo](./demos) lets you set Multiple Choice defaults and copy standalone templates and styling into Anki. Copied templates continue to work without the add-on, and per-note tags remain available.
+The [interactive demo](/demos/) lets you set Multiple Choice defaults and copy standalone templates and styling into Anki. Copied templates continue to work without the add-on, and per-note tags remain available.

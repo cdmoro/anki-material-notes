@@ -1,10 +1,6 @@
 <template>
+  <div class="demo-page" :data-default-example="example || undefined">
   <div class="material-demo card" v-pre>
-
-        <section class="section-heading" id="demos">
-            <h1>Interactive card demos</h1>
-            <p>Preview Basic and Multiple Choice cards, adjust their appearance, and copy templates and styling into Anki.</p>
-        </section>
 
         <div class="settings note">
             <div class="form">
@@ -108,8 +104,7 @@
                 </div>
             </div>
             <div class="footer">
-                <a id="project-link" href="https://github.com/cdmoro/anki-material-notes" target="_blank" rel="noopener">Project</a> |
-                Made by <a href="https://www.linkedin.com/in/cdbonadeo/" target="_blank" rel="noopener">@CarlosBonadeo</a>
+                <a id="project-link" href="/demos/">All interactive demos</a>
             </div>
         </div>
 
@@ -395,7 +390,7 @@
         </section>
 
         <section class="card-example multiple-choice-js-example" id="multiple-choice-2" aria-labelledby="multiple-choice-2-title"
-            data-template-directory="./models/multiple-choice-2"
+            data-template-directory="/models/multiple-choice-2"
             data-fields-help="Option A and Option B are required. Correct Answers accepts letters (A C) or numbers (1 3), separated by spaces, commas, or both; 1 refers to Option A. See the linked guide for per-note shuffle, layout, labels, and feedback tags.">
             <header class="example-intro">
                 <h2 id="multiple-choice-2-title">Multiple Choice — Multiple</h2>
@@ -455,7 +450,7 @@
                             <option value="emoji">Emoji 🥳 and 🤔</option>
                         </select>
                     </label>
-                    <p class="mc2-preset-guide"><a href="https://github.com/cdmoro/anki-material-notes/blob/main/docs/multiple-choice-settings.md">See the full guide to per-note setting tags</a></p>
+                    <p class="mc2-preset-guide"><a href="/multiple-choice-settings">See the full guide to per-note setting tags</a></p>
                 </div>
             </header>
             <div class="note back choice-answer-card">
@@ -483,7 +478,7 @@
             </div>
         </section>
         <section class="card-example multiple-choice-js-example" id="multiple-choice-2-single" aria-labelledby="multiple-choice-2-single-title"
-            data-template-directory="./models/multiple-choice-2"
+            data-template-directory="/models/multiple-choice-2"
             data-fields-help="Option A and Option B are required. This example has one correct answer; enter its letter or number in Correct Answers. See the linked guide for per-note shuffle, layout, labels, and feedback tags.">
             <header class="example-intro">
                 <h2 id="multiple-choice-2-single-title">Multiple Choice — Single</h2>
@@ -543,7 +538,7 @@
                             <option value="emoji">Emoji 🥳 and 🤔</option>
                         </select>
                     </label>
-                    <p class="mc2-preset-guide"><a href="https://github.com/cdmoro/anki-material-notes/blob/main/docs/multiple-choice-settings.md">See the full guide to per-note setting tags</a></p>
+                    <p class="mc2-preset-guide"><a href="/multiple-choice-settings">See the full guide to per-note setting tags</a></p>
                 </div>
             </header>
             <div class="note back choice-answer-card">
@@ -644,6 +639,7 @@
         </section>
 
   </div>
+  </div>
 </template>
 
 <script setup>
@@ -651,7 +647,15 @@ import { onMounted } from 'vue'
 import '../../src/styles/_page.css'
 import '../../models/styles.css'
 
+const props = defineProps({
+  example: { type: String, default: '' },
+})
+
 onMounted(() => {
+  const demo = document.querySelector('.material-demo')
+  if (props.example) {
+    demo.dataset.defaultExample = props.example
+  }
   if (!document.getElementById('card-styles')) {
     const stylesheet = document.createElement('link')
     stylesheet.id = 'card-styles'
