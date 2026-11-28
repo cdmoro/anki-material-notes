@@ -6,14 +6,14 @@ const configDir = dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
   outDir: resolve(configDir, 'dist'),
-  title: 'Material Multiple Choice Cards for Anki',
+  title: 'Material Notes for Anki',
   description: 'Flexible multiple-choice cards with Material themes and accessible feedback.',
   cleanUrls: true,
   head: [
     ['link', { rel: 'icon', href: '/favicon.ico' }],
   ],
   themeConfig: {
-    siteTitle: 'Material Cards',
+    siteTitle: 'Material Notes',
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Demos', link: '/demos' },

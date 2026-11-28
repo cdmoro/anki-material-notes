@@ -1,39 +1,9 @@
 <template>
   <div class="material-demo card" v-pre>
 
-        <section class="hero" id="home" aria-labelledby="hero-title">
-            <div class="hero-copy">
-                <p class="eyebrow">A card styling toolkit for Anki</p>
-                <h1 id="hero-title">Make your cards clearer, more personal, and easier to use.</h1>
-                <p class="hero-lede">Build polished Basic cards or flexible multiple-choice questions with Material-inspired themes, accessible feedback, and settings you control.</p>
-                <div class="hero-actions">
-                    <a class="primary-action" href="#demos">Explore the demos</a>
-                    <a class="secondary-action" href="https://github.com/cdmoro/anki-material-notes/releases">Get the add-on</a>
-                </div>
-                <p class="hero-note">Templates copied from the demo work independently of the add-on.</p>
-            </div>
-            <div class="hero-preview" aria-label="Preview of a styled multiple-choice card">
-                <div class="hero-preview-top"><span>ANKI · REVIEW</span><span>● ● ●</span></div>
-                <div class="hero-question">Which two planets are ice giants?</div>
-                <div class="hero-choice is-correct"><span>✓</span> Uranus</div>
-                <div class="hero-choice is-incorrect"><span>✕</span> Jupiter</div>
-                <div class="hero-choice">Neptune</div>
-                <div class="hero-choice">Saturn</div>
-                <div class="hero-preview-bottom">Multiple choice · two columns · answer feedback</div>
-            </div>
-        </section>
-
-        <section class="feature-strip" aria-label="Key features">
-            <div><strong>2–10</strong><span>answer options</span></div>
-            <div><strong>3</strong><span>feedback palettes</span></div>
-            <div><strong>Light + dark</strong><span>card themes</span></div>
-            <div><strong>Per note</strong><span>tag overrides</span></div>
-        </section>
-
         <section class="section-heading" id="demos">
-            <p class="eyebrow">Try it out</p>
-            <h2>Explore the card demos</h2>
-            <p>Change the theme, preview the answer side, then copy the templates and styling into Anki.</p>
+            <h1>Interactive card demos</h1>
+            <p>Preview Basic and Multiple Choice cards, adjust their appearance, and copy templates and styling into Anki.</p>
         </section>
 
         <div class="settings note">
@@ -55,19 +25,6 @@
                     </select>
                 </div>
                 <div class="input-group">
-                    <button id="theme-toggle" class="btn-icon" type="button" title="Theme: System. Switch to Light" aria-label="Theme: System. Switch to Light">
-                        <svg data-theme-icon="system" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                            <rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/>
-                            <path d="M8 11.5v2m-3 0h6"/>
-                        </svg>
-                        <svg data-theme-icon="light" display="none" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-                            <circle cx="8" cy="8" r="3"/>
-                            <path d="M8 1v2m0 10v2M1 8h2m10 0h2M3 3l1.5 1.5m7 7L13 13M3 13l1.5-1.5m7-7L13 3"/>
-                        </svg>
-                        <svg data-theme-icon="dark" display="none" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-                            <path d="M14.5 10A6.7 6.7 0 0 1 6 1.5 6.7 6.7 0 1 0 14.5 10Z"/>
-                        </svg>
-                    </button>
                     <button id="side" class="btn-icon" type="button" title="Show answer" aria-label="Show answer" aria-pressed="false">
                         <svg aria-hidden="true" width="20" height="20" fill="currentColor" viewBox="0 0 56 56">
                             <path

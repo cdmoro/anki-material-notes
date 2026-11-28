@@ -35,7 +35,6 @@ const initialOptionLabels = labelStyleValues.includes(savedOptionLabels) ? saved
 const keys = {
     example: "note-example",
     style: "note-card-style",
-    theme: "note-dark-theme",
     view: "note-view",
     centered: "note-centered",
     templateStyle: "note-template-style",
@@ -210,36 +209,13 @@ function setupToggle(id, key, initialValue, apply) {
     return select;
 }
 
-const themeButton = document.getElementById("theme-toggle");
-const themeIcons = themeButton.querySelectorAll("[data-theme-icon]");
-const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
-const themes = ["system", "light", "dark"];
-const themeLabels = { system: "System", light: "Light", dark: "Dark" };
-const savedTheme = readPreference(keys.theme);
-const previousThemes = new Map([["true", "dark"], ["false", "light"]]);
-let theme = themes.includes(savedTheme) ? savedTheme : previousThemes.get(savedTheme) ?? "system";
-
-function nextTheme() {
-    return themes[(themes.indexOf(theme) + 1) % themes.length];
-}
-
 function updateTheme() {
-    const isDark = theme === "dark" || (theme === "system" && systemTheme.matches);
+    const isDark = document.documentElement.classList.contains("dark");
     card.classList.toggle("nightMode", isDark);
-    document.body.classList.toggle("nightMode", isDark);
-    themeIcons.forEach(icon => {
-        icon.setAttribute("display", icon.dataset.themeIcon === theme ? "inline" : "none");
-    });
-    themeButton.title = "Theme: " + themeLabels[theme] + ". Switch to " + themeLabels[nextTheme()];
-    themeButton.setAttribute("aria-label", themeButton.title);
 }
 
-themeButton.addEventListener("click", () => {
-    theme = nextTheme();
-    savePreference(keys.theme, theme);
-    updateTheme();
-});
-systemTheme.addEventListener("change", updateTheme);
+const themeObserver = new MutationObserver(updateTheme);
+themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 updateTheme();
 
 setupToggle("centered", keys.centered, readPreference(keys.centered) === "true", enabled => {
