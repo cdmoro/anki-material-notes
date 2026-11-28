@@ -1168,6 +1168,11 @@ body.card {
   content: "";
 }
 
+.mc2-feedback-symbol.mc2-feedback-emoji::before,
+.mc2-feedback-symbol.mc2-feedback-emoji::after {
+  content: none;
+}
+
 .choice-answer-card .question-options input:disabled {
   cursor: default;
   opacity: 1;
