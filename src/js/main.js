@@ -6,6 +6,7 @@ const exampleSelect = document.querySelector("#example");
 const colorSelect = document.querySelector("#color");
 const finishes = document.querySelectorAll("[data-finish]");
 const templatePreviews = new Map();
+const codeHighlightObservers = new WeakMap();
 const optionCountPreference = "note-mc2-option-count";
 const optionLabelPreference = "note-mc2-option-labels";
 const answerFeedbackPreference = "note-mc2-answer-feedback";
@@ -13,6 +14,7 @@ const feedbackPalettePreference = "note-mc2-feedback-palette";
 const feedbackSymbolsPreference = "note-mc2-feedback-symbols";
 const optionLayoutPreference = "note-mc2-option-layout";
 const shuffleDefaultPreference = "note-mc2-shuffle-default";
+const demoThemePreference = "note-demo-theme";
 const savedOptionCount = Number(readPreference(optionCountPreference));
 const initialOptionCount = Number.isInteger(savedOptionCount) && savedOptionCount >= 2 && savedOptionCount <= 10
     ? savedOptionCount : 4;
@@ -111,7 +113,7 @@ function updateTemplatePreviews() {
             );
             const styled = templateStyle === "tags" ? standalone
                 : standalone.replace(/(\bclass="[^"]*)\{\{Tags\}\}([^"]*")/g, `$1${classes}$2`);
-            code.textContent = note.closest(".multiple-choice-js-example") ? limitMultipleChoiceTemplate(styled) : styled;
+            setCodeContent(code, note.closest(".multiple-choice-js-example") ? limitMultipleChoiceTemplate(styled) : styled);
         } else {
             const classes = templateClassName(note);
             const optionStyle = note.closest(".multiple-choice-js-example")
@@ -119,7 +121,7 @@ function updateTemplatePreviews() {
             const configuredContent = optionStyle
                 ? content.replace(/<ol type="A"[^>]*>/, `<ol type="A" style="list-style-type: ${optionStyle};"${optionStyle === "none" ? ' class="mc2-no-labels"' : ""}>`)
                 : content;
-            code.textContent = '<div class="' + classes + '">\n' + configuredContent + '\n</div>';
+            setCodeContent(code, '<div class="' + classes + '">\n' + configuredContent + '\n</div>');
         }
     }
 }
@@ -212,14 +214,21 @@ function setupToggle(id, key, initialValue, apply) {
     return select;
 }
 
-function updateTheme() {
-    const isDark = document.documentElement.classList.contains("dark");
+const demoThemeButtons = document.querySelectorAll("[data-demo-theme]");
+const savedDemoTheme = readPreference(demoThemePreference);
+function updateDemoTheme(theme) {
+    const isDark = theme === "dark";
     card.classList.toggle("nightMode", isDark);
+    demoThemeButtons.forEach(button => {
+        button.setAttribute("aria-pressed", button.dataset.demoTheme === theme);
+    });
+    savePreference(demoThemePreference, theme);
+    updateTemplatePreviews();
 }
-
-const themeObserver = new MutationObserver(updateTheme);
-themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
-updateTheme();
+updateDemoTheme(savedDemoTheme === "dark" ? "dark" : "light");
+demoThemeButtons.forEach(button => {
+    button.addEventListener("click", () => updateDemoTheme(button.dataset.demoTheme));
+});
 
 setupToggle("centered", keys.centered, readPreference(keys.centered) === "true", enabled => {
     notes.forEach(note => note.classList.toggle("note-centered", enabled));
@@ -585,9 +594,36 @@ function codeBlock(content) {
     const pre = document.createElement("pre");
     const code = document.createElement("code");
     pre.tabIndex = 0;
-    code.textContent = content;
     pre.append(code);
+    setCodeContent(code, content);
     return pre;
+}
+
+function setCodeContent(code, source) {
+    code.textContent = source;
+    const pre = code.closest("pre");
+    if (!pre || typeof window.materialNotesCodeToHtml !== "function") return;
+    codeHighlightObservers.get(pre)?.disconnect();
+    const version = Number(pre.dataset.highlightVersion || 0) + 1;
+    pre.dataset.highlightVersion = String(version);
+    const theme = card.classList.contains("nightMode") ? "github-dark" : "github-light";
+    const highlight = () => window.materialNotesCodeToHtml(source, theme, "html").then(highlighted => {
+            if (Number(pre.dataset.highlightVersion) !== version) return;
+            const rendered = new DOMParser().parseFromString(highlighted, "text/html").querySelector("pre code");
+            if (rendered) code.innerHTML = rendered.innerHTML;
+        }).catch(() => {});
+    if (typeof IntersectionObserver === "undefined") {
+        highlight();
+    } else {
+        const observer = new IntersectionObserver(entries => {
+            if (!entries.some(entry => entry.isIntersecting)) return;
+            observer.disconnect();
+            codeHighlightObservers.delete(pre);
+            highlight();
+        });
+        codeHighlightObservers.set(pre, observer);
+        observer.observe(pre);
+    }
 }
 
 function copyAction(label, getText, failureMessage) {

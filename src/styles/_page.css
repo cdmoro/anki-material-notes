@@ -149,10 +149,43 @@ body > .card {
 }
 
 .review-window {
+  overflow: hidden;
   border: 1px solid var(--divider);
   border-radius: 12px;
   background: var(--review-background, var(--background));
   box-shadow: 0 4px 16px rgb(0 0 0 / 7%);
+}
+
+.review-titlebar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 2.5rem;
+  padding: 0 .875rem;
+  border-bottom: 1px solid var(--divider);
+  background: var(--review-toolbar);
+  color: var(--review-text);
+  font: 600 .75rem/1 system-ui, sans-serif;
+}
+
+.review-titlebar strong {
+  font-weight: 600;
+}
+
+.review-window-dots {
+  display: flex;
+  gap: .3rem;
+}
+
+.review-window-dots i {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+
+.review-titlebar + .review-toolbar {
+  border-radius: 0;
 }
 
 .review-toolbar,

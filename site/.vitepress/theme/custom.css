@@ -166,6 +166,19 @@ body:has(.vp-doc[class*="_demos"]) .VPLocalNav {
   --review-selected-text: #cbdef8;
 }
 
+.demo-theme-control .input-group-text {
+  font-weight: 600;
+}
+
+.demo-theme-button[aria-pressed="true"] {
+  color: var(--vp-c-white) !important;
+  background: var(--vp-c-brand-1) !important;
+}
+
+.review-titlebar {
+  min-height: 2rem;
+}
+
 .material-demo .settings {
   top: var(--vp-nav-height);
 }
@@ -188,7 +201,7 @@ body:has(.vp-doc[class*="_demos"]) .VPLocalNav {
   display: none !important;
 }
 
-.demo-page[data-default-example] .settings .input-group:first-child {
+.demo-page[data-default-example] .settings .input-group:has(#example) {
   display: none !important;
 }
 

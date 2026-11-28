@@ -1,9 +1,14 @@
 <template>
-  <div class="demo-page" :data-default-example="example || undefined">
+  <div class="demo-page" :data-default-example="example || undefined" :data-locale="locale" :lang="locale">
   <div class="material-demo card" v-pre>
 
         <div class="settings note">
             <div class="form">
+                <div class="input-group demo-theme-control" role="group" aria-label="Card appearance">
+                    <span class="input-group-text">Appearance</span>
+                    <button class="demo-theme-button" type="button" data-demo-theme="light" aria-pressed="true">Light</button>
+                    <button class="demo-theme-button" type="button" data-demo-theme="dark" aria-pressed="false">Dark</button>
+                </div>
                 <div class="input-group">
                     <label class="input-group-text" for="example">Example</label>
                     <select id="example" disabled>
@@ -110,6 +115,11 @@
 
         <template id="review-window-template">
             <div class="review-window">
+                <div class="review-titlebar" aria-hidden="true">
+                    <span class="review-window-dots"><i></i><i></i><i></i></span>
+                    <strong>Anki</strong>
+                    <span></span>
+                </div>
                 <div class="review-toolbar" aria-hidden="true">
                     <span>Decks</span>
                     <span>Add</span>
@@ -649,12 +659,21 @@ import '../../models/styles.css'
 
 const props = defineProps({
   example: { type: String, default: '' },
+  locale: { type: String, default: 'en' },
 })
 
 onMounted(() => {
+  window.materialNotesCodeToHtml = (...args) => import('./demo-highlighter.js').then(({ highlightDemoCode }) => highlightDemoCode(...args))
   const demo = document.querySelector('.material-demo')
   if (props.example) {
     demo.dataset.defaultExample = props.example
+  }
+  demo.dataset.locale = props.locale
+  if (props.locale !== 'en') {
+    demo.querySelector('#project-link')?.setAttribute('href', `/${props.locale}/demos/`)
+    demo.querySelectorAll('a[href="/multiple-choice-settings"]').forEach(link => {
+      link.setAttribute('href', `/${props.locale}/multiple-choice-settings`)
+    })
   }
   if (!document.getElementById('card-styles')) {
     const stylesheet = document.createElement('link')
@@ -663,7 +682,7 @@ onMounted(() => {
     stylesheet.href = '/models/styles.css'
     document.head.append(stylesheet)
   }
-  for (const src of ['/src/js/card-setup-sources.js', '/src/js/main.js', '/src/js/demo-guide.js']) {
+  for (const src of ['/src/js/card-setup-sources.js', '/src/js/main.js', '/src/js/demo-locales.js', '/src/js/demo-guide.js']) {
     const script = document.createElement('script')
     script.async = false
     script.src = src
