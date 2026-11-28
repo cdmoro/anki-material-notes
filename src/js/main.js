@@ -40,22 +40,6 @@ const keys = {
 };
 let templateStyle = readPreference(keys.templateStyle) === "tags" ? "tags" : "classes";
 
-async function updateProjectVersion() {
-    try {
-        const response = await fetch("./manifest.json", { cache: "no-cache" });
-        if (!response.ok) return;
-
-        const { version } = await response.json();
-        if (typeof version === "string" && version) {
-            document.getElementById("project-link").textContent = `Project (v${version})`;
-        }
-    } catch {
-        // Keep the project link available if the manifest cannot be loaded.
-    }
-}
-
-updateProjectVersion();
-
 function readPreference(key) {
     try {
         return localStorage.getItem(key);

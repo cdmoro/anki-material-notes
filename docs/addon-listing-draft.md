@@ -66,7 +66,7 @@ The add-on also creates a simple **Basic** note type with Front and Back fields,
 ## Before publishing
 
 - [ ] Replace image placeholders with current screenshots from Anki and the web demo.
-- [ ] Confirm the release version in `manifest.json`.
+- [x] Set the first public add-on version in `manifest.json` (`1.0.0`).
 - [ ] Merge the release changes into `main` and confirm the GitHub Actions release completed.
 - [ ] Install and try the `.ankiaddon` in a supported Anki version.
 - [ ] Check the listing’s character limit and formatting requirements.
