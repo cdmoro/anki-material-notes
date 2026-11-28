@@ -55,7 +55,9 @@
             const palettes = ["green-red", "blue-orange", "monochrome"];
             const paletteTags = tagTokens.map(token => /^note-feedback-palette-(.+)$/.exec(token)?.[1])
                 .filter(value => palettes.includes(value));
-            const defaultPalette = palettes.includes(defaults.feedbackPalette) ? defaults.feedbackPalette : palettes[0];
+            const configuredPalette = typeof defaults.feedbackPalette === "number"
+                ? palettes[defaults.feedbackPalette - 1] : defaults.feedbackPalette;
+            const defaultPalette = palettes.includes(configuredPalette) ? configuredPalette : palettes[0];
             back.dataset.mc2FeedbackPalette = paletteTags.length === 1
                 ? paletteTags[0] : defaultPalette;
             const showFeedbackSymbols = Boolean(back.querySelector(".mc2-show-feedback-symbols"));
@@ -72,8 +74,10 @@
             }).filter(choice => choice && options.some(option => option.dataset.choice === choice)));
             const feedback = back.querySelector("[data-mc2-feedback]");
             const feedbackModes = ["correct-and-errors", "all", "mistakes"];
-            const defaultFeedback = feedbackModes.includes(defaults.answerFeedback)
-                ? defaults.answerFeedback : feedbackModes[0];
+            const configuredFeedback = typeof defaults.answerFeedback === "number"
+                ? feedbackModes[defaults.answerFeedback - 1] : defaults.answerFeedback;
+            const defaultFeedback = feedbackModes.includes(configuredFeedback)
+                ? configuredFeedback : feedbackModes[0];
             const answerColoring = matches.length === 1
                 ? feedbackModes[Number(matches[0][1]) - 1]
                 : defaultFeedback;

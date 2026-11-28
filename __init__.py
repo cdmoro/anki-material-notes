@@ -60,6 +60,7 @@ PALETTE_NAMES = {
 }
 FINISHES = {"base": "Base", "filled": "Filled", "outlined": "Outlined"}
 MULTIPLE_CHOICE_KIND = "multiple-choice-2"
+CREATE_NOTE_TYPE_ORDER = (MULTIPLE_CHOICE_KIND, "basic")
 MULTIPLE_CHOICE_DEFAULT_COUNT = 4
 MULTIPLE_CHOICE_MAX_COUNT = 10
 ANSWER_COLORING_CONFIG_KEY = "answer_coloring_by_default"
@@ -505,9 +506,9 @@ class CreateNoteTypeDialog(QDialog):
         self.setMinimumWidth(520)
 
         self.kind = QComboBox()
-        for kind, preset in NOTE_TYPES.items():
-            if not preset.get("deprecated"):
-                self.kind.addItem(preset["label"], kind)
+        for kind in CREATE_NOTE_TYPE_ORDER:
+            preset = NOTE_TYPES[kind]
+            self.kind.addItem(preset["label"], kind)
         self.description = QLabel()
         self.description.setWordWrap(True)
         self.description.setMinimumHeight(44)

@@ -76,7 +76,7 @@
     "back": "multiple-choice/back.html"
   },
   "multiple-choice-2": {
-    "label": "Multiple Choice (JS)",
+    "label": "Multiple Choice",
     "description": "Choose from 2 to 10 interactive answers, then use Show Answer to see correct, incorrect and missed choices.",
     "fields": ["Question", "Option A", "Option B", "Correct Answers", "Explanation", "Source"],
     "option_count_default": 4,

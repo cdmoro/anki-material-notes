@@ -78,8 +78,8 @@ Open **Cards… → Front Template** in Anki to edit the defaults for the note t
 | `shuffleOptions` | `false` | `true` shuffles the options and `false` keeps their listed order. |
 | `optionLabels` | `"none"` | Use the suffix from any `note-label-option-…` tag listed above, such as `"upper-alpha"` for letters or `"decimal"` for numbers. |
 | `optionLayout` | `1` | `1` or `2` columns. |
-| `answerFeedback` | `"correct-and-errors"` | `"correct-and-errors"`, `"all"`, or `"mistakes"`, corresponding to feedback tags 1, 2, and 3. |
-| `feedbackPalette` | `"green-red"` | `"green-red"`, `"blue-orange"`, or `"monochrome"`. |
+| `answerFeedback` | `"correct-and-errors"` | `1`, `2`, or `3` (or `"correct-and-errors"`, `"all"`, or `"mistakes"`), corresponding to feedback tags 1, 2, and 3. |
+| `feedbackPalette` | `"green-red"` | `1`, `2`, or `3` (or `"green-red"`, `"blue-orange"`, or `"monochrome"`), corresponding to green/red, blue/orange, and monochrome. |
 | `showFeedbackSymbols` | `false` | `true` or `false`. |
 
 The website demo fills in this object from its **Preset default settings** controls when you copy the Front template. Each valid per-note tag overrides its corresponding default independently.

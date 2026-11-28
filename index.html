@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Material Notes — Anki Add-on</title>
+    <title>Material Multiple Choice Cards for Anki — Flexible Feedback &amp; Themes</title>
     <link rel="icon" type="image/x-icon" href="./src/assets/favicon.ico">
     <link rel="stylesheet" href="./src/styles/_page.css?v=14" />
     <link id="card-styles" rel="stylesheet" href="./models/styles.css?v=94" />
@@ -13,7 +13,50 @@
 
 <body>
     <div class="card">
-        <h1>Material Notes — Anki Add-on</h1>
+        <header class="site-header">
+            <a class="brand" href="#home">Material Cards</a>
+            <nav aria-label="Main navigation">
+                <a href="#demos">Demos</a>
+                <a href="#card-guide">Documentation</a>
+                <a href="https://github.com/cdmoro/anki-material-notes">GitHub</a>
+            </nav>
+        </header>
+
+        <main>
+        <section class="hero" id="home" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow">A card styling toolkit for Anki</p>
+                <h1 id="hero-title">Make your cards clearer, more personal, and easier to use.</h1>
+                <p class="hero-lede">Build polished Basic cards or flexible multiple-choice questions with Material-inspired themes, accessible feedback, and settings you control.</p>
+                <div class="hero-actions">
+                    <a class="primary-action" href="#demos">Explore the demos</a>
+                    <a class="secondary-action" href="https://github.com/cdmoro/anki-material-notes/releases">Get the add-on</a>
+                </div>
+                <p class="hero-note">Templates copied from the demo work independently of the add-on.</p>
+            </div>
+            <div class="hero-preview" aria-label="Preview of a styled multiple-choice card">
+                <div class="hero-preview-top"><span>ANKI · REVIEW</span><span>● ● ●</span></div>
+                <div class="hero-question">Which two planets are ice giants?</div>
+                <div class="hero-choice is-correct"><span>✓</span> Uranus</div>
+                <div class="hero-choice is-incorrect"><span>✕</span> Jupiter</div>
+                <div class="hero-choice">Neptune</div>
+                <div class="hero-choice">Saturn</div>
+                <div class="hero-preview-bottom">Multiple choice · two columns · answer feedback</div>
+            </div>
+        </section>
+
+        <section class="feature-strip" aria-label="Key features">
+            <div><strong>2–10</strong><span>answer options</span></div>
+            <div><strong>3</strong><span>feedback palettes</span></div>
+            <div><strong>Light + dark</strong><span>card themes</span></div>
+            <div><strong>Per note</strong><span>tag overrides</span></div>
+        </section>
+
+        <section class="section-heading" id="demos">
+            <p class="eyebrow">Try it out</p>
+            <h2>Explore the card demos</h2>
+            <p>Change the theme, preview the answer side, then copy the templates and styling into Anki.</p>
+        </section>
 
         <div class="settings note">
             <div class="form">
@@ -584,9 +627,83 @@
                 </div>
             </div>
         </section>
+
+        <section class="card-guide" id="card-guide" aria-labelledby="card-guide-title">
+            <header class="example-intro">
+                <h2 id="card-guide-title">Build your own card</h2>
+                <p>Start with a Basic note type and add a little HTML to its fields. The stylesheet provides ready-made classes for images, text blocks, labels, symbols and layouts.</p>
+                <p>Create a Basic note type with <strong>Front</strong> and <strong>Back</strong> fields, then use <strong>Cards…</strong> to copy the Basic Front, Back and Styling from the demo. Add the snippets below to a field with Anki’s HTML editor. Keep your regular text inside a <code>text-block</code> container.</p>
+            </header>
+
+            <div class="guide-examples">
+                <article class="guide-example">
+                    <h3>Text blocks and headings</h3>
+                    <p>Group paragraphs and labels in a <code>text-block</code>. Use <code>subtitle</code>, <code>text-sm</code> or <code>text-md</code> for supporting text.</p>
+                    <pre><code>&lt;div class="text-block"&gt;
+  &lt;div class="subtitle"&gt;Topic&lt;/div&gt;
+  &lt;div&gt;Write your main text here.&lt;/div&gt;
+  &lt;div class="text-md"&gt;Add a short explanation.&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                    <button class="guide-copy" type="button" data-copy-snippet>Copy HTML</button>
+                </article>
+
+                <article class="guide-example">
+                    <h3>Cover image</h3>
+                    <p>Put an image in a <code>cover</code> container to show it edge to edge. Add the image to Anki’s collection and use its filename in <code>src</code>.</p>
+                    <pre><code>&lt;div class="cover"&gt;
+  &lt;img src="my-image.jpg" alt="Describe the image"&gt;
+&lt;/div&gt;
+&lt;div class="body"&gt;
+  &lt;div class="text-block"&gt;What is shown?&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+                    <button class="guide-copy" type="button" data-copy-snippet>Copy HTML</button>
+                </article>
+
+                <article class="guide-example">
+                    <h3>Pills</h3>
+                    <p>Use <code>pill</code> for compact labels, related words or categories.</p>
+                    <pre><code>&lt;div class="text-block"&gt;
+  &lt;div class="subtitle"&gt;Related words&lt;/div&gt;
+  &lt;span class="pill"&gt;Lunch&lt;/span&gt;
+  &lt;span class="pill"&gt;Dinner&lt;/span&gt;
+&lt;/div&gt;</code></pre>
+                    <button class="guide-copy" type="button" data-copy-snippet>Copy HTML</button>
+                </article>
+
+                <article class="guide-example">
+                    <h3>Horizontal and vertical layouts</h3>
+                    <p>Combine <code>flex</code> with <code>flex-row</code> or <code>flex-col</code>. This works well for placing audio beside a short prompt or below a sentence.</p>
+                    <pre><code>&lt;div class="text-block flex flex-row"&gt;
+  &lt;span&gt;γειά σου&lt;/span&gt;
+  [sound:hello.mp3]
+&lt;/div&gt;
+
+&lt;div class="text-block flex flex-col"&gt;
+  &lt;span&gt;A longer sentence to hear&lt;/span&gt;
+  [sound:sentence.mp3]
+&lt;/div&gt;</code></pre>
+                    <button class="guide-copy" type="button" data-copy-snippet>Copy HTML</button>
+                </article>
+
+                <article class="guide-example">
+                    <h3>Large symbols and emoji</h3>
+                    <p><code>symbol</code> and <code>emoji</code> enlarge short content, useful for characters, scripts or a visual cue.</p>
+                    <pre><code>&lt;div class="symbol"&gt;漢字&lt;/div&gt;
+&lt;div class="subheader"&gt;kanji&lt;/div&gt;
+
+&lt;div class="emoji"&gt;🥣&lt;/div&gt;
+&lt;div class="text-block"&gt;Breakfast&lt;/div&gt;</code></pre>
+                    <button class="guide-copy" type="button" data-copy-snippet>Copy HTML</button>
+                </article>
+            </div>
+
+            <p class="guide-template-note"><strong>Need a new structure?</strong> Classes style content inside your fields. To add containers such as <code>cover</code>, <code>flex</code>, or <code>symbol</code> around a field, edit the Front or Back Template in Anki’s <strong>Cards…</strong> window. The demo’s example cards show these classes in context, and their Fields tabs include copyable field HTML.</p>
+        </section>
+        </main>
     </div>
     <script src="./src/js/card-setup-sources.js?v=88"></script>
     <script src="./src/js/main.js?v=46"></script>
+    <script src="./src/js/demo-guide.js?v=1"></script>
 </body>
 
 </html>

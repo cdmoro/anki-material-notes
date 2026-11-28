@@ -1,3 +1,7 @@
 __pycache__/
 .DS_Store
 /dist/
+/node_modules/
+/site/public/
+/site/.vitepress/dist/
+/public/

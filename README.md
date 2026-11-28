@@ -1,10 +1,10 @@
 # Material Notes for Anki
 
-Material-style flashcards for Anki with light and dark modes. In the [interactive demo](https://anki-material-notes.netlify.app), choose a color or country palette, then choose an available finish. Use the **Show answer** icon to reveal or hide the answer. Under **Card setup**, copy the styled templates from **Front** and **Back** and use **Style → Copy style** for the CSS. The **Fields** tab lists the note fields and lets you copy each HTML example.
+Material-style flashcards for Anki with light and dark modes. In the [interactive demo](https://anki-material-notes.netlify.app), choose a color or country palette, then choose an available finish. Use the **Show answer** icon to reveal or hide the answer. Under **Card setup**, copy the styled templates from **Front** and **Back** and use **Style → Copy style** for the CSS. The **Fields** tab lists the note fields and lets you copy each HTML example. The **Build your own card** guide shows how to use text blocks, cover images, pills, flexible layouts, symbols, and emoji in a Basic note type.
 
 ## Use the add-on
 
-Open **Tools → Material Notes… → Create note type…**. Choose a template to see its purpose and the fields it will create, then choose how to apply styles.
+Open **Tools → Material Notes… → Create note type…**. Choose **Multiple Choice** or **Basic**, then choose how to apply styles. Multiple Choice is selected first and supports single-answer and multiple-answer questions with 2–10 options. Create as many note types as you need, or add many notes using the same type; Anki creates cards from each note.
 
 - **Fixed style** is the default. Choose a color or country palette and select **Base**, **Filled**, or **Outlined** where available. You can also enable **Center card content**. The whole note type uses these settings and you can use tags to organize your notes.
 - **Style using tags** lets you change the appearance of each note with a tag such as `Material::note-pink-outlined`. The same style applies to every card generated from that note. See [How to use style tags](docs/using-style-tags.md) for the setup and full catalog.
@@ -17,7 +17,7 @@ The managed note type list shows each type’s style and the decks containing it
 
 ## Copy a card into Anki
 
-Open **Cards…** for a Basic note type with the **Front** and **Back** fields. Use the demo’s **Copy front**, **Copy back**, and **Copy style** buttons to fill the corresponding editor panes below, or copy from the files directly.
+Open **Cards…** for a Basic note type with the **Front** and **Back** fields. Use the demo’s **Copy front**, **Copy back**, and **Copy style** buttons to fill the corresponding editor panes below, or copy from the files directly. For a guided introduction to HTML classes in Basic fields, see **Build your own card** near the bottom of the demo.
 
 Download a versioned copy of the three files, together or individually, from [GitHub Releases](https://github.com/cdmoro/anki-material-notes/releases).
 
@@ -79,7 +79,7 @@ In **Correct Answers**, enter letters (`A C`, `A,C`, or `A, C`) or numbers (`1 4
 
 Choose the default answer feedback mode, feedback palette, symbols, and option layout when creating or editing the note type. Feedback palettes are **Green / red** (default), **Blue / orange**, and **Monochrome** with solid outlines for correct answers and dashed outlines for incorrect answers. **Show feedback symbols** adds ✓ and ✕ to highlighted choices on the back and is off by default. Per-note tags override those defaults. The [settings guide](docs/multiple-choice-settings.md) explains every tag value and how defaults are applied.
 
-The demo includes **Multiple Choice — Single** and **Multiple Choice — Multiple** examples. Both use the same interactive note type: Anki shows radio buttons when `Correct Answers` identifies one choice and checkboxes when it identifies several. **Show Answer** keeps the selected choices and their order, then highlights all correct choices in green and selected incorrect choices in red by default. When shuffle is enabled by the note type default or `note-shuffle-options-2`, choices are shuffled each time. The previous order is avoided for an immediate repeat, and the current order stays the same on the back. In the demo, **Shuffle answers** also shuffles the displayed choices and reshuffles after a review rating. Each supported option count includes at least one correct choice. Use Anki’s review buttons to grade yourself.
+The demo includes **Multiple Choice — Single** and **Multiple Choice — Multiple** examples, plus additional examples for vocabulary, audio, images, grammar, and symbols. The add-on creates Multiple Choice and Basic note types; use the demo to copy other example templates into Anki. Both Multiple Choice examples use the same interactive note type: Anki shows radio buttons when `Correct Answers` identifies one choice and checkboxes when it identifies several. **Show Answer** keeps the selected choices and their order, then highlights all correct choices in green and selected incorrect choices in red by default. When shuffle is enabled by the note type default or `note-shuffle-options-2`, choices are shuffled each time. The previous order is avoided for an immediate repeat, and the current order stays the same on the back. In the demo, **Shuffle answers** also shuffles the displayed choices and reshuffles after a review rating. Each supported option count includes at least one correct choice. Use Anki’s review buttons to grade yourself.
 
 The **Card setup** section shows the fields and lets you configure shuffle, option labels, answer feedback, feedback palette, symbols, and layout. These controls become defaults in the copied templates; tags on a note can override them later. Its template switch uses the selected palette and finish as fixed CSS classes by default; turn on **Use `{{Tags}}` instead of classes in templates** to copy templates that take their styling from note tags. See the [Multiple Choice settings guide](docs/multiple-choice-settings.md) for the full per-note tag reference.
 
