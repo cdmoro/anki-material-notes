@@ -26,7 +26,9 @@ let currentAnswerFeedback = ["correct-and-errors", "all", "mistakes"].includes(s
 const savedFeedbackPalette = readPreference(feedbackPalettePreference);
 let currentFeedbackPalette = ["green-red", "blue-orange", "monochrome"].includes(savedFeedbackPalette)
     ? savedFeedbackPalette : "green-red";
-let showFeedbackSymbols = readPreference(feedbackSymbolsPreference) === "true";
+const savedFeedbackSymbols = readPreference(feedbackSymbolsPreference);
+let feedbackSymbols = ["none", "symbols", "emoji"].includes(savedFeedbackSymbols)
+    ? savedFeedbackSymbols : savedFeedbackSymbols === "true" ? "symbols" : "none";
 const labelStyleValues = ["upper-alpha", "decimal", "arabic-indic", "lower-roman", "lower-greek", "georgian", "armenian", "cjk-ideographic", "hebrew", "japanese-informal", "none"];
 const savedOptionLabels = readPreference(optionLabelPreference);
 const initialOptionLabels = labelStyleValues.includes(savedOptionLabels) ? savedOptionLabels : "none";
@@ -100,7 +102,7 @@ function updateTemplatePreviews() {
                         optionLayout: selectedOptionLayout(note),
                         answerFeedback: currentAnswerFeedback,
                         feedbackPalette: currentFeedbackPalette,
-                        showFeedbackSymbols,
+                        feedbackSymbols,
                     };
                     return start + JSON.stringify(settings, null, 4).replace(/\n/g, "\n    ") + end;
                 },
@@ -299,7 +301,9 @@ function resetMultipleChoicePreview(example) {
 function updateMultipleChoice2Preview(showAnswer) {
     document.querySelectorAll(".multiple-choice-js-example").forEach(example => {
         example.querySelector(".choice-answer-card").dataset.mc2FeedbackPalette = currentFeedbackPalette;
-        example.querySelector(".question-options ol").classList.toggle("mc2-show-feedback-symbols", showFeedbackSymbols);
+        const optionList = example.querySelector(".question-options ol");
+        optionList.classList.toggle("mc2-show-feedback-symbols", feedbackSymbols !== "none");
+        optionList.dataset.mc2FeedbackSymbols = feedbackSymbols;
         const count = selectedOptionCount();
         const answers = example.querySelector('[data-example-field="Correct Answers"]')?.textContent.trim() || "";
         const allOptions = Array.from(example.querySelectorAll("[data-choice]"));
@@ -320,11 +324,15 @@ function updateMultipleChoice2Preview(showAnswer) {
             option.classList.toggle("wrong-answer", showAnswer && highlightWrong);
             option.classList.toggle("missed-answer", showAnswer && !wasSelected && isCorrect);
             option.querySelector(".mc2-feedback-symbol")?.remove();
-            if (showAnswer && showFeedbackSymbols && (highlightCorrect || highlightWrong)) {
+            if (showAnswer && feedbackSymbols !== "none" && (highlightCorrect || highlightWrong)) {
                 const symbol = document.createElement("span");
                 symbol.className = "mc2-feedback-symbol";
                 symbol.setAttribute("role", "img");
                 symbol.setAttribute("aria-label", highlightCorrect ? "Correct" : "Incorrect");
+                if (feedbackSymbols === "emoji") {
+                    symbol.classList.add("mc2-feedback-emoji");
+                    symbol.textContent = highlightCorrect ? "🥳" : "🤔";
+                }
                 option.append(symbol);
             }
             input.disabled = showAnswer;
@@ -382,13 +390,13 @@ feedbackPaletteSelects.forEach(select => {
     });
 });
 
-const feedbackSymbolToggles = document.querySelectorAll("[data-mc2-feedback-symbols-toggle]");
-feedbackSymbolToggles.forEach(toggle => {
-    toggle.checked = showFeedbackSymbols;
-    toggle.addEventListener("change", () => {
-        showFeedbackSymbols = toggle.checked;
-        feedbackSymbolToggles.forEach(other => { other.checked = showFeedbackSymbols; });
-        savePreference(feedbackSymbolsPreference, showFeedbackSymbols);
+const feedbackSymbolSelects = document.querySelectorAll("[data-mc2-feedback-symbols-toggle]");
+feedbackSymbolSelects.forEach(select => {
+    select.value = feedbackSymbols;
+    select.addEventListener("change", () => {
+        feedbackSymbols = select.value;
+        feedbackSymbolSelects.forEach(other => { other.value = feedbackSymbols; });
+        savePreference(feedbackSymbolsPreference, feedbackSymbols);
         updateMultipleChoice2Preview(!card.classList.contains("front-side"));
         updateTemplatePreviews();
     });

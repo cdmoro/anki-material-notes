@@ -1,4 +1,4 @@
-body {
+body:has(> .card) {
   --page-background: #f4f5f7;
   --review-toolbar: #f8fafc;
   --review-text: #4b5563;
@@ -8,7 +8,7 @@ body {
   background: var(--page-background);
 }
 
-body.nightMode {
+body.nightMode:has(> .card) {
   --page-background: #121212;
   --review-background: #191a1c;
   --review-toolbar: #222428;
@@ -21,7 +21,7 @@ body > .card {
   background: var(--page-background);
 }
 
-h1 {
+.card h1 {
   margin: .5rem auto;
   text-align: center;
 }

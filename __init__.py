@@ -74,6 +74,7 @@ ANSWER_COLORING_LABELS = {
 }
 FEEDBACK_PALETTE_CONFIG_KEY = "multiple_choice_feedback_palette"
 FEEDBACK_SYMBOLS_CONFIG_KEY = "multiple_choice_feedback_symbols"
+FEEDBACK_SYMBOL_MODES = ("none", "symbols", "emoji")
 DEFAULT_FEEDBACK_PALETTE = "green-red"
 FEEDBACK_PALETTE_LABELS = {
     "green-red": "Green / red",
@@ -208,7 +209,7 @@ def template_content(
     preset, appearance=None, style_application="fixed", shuffle_default=False, option_count=None,
     answer_coloring=ANSWER_COLORING_CORRECT_AND_ERRORS,
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
-    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols=False,
+    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none",
 ):
     classes = [] if style_application == "tags" else appearance_classes(**(appearance or {}))
     if style_application != "fixed":
@@ -225,7 +226,7 @@ def template_content(
             "optionLayout": option_layout_default if option_layout_default in (1, 2) else 1,
             "answerFeedback": answer_coloring,
             "feedbackPalette": normalize_feedback_palette(feedback_palette),
-            "showFeedbackSymbols": feedback_symbols is True,
+            "feedbackSymbols": feedback_symbols if feedback_symbols in FEEDBACK_SYMBOL_MODES else ("symbols" if feedback_symbols is True else "none"),
         }, indent=4).replace("\n", "\n    ")
         templates["qfmt"] = MULTIPLE_CHOICE_DEFAULTS_BLOCK.sub(
             lambda match: match[1] + defaults + match[3], templates["qfmt"], count=1,
@@ -266,7 +267,7 @@ def multiple_choice_template_settings(model):
         ("optionLayout", "mfc_option_layout_default", (1, 2), 1),
         ("answerFeedback", "mfc_answer_coloring", ANSWER_COLORING_LABELS, ANSWER_COLORING_CORRECT_AND_ERRORS),
         ("feedbackPalette", "mfc_feedback_palette", FEEDBACK_PALETTE_LABELS, DEFAULT_FEEDBACK_PALETTE),
-        ("showFeedbackSymbols", "mfc_feedback_symbols", (False, True), False),
+        ("feedbackSymbols", "mfc_feedback_symbols", FEEDBACK_SYMBOL_MODES, "none"),
     ):
         value = defaults.get(key)
         if type(value) is float and value.is_integer():
@@ -303,7 +304,7 @@ def create_note_type(
     models, kind, name, appearance=None, style_application="fixed", shuffle_default=False,
     option_count=None, answer_coloring=ANSWER_COLORING_CORRECT_AND_ERRORS,
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
-    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols=False,
+    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none",
 ):
     preset = NOTE_TYPES[kind]
     if answer_coloring not in ANSWER_COLORING_LABELS:
@@ -335,7 +336,7 @@ def create_note_type(
         model["mfc_option_count"] = count
         model["mfc_answer_coloring"] = answer_coloring
         model["mfc_feedback_palette"] = normalize_feedback_palette(feedback_palette)
-        model["mfc_feedback_symbols"] = feedback_symbols is True
+        model["mfc_feedback_symbols"] = feedback_symbols if feedback_symbols in FEEDBACK_SYMBOL_MODES else ("symbols" if feedback_symbols is True else "none")
         model["mfc_option_labels"] = option_labels
         model["mfc_option_layout_default"] = option_layout_default if option_layout_default in (1, 2) else 1
     if appearance and style_application == "fixed":
@@ -387,7 +388,11 @@ def update_note_type(models, model, css, confirm_overwrite):
         option_labels = OPTION_LABELS_NONE
     appearance = normalize_appearance(model.get("mfc_appearance"))
     feedback_palette = normalize_feedback_palette(settings.get("mfc_feedback_palette"))
-    feedback_symbols = settings.get("mfc_feedback_symbols") is True
+    feedback_symbols = settings.get("mfc_feedback_symbols", "none")
+    if feedback_symbols is True:
+        feedback_symbols = "symbols"
+    if feedback_symbols not in FEEDBACK_SYMBOL_MODES:
+        feedback_symbols = "none"
     latest = template_content(
         preset, appearance, model.get("mfc_style_application", "legacy"),
         settings.get("mfc_shuffle_default", False), option_count,
@@ -433,7 +438,7 @@ def update_note_type(models, model, css, confirm_overwrite):
 def edit_note_type_settings(
     models, model, appearance, style_application, shuffle_default, option_count,
     answer_coloring, option_labels, option_layout_default, confirm_overwrite,
-    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols=False,
+    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none",
 ):
     kind = model.get("mfc_kind", "basic")
     if kind not in NOTE_TYPES or model["type"] != MODEL_STD:
@@ -448,7 +453,10 @@ def edit_note_type_settings(
     if option_layout_default not in (1, 2):
         option_layout_default = 1
     feedback_palette = normalize_feedback_palette(feedback_palette)
-    feedback_symbols = feedback_symbols is True
+    if feedback_symbols is True:
+        feedback_symbols = "symbols"
+    if feedback_symbols not in FEEDBACK_SYMBOL_MODES:
+        feedback_symbols = "none"
 
     updated = deepcopy(model)
     current_count = multiple_choice_option_count(
@@ -484,7 +492,7 @@ def edit_note_type_settings(
         installed["qfmt"], installed["afmt"]
     )
     css = model["css"]
-    if is_multiple_choice and (feedback_symbols or feedback_palette != DEFAULT_FEEDBACK_PALETTE):
+    if is_multiple_choice and (feedback_symbols != "none" or feedback_palette != DEFAULT_FEEDBACK_PALETTE):
         if ".mc2-show-feedback-symbols" not in css:
             css = read_model_file(MODEL_DIR / "styles.css")
     custom_css = css != model["css"] and model.get("mfc_original_css_hash") != content_hash(model["css"])
@@ -553,8 +561,13 @@ class CreateNoteTypeDialog(QDialog):
         self.feedback_palette = feedback_palette_picker(
             settings.value(FEEDBACK_PALETTE_CONFIG_KEY, DEFAULT_FEEDBACK_PALETTE, type=str)
         )
-        self.feedback_symbols = QCheckBox("Show feedback symbols")
-        self.feedback_symbols.setChecked(settings.value(FEEDBACK_SYMBOLS_CONFIG_KEY, False, type=bool))
+        self.feedback_symbols = QComboBox()
+        for value, label in (("none", "None"), ("symbols", "✓ and ✕"), ("emoji", "Emoji 🥳 and 🤔")):
+            self.feedback_symbols.addItem(label, value)
+        configured_symbols = settings.value(FEEDBACK_SYMBOLS_CONFIG_KEY, "none")
+        if isinstance(configured_symbols, bool):
+            configured_symbols = "symbols" if configured_symbols else "none"
+        self.feedback_symbols.setCurrentIndex(max(0, self.feedback_symbols.findData(configured_symbols)))
         self.option_labels = QComboBox()
         self.option_labels.addItem("Letters (A, B, C…)", OPTION_LABELS_LETTERS)
         self.option_labels.addItem("Numbers (1, 2, 3…)", OPTION_LABELS_NUMBERS)
@@ -709,7 +722,7 @@ class CreateNoteTypeDialog(QDialog):
             QSettings("Material Notes", "Material Notes").setValue(OPTION_LAYOUT_CONFIG_KEY, option_layout_default)
             answer_coloring = self.answer_coloring.currentData()
             feedback_palette = self.feedback_palette.currentData()
-            feedback_symbols = self.feedback_symbols.isChecked()
+            feedback_symbols = self.feedback_symbols.currentData()
             appearance = {
                 "palette": self.palette.currentData(),
                 "finish": self.finish.currentData(),
@@ -808,8 +821,13 @@ class EditNoteTypeDialog(QDialog):
             coloring = ANSWER_COLORING_ALL
         self.answer_coloring.setCurrentIndex(self.answer_coloring.findData(coloring))
         self.feedback_palette = feedback_palette_picker(settings.get("mfc_feedback_palette"))
-        self.feedback_symbols = QCheckBox("Show feedback symbols")
-        self.feedback_symbols.setChecked(settings.get("mfc_feedback_symbols") is True)
+        self.feedback_symbols = QComboBox()
+        for value, label in (("none", "None"), ("symbols", "✓ and ✕"), ("emoji", "Emoji 🥳 and 🤔")):
+            self.feedback_symbols.addItem(label, value)
+        configured_symbols = settings.get("mfc_feedback_symbols", "none")
+        if configured_symbols is True:
+            configured_symbols = "symbols"
+        self.feedback_symbols.setCurrentIndex(max(0, self.feedback_symbols.findData(configured_symbols)))
         self.option_labels = QComboBox()
         self.option_labels.addItem("Letters (A, B, C…)", OPTION_LABELS_LETTERS)
         self.option_labels.addItem("Numbers (1, 2, 3…)", OPTION_LABELS_NUMBERS)
@@ -900,7 +918,7 @@ class EditNoteTypeDialog(QDialog):
                 self.option_labels.currentData(), self.option_layout_default.currentData(),
                 self.confirm_overwrite,
                 feedback_palette=self.feedback_palette.currentData(),
-                feedback_symbols=self.feedback_symbols.isChecked(),
+                feedback_symbols=self.feedback_symbols.currentData(),
             )
         except (AnkiError, OSError) as error:
             showInfo(str(error), parent=self, textFormat=Qt.TextFormat.PlainText)
@@ -1079,7 +1097,10 @@ class NoteTypesDialog(QDialog):
             lines.append(f"Answer feedback: {ANSWER_COLORING_LABELS.get(coloring, ANSWER_COLORING_LABELS[ANSWER_COLORING_ALL])}")
             palette = normalize_feedback_palette(settings.get("mfc_feedback_palette"))
             lines.append(f"Feedback palette: {FEEDBACK_PALETTE_LABELS[palette]}")
-            lines.append(f"Feedback symbols: {'shown' if settings.get('mfc_feedback_symbols') is True else 'hidden'}")
+            feedback_symbols = settings.get("mfc_feedback_symbols", "none")
+            if feedback_symbols is True:
+                feedback_symbols = "symbols"
+            lines.append(f"Feedback symbols: {feedback_symbols}")
         decks = note_ids_by_deck(self.collection, model["id"])
         deck_names = {
             deck["name"] for deck_id in decks

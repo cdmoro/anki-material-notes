@@ -1,6 +1,6 @@
 # Material Notes for Anki
 
-Material-style flashcards for Anki with light and dark modes. In the [interactive demo](https://anki-material-notes.netlify.app), choose a color or country palette, then choose an available finish. Use the **Show answer** icon to reveal or hide the answer. Under **Card setup**, copy the styled templates from **Front** and **Back** and use **Style → Copy style** for the CSS. The **Fields** tab lists the note fields and lets you copy each HTML example. The **Build your own card** guide shows how to use text blocks, cover images, pills, flexible layouts, symbols, and emoji in a Basic note type.
+Material-style flashcards for Anki with light and dark modes. In the [interactive demo](https://anki-material-notes.netlify.app/demos), choose a color or country palette, then choose an available finish. Use the **Show answer** icon to reveal or hide the answer. Under **Card setup**, copy the styled templates from **Front** and **Back** and use **Style → Copy style** for the CSS. The **Fields** tab lists the note fields and lets you copy each HTML example. The **Build your own card** guide shows how to use text blocks, cover images, pills, flexible layouts, symbols, and emoji in a Basic note type.
 
 ## Use the add-on
 
@@ -77,11 +77,11 @@ Fill in Option A and Option B. Every option after B up to the number created for
 
 In **Correct Answers**, enter letters (`A C`, `A,C`, or `A, C`) or numbers (`1 4`, `1,4`, or `1, 4`); commas and spaces can be mixed. Out-of-range options are ignored if other valid answers remain (`A, J, Z` on a four-option note keeps A). If the whole value cannot be parsed, it is treated as empty (`Cat, Dog`). Blank optional choices keep their field identities. In the add-on dialog, **Shuffle answers by default** sets the fallback for notes without a valid shuffle tag.
 
-Choose the default answer feedback mode, feedback palette, symbols, and option layout when creating or editing the note type. Feedback palettes are **Green / red** (default), **Blue / orange**, and **Monochrome** with solid outlines for correct answers and dashed outlines for incorrect answers. **Show feedback symbols** adds ✓ and ✕ to highlighted choices on the back and is off by default. Per-note tags override those defaults. The [settings guide](docs/multiple-choice-settings.md) explains every tag value and how defaults are applied.
+Choose the default answer feedback mode, feedback palette, feedback symbols, and option layout when creating or editing the note type. Feedback palettes are **Green / red** (default), **Blue / orange**, and **Monochrome** with solid outlines for correct answers and dashed outlines for incorrect answers. Feedback symbols can be hidden, shown as ✓ and ✕, or shown as 🥳 and 🤔 on highlighted choices. Per-note tags override those defaults. The [settings guide](docs/multiple-choice-settings.md) explains every tag value and how defaults are applied.
 
 The demo includes **Multiple Choice — Single** and **Multiple Choice — Multiple** examples, plus additional examples for vocabulary, audio, images, grammar, and symbols. The add-on creates Multiple Choice and Basic note types; use the demo to copy other example templates into Anki. Both Multiple Choice examples use the same interactive note type: Anki shows radio buttons when `Correct Answers` identifies one choice and checkboxes when it identifies several. **Show Answer** keeps the selected choices and their order, then highlights all correct choices in green and selected incorrect choices in red by default. When shuffle is enabled by the note type default or `note-shuffle-options-2`, choices are shuffled each time. The previous order is avoided for an immediate repeat, and the current order stays the same on the back. In the demo, **Shuffle answers** also shuffles the displayed choices and reshuffles after a review rating. Each supported option count includes at least one correct choice. Use Anki’s review buttons to grade yourself.
 
-The **Card setup** section shows the fields and lets you configure shuffle, option labels, answer feedback, feedback palette, symbols, and layout. These controls become defaults in the copied templates; tags on a note can override them later. Its template switch uses the selected palette and finish as fixed CSS classes by default; turn on **Use `{{Tags}}` instead of classes in templates** to copy templates that take their styling from note tags. See the [Multiple Choice settings guide](docs/multiple-choice-settings.md) for the full per-note tag reference.
+The **Card setup** section shows the fields and lets you configure shuffle, option labels, answer feedback, feedback palette, feedback symbols, and layout. These controls become defaults in the copied templates; tags on a note can override them later. Its template switch uses the selected palette and finish as fixed CSS classes by default; turn on **Use `{{Tags}}` instead of classes in templates** to copy templates that take their styling from note tags. See the [Multiple Choice settings guide](docs/multiple-choice-settings.md) for the full per-note tag reference.
 
 Templates copied from the demo are standalone. Their note type defaults apply when a configuration tag is absent or invalid; add the tags above to override settings on individual notes.
 
@@ -98,7 +98,7 @@ The older HTML multiple-choice note type remains supported for existing collecti
 
 Manual installation of the basic card requires only `front.html`, `back.html`, and `styles.css` in `models/`.
 
-To run the demo locally, serve the repository with `python3 -m http.server 8000` and open [localhost:8000](http://localhost:8000).
+To run the site and demo locally, run `npm run docs:dev` and open [localhost:5173/demos](http://localhost:5173/demos).
 
 The demo uses the [field horsetail photograph by H. Zell](https://commons.wikimedia.org/wiki/File:Equisetum_arvense_001.JPG) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
 

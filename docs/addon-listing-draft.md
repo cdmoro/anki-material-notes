@@ -45,21 +45,21 @@ The Multiple Choice note type uses the same Material Notes styles as Basic cards
 
 **[Image: Palette examples — show several color and country-flag palettes in light or dark mode]**
 
-### Edit defaults in Anki, or use the web demo on its own
+### Edit defaults in Anki, or use the interactive demo
 
 After creating a Multiple Choice note type, edit its defaults from **Cards… → Front Template**. The settings are stored in the card template, so you can adjust them in Anki without relying on the add-on. Per-note tags remain available as overrides.
 
-The [interactive web demo](https://anki-material-notes.netlify.app) lets you preview cards and copy the front template, back template, and styling into Anki. Its **Card setup** controls let you configure Multiple Choice defaults before copying. Templates copied from the demo work independently of the add-on; tags can still customize settings on individual notes.
+The [interactive web demo](https://anki-material-notes.netlify.app/demos) lets you preview cards and copy the front template, back template, and styling into Anki. Its **Card setup** controls let you configure Multiple Choice defaults before copying. Templates copied from the demo work independently of the add-on; tags can still customize settings on individual notes.
 
 **[Image: Web demo — show the Multiple Choice Card setup controls and copy buttons]**
 
-### Also included: Basic cards and a standalone style demo
+### Also included: Basic cards and more examples
 
 The add-on also creates a simple **Basic** note type with Front and Back fields, using the same Material styles. The web demo includes additional examples for vocabulary, audio, images, grammar, symbols, and other study material. Preview them and copy their templates into Anki; templates copied from the demo work without the add-on.
 
 ## Links
 
-- Interactive demo: https://anki-material-notes.netlify.app
+- Interactive demo: https://anki-material-notes.netlify.app/demos
 - Source and documentation: https://github.com/cdmoro/anki-material-notes
 - Multiple Choice settings guide: https://github.com/cdmoro/anki-material-notes/blob/main/docs/multiple-choice-settings.md
 

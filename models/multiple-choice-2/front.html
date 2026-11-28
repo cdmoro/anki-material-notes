@@ -8,7 +8,7 @@
         "optionLayout": 1,
         "answerFeedback": "correct-and-errors",
         "feedbackPalette": "green-red",
-        "showFeedbackSymbols": false
+        "feedbackSymbols": "none"
     }
 </template>
 <div class="note front question-card {{Tags}}" data-mc2-front>
@@ -84,8 +84,13 @@
         const shuffleTag = validChoice("shuffle-options", 2);
         const shuffle = shuffleTag ? shuffleTag === 2 : defaults.shuffleOptions === true;
         const stateKey = "mc2";
-        const symbolsTag = validChoice("feedback-symbols", 2);
-        const showFeedbackSymbols = symbolsTag ? symbolsTag === 2 : defaults.showFeedbackSymbols === true;
+        const symbolsTag = validChoice("feedback-symbols", 3);
+        const legacySymbols = defaults.showFeedbackSymbols;
+        const configuredSymbols = typeof defaults.feedbackSymbols === "boolean"
+            ? (defaults.feedbackSymbols ? "symbols" : "none")
+            : defaults.feedbackSymbols ?? (legacySymbols === true ? "symbols" : "none");
+        const feedbackSymbols = symbolsTag ? ["none", "symbols", "emoji"][symbolsTag - 1]
+            : ["none", "symbols", "emoji"].includes(configuredSymbols) ? configuredSymbols : "none";
         const labelStyles = ["upper-alpha", "decimal", "arabic-indic", "lower-roman", "lower-greek", "georgian", "armenian", "cjk-ideographic", "hebrew", "japanese-informal", "none"];
         const labelTagMatches = tagTokens.map(token => /^note-label-option-(.+)$/.exec(token))
             .filter(match => match && labelStyles.includes(match[1]));
@@ -135,7 +140,8 @@
         list.classList.add("mc2-labeled");
         list.style.setProperty("--mc2-list-style", labelStyle);
         const optionLayout = validChoice("layout", 2) || defaults.optionLayout;
-        list.classList.toggle("mc2-show-feedback-symbols", showFeedbackSymbols);
+        list.classList.toggle("mc2-show-feedback-symbols", feedbackSymbols !== "none");
+        list.dataset.mc2FeedbackSymbols = feedbackSymbols;
         list.classList.toggle("mc2-two-columns", optionLayout === 2);
         list.classList.toggle("mc2-no-labels", labelStyle === "none");
         order.filter(letter => byLetter.has(letter)).forEach(letter => list.appendChild(byLetter.get(letter)));

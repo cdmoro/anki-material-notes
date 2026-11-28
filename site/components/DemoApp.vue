@@ -1,28 +1,6 @@
-<!doctype html>
-<html lang="en">
+<template>
+  <div class="material-demo card" v-pre>
 
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Material Multiple Choice Cards for Anki — Flexible Feedback &amp; Themes</title>
-    <link rel="icon" type="image/x-icon" href="./src/assets/favicon.ico">
-    <link rel="stylesheet" href="./src/styles/_page.css?v=14" />
-    <link id="card-styles" rel="stylesheet" href="./models/styles.css?v=94" />
-
-</head>
-
-<body>
-    <div class="card">
-        <header class="site-header">
-            <a class="brand" href="#home">Material Cards</a>
-            <nav aria-label="Main navigation">
-                <a href="#demos">Demos</a>
-                <a href="#card-guide">Documentation</a>
-                <a href="https://github.com/cdmoro/anki-material-notes">GitHub</a>
-            </nav>
-        </header>
-
-        <main>
         <section class="hero" id="home" aria-labelledby="hero-title">
             <div class="hero-copy">
                 <p class="eyebrow">A card styling toolkit for Anki</p>
@@ -513,8 +491,12 @@
                             <option value="2">2 columns</option>
                         </select>
                     </label>
-                    <label class="mc2-preset-checkbox">
-                        <input type="checkbox" data-mc2-feedback-symbols-toggle> Show feedback symbols
+                    <label class="mc2-preset-field">Feedback symbols
+                        <select data-mc2-feedback-symbols-toggle aria-label="Feedback symbols">
+                            <option value="none">None</option>
+                            <option value="symbols">✓ and ✕</option>
+                            <option value="emoji">Emoji 🥳 and 🤔</option>
+                        </select>
                     </label>
                     <p class="mc2-preset-guide"><a href="https://github.com/cdmoro/anki-material-notes/blob/main/docs/multiple-choice-settings.md">See the full guide to per-note setting tags</a></p>
                 </div>
@@ -597,8 +579,12 @@
                             <option value="2">2 columns</option>
                         </select>
                     </label>
-                    <label class="mc2-preset-checkbox">
-                        <input type="checkbox" data-mc2-feedback-symbols-toggle> Show feedback symbols
+                    <label class="mc2-preset-field">Feedback symbols
+                        <select data-mc2-feedback-symbols-toggle aria-label="Feedback symbols">
+                            <option value="none">None</option>
+                            <option value="symbols">✓ and ✕</option>
+                            <option value="emoji">Emoji 🥳 and 🤔</option>
+                        </select>
                     </label>
                     <p class="mc2-preset-guide"><a href="https://github.com/cdmoro/anki-material-notes/blob/main/docs/multiple-choice-settings.md">See the full guide to per-note setting tags</a></p>
                 </div>
@@ -699,11 +685,28 @@
 
             <p class="guide-template-note"><strong>Need a new structure?</strong> Classes style content inside your fields. To add containers such as <code>cover</code>, <code>flex</code>, or <code>symbol</code> around a field, edit the Front or Back Template in Anki’s <strong>Cards…</strong> window. The demo’s example cards show these classes in context, and their Fields tabs include copyable field HTML.</p>
         </section>
-        </main>
-    </div>
-    <script src="./src/js/card-setup-sources.js?v=88"></script>
-    <script src="./src/js/main.js?v=46"></script>
-    <script src="./src/js/demo-guide.js?v=1"></script>
-</body>
 
-</html>
+  </div>
+</template>
+
+<script setup>
+import { onMounted } from 'vue'
+import '../../src/styles/_page.css'
+import '../../models/styles.css'
+
+onMounted(() => {
+  if (!document.getElementById('card-styles')) {
+    const stylesheet = document.createElement('link')
+    stylesheet.id = 'card-styles'
+    stylesheet.rel = 'stylesheet'
+    stylesheet.href = '/models/styles.css'
+    document.head.append(stylesheet)
+  }
+  for (const src of ['/src/js/card-setup-sources.js', '/src/js/main.js', '/src/js/demo-guide.js']) {
+    const script = document.createElement('script')
+    script.async = false
+    script.src = src
+    document.body.append(script)
+  }
+})
+</script>

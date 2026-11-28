@@ -60,7 +60,7 @@
             const defaultPalette = palettes.includes(configuredPalette) ? configuredPalette : palettes[0];
             back.dataset.mc2FeedbackPalette = paletteTags.length === 1
                 ? paletteTags[0] : defaultPalette;
-            const showFeedbackSymbols = Boolean(back.querySelector(".mc2-show-feedback-symbols"));
+            const feedbackSymbols = back.querySelector(".question-options ol")?.dataset.mc2FeedbackSymbols || "none";
             const key = back.querySelector("#choice-answer-key");
             const options = Array.from(back.querySelectorAll(".question-options [data-choice]"));
             const raw = key.textContent;
@@ -106,11 +106,15 @@
                 option.classList.toggle("correct-answer", highlightCorrect);
                 option.classList.toggle("wrong-answer", highlightWrong);
                 option.classList.toggle("missed-answer", !wasSelected && isCorrect);
-                if (showFeedbackSymbols && (highlightCorrect || highlightWrong)) {
+                if (feedbackSymbols !== "none" && (highlightCorrect || highlightWrong)) {
                     const symbol = document.createElement("span");
                     symbol.className = "mc2-feedback-symbol";
                     symbol.setAttribute("role", "img");
                     symbol.setAttribute("aria-label", highlightCorrect ? "Correct" : "Incorrect");
+                    if (feedbackSymbols === "emoji") {
+                        symbol.classList.add("mc2-feedback-emoji");
+                        symbol.textContent = highlightCorrect ? "🥳" : "🤔";
+                    }
                     option.append(symbol);
                 }
                 const input = option.querySelector("input");

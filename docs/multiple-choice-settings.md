@@ -31,8 +31,9 @@ Use at most one valid tag from each family on a note.
 | Feedback palette | `note-feedback-palette-green-red` | Green for correct choices and red for incorrect choices. |
 | Feedback palette | `note-feedback-palette-blue-orange` | Blue for correct choices and orange for incorrect choices. |
 | Feedback palette | `note-feedback-palette-monochrome` | Solid outlines for correct choices and dashed outlines for incorrect choices. |
-| Feedback symbols | `note-feedback-symbols-1` | Hide ✓ and ✕ (default). |
+| Feedback symbols | `note-feedback-symbols-1` | Hide feedback symbols (default). |
 | Feedback symbols | `note-feedback-symbols-2` | Show ✓ and ✕ on highlighted choices. |
+| Feedback symbols | `note-feedback-symbols-3` | Show 🥳 for highlighted correct choices and 🤔 for highlighted incorrect choices. |
 
 The `-1` tag is valid for shuffle, layout, answer feedback, and feedback symbols. It explicitly selects the first behavior, even when that matches the note type’s default. For example, use `note-layout-1` to force one column on a note type whose default is two columns. Option-label tags use descriptive names instead; `note-label-option-upper-alpha` explicitly selects letter labels.
 
@@ -65,7 +66,7 @@ The add-on uses this mode for new Multiple Choice note types unless you have a s
 
 Blue / orange is an alternative for people who have difficulty distinguishing red from green. Monochrome uses outline patterns to show the result in grayscale, including when symbols are off. Neutral options have no feedback outline.
 
-**Show feedback symbols** is off by default and works with any palette. On the back, ✓ marks a highlighted correct choice and ✕ marks a highlighted incorrect choice. The radio button or checkbox still shows whether you selected that choice. Neutral choices stay unmarked. In one column the symbol sits at the end of the first line. When symbols are on, both sides keep a small space for it so revealing the answer keeps the text wrapping stable. In two columns the symbol sits opposite the selection control in the top corner, with the option content centered.
+**Feedback symbols** defaults to **None** and works with any palette. Choose **✓ and ✕** for the original marks, or **Emoji 🥳 and 🤔** as a playful alternative. Correct and incorrect highlighted choices get their corresponding mark; neutral choices stay unmarked. The radio button or checkbox still shows whether you selected that choice. In one column the mark sits at the end of the first line. When marks are on, both sides keep a small space for it so revealing the answer keeps the text wrapping stable. In two columns the mark sits opposite the selection control in the top corner, with the option content centered.
 
 Set these defaults when creating a Multiple Choice (JS) note type or through **Tools → Material Notes… → Edit settings…**. The creation dialog remembers your last choices for future note types. To use per-note overrides on an older managed type, update its templates and styling from the add-on first. For manually copied templates, copy both sides and the stylesheet from the demo. Feedback settings work with either fixed card styling or styling by tags.
 
@@ -80,7 +81,7 @@ Open **Cards… → Front Template** in Anki to edit the defaults for the note t
 | `optionLayout` | `1` | `1` or `2` columns. |
 | `answerFeedback` | `"correct-and-errors"` | `1`, `2`, or `3` (or `"correct-and-errors"`, `"all"`, or `"mistakes"`), corresponding to feedback tags 1, 2, and 3. |
 | `feedbackPalette` | `"green-red"` | `1`, `2`, or `3` (or `"green-red"`, `"blue-orange"`, or `"monochrome"`), corresponding to green/red, blue/orange, and monochrome. |
-| `showFeedbackSymbols` | `false` | `true` or `false`. |
+| `feedbackSymbols` | `"none"` | `"none"`, `"symbols"`, or `"emoji"`. The legacy `showFeedbackSymbols` boolean is still read for existing templates. |
 
 The website demo fills in this object from its **Preset default settings** controls when you copy the Front template. Each valid per-note tag overrides its corresponding default independently.
 

@@ -15,7 +15,7 @@ When creating or editing a note type, choose defaults for:
 - Option labels, including letters, numbers, and other numbering systems.
 - Answer feedback mode.
 - Feedback palette: green/red, blue/orange, or monochrome.
-- Optional ✓ and ✕ feedback symbols.
+- Optional ✓ and ✕ feedback symbols, or a playful 🥳 and 🤔 emoji mode.
 
 Monochrome feedback uses solid and dashed outlines to distinguish correct and incorrect options without relying on color. Blue/orange is an alternative to green/red. Layout, labels, feedback mode, palette, symbols, and shuffle can each be overridden per note with Anki tags.
 
