@@ -650,7 +650,11 @@ onMounted(async () => {
   const selectedExample = props.example ? page.querySelector(`#${CSS.escape(props.example)}`) : null
   const intro = selectedExample?.querySelector('.example-intro')
   const controls = page.querySelector('.demo-settings')
-  if (intro && controls) intro.insertAdjacentElement('afterend', controls)
+  const presetSettings = selectedExample?.querySelector('.mc2-preset-settings')
+  if (intro && controls) {
+    intro.insertAdjacentElement('afterend', controls)
+    if (presetSettings) controls.insertAdjacentElement('afterend', presetSettings)
+  }
   page.translateDemoTree?.(page.querySelector('.demo-controls'))
   if (!document.getElementById('card-styles')) {
     const stylesheet = document.createElement('link')

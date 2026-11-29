@@ -658,11 +658,11 @@ function copyAction(label, getText, failureMessage) {
 }
 
 function renderTemplatePreview(panel, label, note, content) {
-    const pre = codeBlock("");
-    const code = pre.firstElementChild;
+    const code = document.createElement("code");
+    code.textContent = "";
     const { controls, button, status } = copyAction("Copy " + label.toLowerCase(), () => code.textContent,
-        "Couldn’t copy. Select the code below to copy it manually.");
-    panel.append(controls, pre);
+        "Couldn’t copy the template.");
+    panel.append(controls);
 
     const directory = note.closest(".card-example").dataset.templateDirectory;
     if (!directory) {
