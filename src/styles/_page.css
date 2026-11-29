@@ -291,8 +291,33 @@ body > .card {
   background: var(--surface);
 }
 
-.mc2-preset-settings h3 {
+.mc2-preset-settings > summary {
   grid-column: 1 / -1;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.mc2-preset-settings[open] > summary {
+  margin-bottom: .25rem;
+}
+
+.demo-page .mc2-preset-settings {
+  color: var(--vp-c-text-1);
+  border-color: var(--vp-c-divider);
+  background: var(--vp-c-bg);
+}
+
+.demo-page .mc2-preset-field select {
+  color: var(--vp-c-text-1);
+  border-color: var(--vp-c-border);
+  background: var(--vp-c-bg);
+}
+
+.dark .demo-page .mc2-preset-field select {
+  color-scheme: dark;
+}
+
+.mc2-preset-settings h3 {
   margin: 0;
   font-size: 1rem;
 }

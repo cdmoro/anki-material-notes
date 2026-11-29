@@ -366,8 +366,8 @@
             <header class="example-intro">
                 <h2 id="multiple-choice-2-title">Multiple Choice — Multiple</h2>
                 <p>Choose your answers, then use Show Answer to see correct, incorrect, and missed choices.</p>
-                <div class="mc2-preset-settings">
-                    <h3>Preset default settings</h3>
+                <details class="mc2-preset-settings">
+                    <summary>Preset default settings</summary>
                     <label class="mc2-preset-field">Number of options
                         <select data-mc2-count-select aria-label="Number of options">
                             <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
@@ -422,7 +422,7 @@
                         </select>
                     </label>
                     <p class="mc2-preset-guide"><a href="/multiple-choice-settings">See the full guide to per-note setting tags</a></p>
-                </div>
+                </details>
             </header>
             <div class="note back choice-answer-card">
                 <div class="note front question-card">
@@ -454,8 +454,8 @@
             <header class="example-intro">
                 <h2 id="multiple-choice-2-single-title">Multiple Choice — Single</h2>
                 <p>Choose one answer with a radio button, then use Show Answer to see which options were right or wrong.</p>
-                <div class="mc2-preset-settings">
-                    <h3>Preset default settings</h3>
+                <details class="mc2-preset-settings">
+                    <summary>Preset default settings</summary>
                     <label class="mc2-preset-field">Number of options
                         <select data-mc2-count-select aria-label="Number of options">
                             <option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option>
@@ -510,7 +510,7 @@
                         </select>
                     </label>
                     <p class="mc2-preset-guide"><a href="/multiple-choice-settings">See the full guide to per-note setting tags</a></p>
-                </div>
+                </details>
             </header>
             <div class="note back choice-answer-card">
                 <div class="note front question-card">
