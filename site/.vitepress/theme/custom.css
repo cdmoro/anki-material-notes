@@ -146,16 +146,31 @@ body:has(.vp-doc[class*="_demos"]) .VPLocalNav {
   padding: 0 clamp(1rem, 4vw, 4rem);
 }
 
+.demo-settings {
+  margin: 1rem 0 1.25rem;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+
+.demo-settings > summary {
+  padding: .85rem 1.1rem;
+  color: var(--vp-c-text-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.demo-settings[open] > summary {
+  border-bottom: 1px solid var(--vp-c-divider);
+}
+
 .demo-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   gap: 1rem 1.25rem;
-  margin: 1rem 0 2rem;
+  margin: 0;
   padding: 1rem clamp(1rem, 3vw, 1.5rem);
-  border: 1px solid var(--vp-c-divider);
-  border-radius: 12px;
-  background: var(--vp-c-bg-soft);
 }
 
 .demo-control-group,
@@ -209,10 +224,6 @@ body:has(.vp-doc[class*="_demos"]) .VPLocalNav {
 .demo-controls .VPButton:focus-visible {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 2px;
-}
-
-.demo-all-demos {
-  margin-inline-start: auto;
 }
 
 .demo-page .material-demo {

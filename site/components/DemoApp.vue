@@ -1,5 +1,7 @@
 <template>
   <div class="demo-page" :data-default-example="example || undefined" :data-locale="locale" :lang="locale">
+    <details class="demo-settings">
+      <summary>Demo controls</summary>
     <div class="demo-controls" aria-label="Demo controls">
       <div class="demo-control-group" role="group" aria-label="Card appearance">
         <span class="demo-control-label">Card appearance</span>
@@ -71,8 +73,8 @@
           <VPButton tag="button" class="demo-control-button" theme="alt" text="Center answers" id="centered" aria-label="Center answers" aria-pressed="false" role="button" />
         </div>
       </div>
-      <VPButton tag="a" class="demo-control-button demo-all-demos" theme="alt" text="All demos" id="project-link" href="/demos/" />
     </div>
+    </details>
     <div class="material-demo card" v-pre>
         <div id="review-window-template" class="review-window" hidden>
                 <div class="review-titlebar" aria-hidden="true">
@@ -641,11 +643,14 @@ onMounted(async () => {
   }
   demo.dataset.locale = props.locale
   if (props.locale !== 'en') {
-    page.querySelector('#project-link')?.setAttribute('href', `/${props.locale}/demos/`)
     page.querySelectorAll('a[href="/multiple-choice-settings"]').forEach(link => {
       link.setAttribute('href', `/${props.locale}/multiple-choice-settings`)
     })
   }
+  const selectedExample = props.example ? page.querySelector(`#${CSS.escape(props.example)}`) : null
+  const intro = selectedExample?.querySelector('.example-intro')
+  const controls = page.querySelector('.demo-settings')
+  if (intro && controls) intro.insertAdjacentElement('afterend', controls)
   page.translateDemoTree?.(page.querySelector('.demo-controls'))
   if (!document.getElementById('card-styles')) {
     const stylesheet = document.createElement('link')
