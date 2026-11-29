@@ -1,7 +1,7 @@
 (function initializeDemoLocales() {
 const dictionaries = {
     es: {
-        Appearance: "Apariencia", "Card appearance": "Tema de la tarjeta", Light: "Claro", Dark: "Oscuro", "Show answer": "Mostrar respuesta",
+        Appearance: "Apariencia", "Card appearance": "Tema de la tarjeta", "Demo controls": "Controles de la demo", "Preview controls": "Controles de vista previa", Preview: "Vista previa", Example: "Ejemplo", "All demos": "Todas las demos", "All interactive demos": "Todas las demos", Light: "Claro", Dark: "Oscuro", "Show answer": "Mostrar respuesta",
         "Center answers": "Centrar respuestas", "Card palette": "Paleta de tarjetas", "Card finish": "Acabado de tarjeta", Default: "Predeterminada",
         Colors: "Colores", "Country palettes": "Paletas de países", Base: "Básico", Filled: "Relleno",
         Outlined: "Contorno", "All interactive demos": "Todas las demos", "Card setup": "Configuración de la tarjeta",
@@ -32,7 +32,7 @@ const dictionaries = {
         "Arabic-Indic numerals (١، ٢، ٣)": "Números arábigo-índicos (١، ٢، ٣)", "Roman numerals (i, ii, iii)": "Números romanos (i, ii, iii)",
         "Greek letters (α, β, γ)": "Letras griegas (α, β, γ)", "Georgian numerals": "Números georgianos", "Armenian numerals": "Números armenios",
         "Chinese, traditional informal (一、二、三)": "Números chinos tradicionales (一、二、三)", Hebrew: "Hebreo", Japanese: "Japonés",
-        Inverted: "Invertida", Blue: "Azul", Purple: "Morado", Pink: "Rosa", Teal: "Verde azulado", Green: "Verde", Orange: "Naranja", Indigo: "Índigo", Lime: "Lima", Red: "Rojo", Water: "Agua", "✓ and ✕": "✓ y ✕", "Emoji 🥳 and 🤔": "Emojis 🥳 y 🤔", "Γεύμα (lunch)": "Γεύμα (almuerzo)", "Το δείπνο (dinner)": "Το δείπνο (cena)",
+        Inverted: "Invertida", Blue: "Azul", Purple: "Morado", Pink: "Rosa", Teal: "Verde azulado", Green: "Verde", Orange: "Naranja", Indigo: "Índigo", Lime: "Lima", Red: "Rojo", Brazil: "Brasil", France: "Francia", Germany: "Alemania", Greece: "Grecia", Italy: "Italia", Japan: "Japón", Mexico: "México", "United Kingdom": "Reino Unido", USA: "Estados Unidos", Water: "Agua", "✓ and ✕": "✓ y ✕", "Emoji 🥳 and 🤔": "Emojis 🥳 y 🤔", "Γεύμα (lunch)": "Γεύμα (almuerzo)", "Το δείπνο (dinner)": "Το δείπνο (cena)",
         "What is the rarest M&M color?": "¿Cuál es el color menos común de M&M?", Brown: "Marrón", "The breakfast": "El desayuno", "Related words": "Palabras relacionadas",
         "Horsetail plant": "Planta de cola de caballo", "Town": "Pueblo", "FIRST conditional": "Condicional tipo 1", Uses: "Usos",
         "If you study, you'll pass the exam": "Si estudias, aprobarás el examen", "A possible situation in the future. Predicting a likely result in the future (if the condition happens).": "Una situación posible en el futuro. Predice un resultado probable si se cumple la condición.",
@@ -47,7 +47,7 @@ const dictionaries = {
         "Copy and paste the HTML for this field into Anki.": "Copia y pega en Anki el HTML de este campo.",
     },
     pt: {
-        Appearance: "Aparência", "Card appearance": "Tema do cartão", Light: "Claro", Dark: "Escuro", "Show answer": "Mostrar resposta",
+        Appearance: "Aparência", "Card appearance": "Tema do cartão", "Demo controls": "Controles da demonstração", "Preview controls": "Controles de pré-visualização", Preview: "Pré-visualização", Example: "Exemplo", "All demos": "Todas as demonstrações", "All interactive demos": "Todas as demonstrações", Light: "Claro", Dark: "Escuro", "Show answer": "Mostrar resposta",
         "Center answers": "Centralizar respostas", "Card palette": "Paleta dos cartões", "Card finish": "Acabamento do cartão", Default: "Padrão",
         Colors: "Cores", "Country palettes": "Paletas de países", Base: "Base", Filled: "Preenchido",
         Outlined: "Contornado", "All interactive demos": "Todas as demonstrações", "Card setup": "Configuração do cartão",
@@ -78,7 +78,7 @@ const dictionaries = {
         "Arabic-Indic numerals (١، ٢، ٣)": "Numerais arábico-índicos (١، ٢، ٣)", "Roman numerals (i, ii, iii)": "Numerais romanos (i, ii, iii)",
         "Greek letters (α, β, γ)": "Letras gregas (α, β, γ)", "Georgian numerals": "Numerais georgianos", "Armenian numerals": "Numerais armênios",
         "Chinese, traditional informal (一、二、三)": "Numerais chineses tradicionais (一、二、三)", Hebrew: "Hebraico", Japanese: "Japonês",
-        Inverted: "Invertida", Blue: "Azul", Purple: "Roxo", Pink: "Rosa", Teal: "Verde-azulado", Green: "Verde", Orange: "Laranja", Indigo: "Índigo", Lime: "Verde-limão", Red: "Vermelho", Water: "Água", "✓ and ✕": "✓ e ✕", "Emoji 🥳 and 🤔": "Emojis 🥳 e 🤔", "Γεύμα (lunch)": "Γεύμα (almoço)", "Το δείπνο (dinner)": "Το δείπνο (jantar)",
+        Inverted: "Invertida", Blue: "Azul", Purple: "Roxo", Pink: "Rosa", Teal: "Verde-azulado", Green: "Verde", Orange: "Laranja", Indigo: "Índigo", Lime: "Verde-limão", Red: "Vermelho", Brazil: "Brasil", France: "França", Germany: "Alemanha", Greece: "Grécia", Italy: "Itália", Japan: "Japão", Mexico: "México", "United Kingdom": "Reino Unido", USA: "EUA", Water: "Água", "✓ and ✕": "✓ e ✕", "Emoji 🥳 and 🤔": "Emojis 🥳 e 🤔", "Γεύμα (lunch)": "Γεύμα (almoço)", "Το δείπνο (dinner)": "Το δείπνο (jantar)",
         "What is the rarest M&M color?": "Qual é a cor mais rara de M&M?", Brown: "Marrom", "The breakfast": "O café da manhã", "Related words": "Palavras relacionadas",
         "Horsetail plant": "Planta cavalinha", "Town": "Cidade", "FIRST conditional": "Condicional tipo 1", Uses: "Usos",
         "If you study, you'll pass the exam": "Se você estudar, vai passar na prova", "A possible situation in the future. Predicting a likely result in the future (if the condition happens).": "Uma situação possível no futuro. Prevê um resultado provável se a condição acontecer.",
@@ -92,7 +92,7 @@ const dictionaries = {
         "Horizontal and vertical layouts": "Layouts horizontais e verticais", "Large symbols and emoji": "Símbolos grandes e emojis",
     },
     fr: {
-        Appearance: "Apparence", "Card appearance": "Thème de la carte", Light: "Clair", Dark: "Sombre", "Show answer": "Afficher la réponse",
+        Appearance: "Apparence", "Card appearance": "Thème de la carte", "Demo controls": "Commandes de la démo", "Preview controls": "Commandes de prévisualisation", Preview: "Aperçu", Example: "Exemple", "All demos": "Toutes les démos", "All interactive demos": "Toutes les démos", Light: "Clair", Dark: "Sombre", "Show answer": "Afficher la réponse",
         "Center answers": "Centrer les réponses", "Card palette": "Palette de cartes", "Card finish": "Finition de la carte", Default: "Par défaut",
         Colors: "Couleurs", "Country palettes": "Palettes de pays", Base: "Base", Filled: "Plein",
         Outlined: "Contour", "All interactive demos": "Toutes les démos", "Card setup": "Configuration de la carte",
@@ -123,7 +123,7 @@ const dictionaries = {
         "Arabic-Indic numerals (١، ٢، ٣)": "Chiffres arabo-indiens (١، ٢، ٣)", "Roman numerals (i, ii, iii)": "Chiffres romains (i, ii, iii)",
         "Greek letters (α, β, γ)": "Lettres grecques (α, β, γ)", "Georgian numerals": "Chiffres géorgiens", "Armenian numerals": "Chiffres arméniens",
         "Chinese, traditional informal (一、二、三)": "Chiffres chinois traditionnels (一、二、三)", Hebrew: "Hébreu", Japanese: "Japonais",
-        Inverted: "Inversée", Blue: "Bleu", Purple: "Violet", Pink: "Rose", Teal: "Sarcelle", Green: "Vert", Orange: "Orange", Indigo: "Indigo", Lime: "Citron vert", Red: "Rouge", Water: "Eau", "✓ and ✕": "✓ et ✕", "Emoji 🥳 and 🤔": "Émojis 🥳 et 🤔", "Γεύμα (lunch)": "Γεύμα (déjeuner)", "Το δείπνο (dinner)": "Το δείπνο (dîner)",
+        Inverted: "Inversée", Blue: "Bleu", Purple: "Violet", Pink: "Rose", Teal: "Sarcelle", Green: "Vert", Orange: "Orange", Indigo: "Indigo", Lime: "Citron vert", Red: "Rouge", Brazil: "Brésil", Germany: "Allemagne", Greece: "Grèce", Italy: "Italie", Japan: "Japon", Mexico: "Mexique", "United Kingdom": "Royaume-Uni", USA: "États-Unis", Water: "Eau", "✓ and ✕": "✓ et ✕", "Emoji 🥳 and 🤔": "Émojis 🥳 et 🤔", "Γεύμα (lunch)": "Γεύμα (déjeuner)", "Το δείπνο (dinner)": "Το δείπνο (dîner)",
         "What is the rarest M&M color?": "Quelle est la couleur de M&M la plus rare ?", Brown: "Marron", "The breakfast": "Le petit-déjeuner", "Related words": "Mots associés",
         "Horsetail plant": "Prêle des champs", "Town": "Ville", "FIRST conditional": "Conditionnel de type 1", Uses: "Usages",
         "If you study, you'll pass the exam": "Si tu étudies, tu réussiras l’examen", "A possible situation in the future. Predicting a likely result in the future (if the condition happens).": "Une situation possible dans le futur. Prévoir un résultat probable si la condition se réalise.",
@@ -138,7 +138,8 @@ const dictionaries = {
     },
 }
 
-const locale = document.querySelector(".material-demo")?.dataset.locale;
+const page = document.querySelector(".demo-page");
+const locale = page?.dataset.locale;
 const dictionary = dictionaries[locale];
 if (dictionary) {
     const reverse = new Map(Object.entries(dictionary).map(([english, translated]) => [translated, translated]));
@@ -166,7 +167,8 @@ if (dictionary) {
         while (walker.nextNode()) translateText(walker.currentNode);
         translateAttributes(root);
     };
-    translateTree(document.querySelector(".material-demo"));
+    translateTree(page);
+    page.translateDemoTree = translateTree;
     new MutationObserver(records => {
         for (const record of records) {
             if (record.type === "characterData") translateText(record.target);
@@ -175,6 +177,6 @@ if (dictionary) {
                 else if (node.nodeType === Node.ELEMENT_NODE) translateTree(node);
             });
         }
-    }).observe(document.querySelector(".material-demo"), { subtree: true, childList: true, characterData: true });
+    }).observe(page, { subtree: true, childList: true, characterData: true });
 }
 })();

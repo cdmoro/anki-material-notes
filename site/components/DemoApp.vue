@@ -1,118 +1,79 @@
 <template>
   <div class="demo-page" :data-default-example="example || undefined" :data-locale="locale" :lang="locale">
-  <div class="material-demo card" v-pre>
-
-        <div class="settings note">
-            <div class="form">
-                <div class="input-group demo-theme-control" role="group" aria-label="Card appearance">
-                    <span class="input-group-text">Appearance</span>
-                    <button class="demo-theme-button" type="button" data-demo-theme="light" aria-pressed="true">Light</button>
-                    <button class="demo-theme-button" type="button" data-demo-theme="dark" aria-pressed="false">Dark</button>
-                </div>
-                <div class="input-group">
-                    <label class="input-group-text" for="example">Example</label>
-                    <select id="example" disabled>
-                        <option value="multiple-choice-2-single">Multiple Choice — Single</option>
-                        <option value="multiple-choice-2">Multiple Choice — Multiple</option>
-                        <option value="base">Basic question and answer</option>
-                        <option value="vocabulary-with-hints">Vocabulary with hints</option>
-                        <option value="emoji-and-pills">Emoji and pills</option>
-                        <option value="symbols">Symbols and characters</option>
-                        <option value="audio-stacked">Audio below the prompt</option>
-                        <option value="audio-inline">Audio beside the prompt</option>
-                        <option value="image-only">Image-only prompt</option>
-                        <option value="image-and-text">Image and text prompt</option>
-                        <option value="grammar">Grammar and usage</option>
-                    </select>
-                </div>
-                <div class="input-group">
-                    <button id="side" class="btn-icon" type="button" title="Show answer" aria-label="Show answer" aria-pressed="false">
-                        <svg aria-hidden="true" width="20" height="20" fill="currentColor" viewBox="0 0 56 56">
-                            <path
-                                d="M 13.7851 49.5742 L 42.2382 49.5742 C 47.1366 49.5742 49.5743 47.1367 49.5743 42.3086 L 49.5743 13.6914 C 49.5743 8.8633 47.1366 6.4258 42.2382 6.4258 L 13.7851 6.4258 C 8.9101 6.4258 6.4257 8.8398 6.4257 13.6914 L 6.4257 42.3086 C 6.4257 47.1602 8.9101 49.5742 13.7851 49.5742 Z M 42.1679 10.1992 C 44.4882 10.1992 45.8007 11.4414 45.8007 13.8789 L 45.8007 42.1211 C 45.8007 44.5586 44.4882 45.8008 42.1679 45.8008 L 28.0117 45.8008 L 28.0117 10.1992 Z">
-                            </path>
-                        </svg>
-                    </button>
-                    <button id="centered" class="btn-icon" type="button" title="Center answers" aria-label="Center answers" aria-pressed="false">
-                        <svg width="15" height="15" fill="currentColor" viewBox="0 0 52 52" xml:space="preserve">
-                            <path
-                                d="M48,6.5C48,5.7,47.3,5,46.5,5h-41C4.7,5,4,5.7,4,6.5v3C4,10.3,4.7,11,5.5,11h41c0.8,0,1.5-0.7,1.5-1.5V6.5z">
-                            </path>
-                            <path
-                                d="M42,18.5c0-0.8-0.7-1.5-1.5-1.5h-29c-0.8,0-1.5,0.7-1.5,1.5v3c0,0.8,0.7,1.5,1.5,1.5h29 c0.8,0,1.5-0.7,1.5-1.5V18.5z">
-                            </path>
-                            <path
-                                d="M40,42.5c0-0.8-0.7-1.5-1.5-1.5h-25c-0.8,0-1.5,0.7-1.5,1.5v3c0,0.8,0.7,1.5,1.5,1.5h25 c0.8,0,1.5-0.7,1.5-1.5V42.5z">
-                            </path>
-                            <path
-                                d="M48,30.5c0-0.8-0.7-1.5-1.5-1.5h-41C4.7,29,4,29.7,4,30.5v3C4,34.3,4.7,35,5.5,35h41c0.8,0,1.5-0.7,1.5-1.5 V30.5z">
-                            </path>
-                        </svg>
-                    </button>
-                </div>
-                <div class="input-group">
-                    <div class="input-group-text" title="Palette">
-                        <svg width="15" height="15" fill="currentColor" viewBox="0 0 6.35 6.35" xml:space="preserve"
-                            xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M 3.1386198 0 C 1.96063 0.0131561 0.86998164 0.67914416 0.32576823 1.7718815 C 0.099257624 2.2266879 0 2.6559276 0 3.1791341 C -3.1332837e-17 3.6997582 0.091449568 4.1011706 0.31667318 4.5657161 C 0.62429151 5.2002087 1.1107697 5.692941 1.74625 6.0143099 C 2.0877097 6.1869888 2.4058107 6.2840888 2.7938346 6.3342904 C 2.8958574 6.3474903 3.0579731 6.3522832 3.310599 6.3491732 C 3.6324036 6.3452152 3.6922096 6.3407956 3.7901562 6.3144466 C 3.9276579 6.2774578 4.0108146 6.2298139 4.0985612 6.1383333 C 4.2017328 6.0307674 4.2308529 5.9615263 4.2308529 5.817526 C 4.2308529 5.6707205 4.198202 5.5913192 4.062181 5.4082487 C 3.8935286 5.1812602 3.8651942 5.0848843 3.9307161 4.9510156 C 3.979007 4.8523487 4.0537826 4.7662727 4.1200586 4.7335612 C 4.1670488 4.7103678 4.2232778 4.7057393 4.5772917 4.6980078 C 4.9735991 4.6893494 4.9827742 4.6886862 5.1287826 4.645918 C 5.7265025 4.4708337 6.0925556 4.190132 6.2491276 3.786849 C 6.3254612 3.5902381 6.3503913 3.4371653 6.35 3.1650781 C 6.3494813 2.803269 6.3044043 2.5264924 6.1895964 2.1770247 C 5.8356427 1.0996197 4.9105128 0.28109918 3.7984245 0.061184896 C 3.5771601 0.017430123 3.3567661 -0.0024363148 3.1386198 0 z M 3.8025586 1.2501562 C 3.9427641 1.2495622 4.076153 1.3268579 4.1498242 1.4667839 C 4.1802922 1.5246527 4.1875631 1.5569195 4.1878581 1.643724 C 4.188171 1.7366098 4.1824983 1.7599883 4.1440365 1.8281055 C 4.0913535 1.9214743 4.0079321 1.9889706 3.9092187 2.0182747 C 3.8219819 2.0441727 3.7692038 2.0445499 3.6876302 2.0191016 C 3.5483807 1.9756692 3.4454918 1.8612191 3.4156055 1.7173112 C 3.3826507 1.5586403 3.4565375 1.3934607 3.5983333 1.3088607 C 3.663984 1.2696913 3.7340862 1.2504464 3.8025586 1.2501562 z M 2.5383464 1.2518099 C 2.6896081 1.2488252 2.8339076 1.3313267 2.9004948 1.4684375 C 2.9426105 1.5551462 2.9456511 1.7070629 2.9071094 1.7966862 C 2.8725994 1.8768829 2.7769786 1.9745796 2.7020573 2.0058724 C 2.6308186 2.0356274 2.5124014 2.0422092 2.4473958 2.0207552 C 2.2644863 1.9603899 2.157181 1.8211154 2.157181 1.643724 C 2.157181 1.476544 2.2768236 1.3138304 2.4333398 1.2683464 C 2.4681622 1.258227 2.5034397 1.2524987 2.5383464 1.2518099 z M 4.6980078 2.2754167 C 4.7585001 2.2734071 4.8208263 2.2858039 4.8807357 2.3151042 C 5.1717003 2.457408 5.1731931 2.8707308 4.8832161 3.0187305 C 4.8101732 3.0560154 4.6615157 3.0670998 4.589694 3.0402279 C 4.4124884 2.9739288 4.3219596 2.844269 4.3226302 2.6574089 C 4.3234035 2.4412283 4.5003998 2.2819813 4.6980078 2.2754167 z M 1.6230534 2.2778971 C 1.6298833 2.2776169 1.6367893 2.2778572 1.643724 2.2778971 C 1.8110517 2.278862 1.9584053 2.3838715 2.0100065 2.5391732 C 2.0383555 2.6244938 2.0307775 2.7603603 1.9942969 2.8326953 C 1.9599359 2.9008199 1.8770656 2.9849015 1.8099154 3.0195573 C 1.7389104 3.0562033 1.590156 3.0668965 1.5188737 3.0402279 C 1.3417605 2.9739634 1.2515113 2.8445406 1.2518099 2.6574089 C 1.2521445 2.448038 1.4113273 2.2865843 1.6230534 2.2778971 z ">
-                            </path>
-                        </svg>
-                    </div>
-                    <select id="color" aria-label="Card palette">
-                        <option value="base">Default</option>
-                        <optgroup label="Colors">
-                            <option value="inverted">Inverted</option>
-                            <option value="blue">Blue</option>
-                            <option value="purple">Purple</option>
-                            <option value="pink">Pink</option>
-                            <option value="teal">Teal</option>
-                            <option value="green">Green</option>
-                            <option value="orange">Orange</option>
-                            <option value="indigo">Indigo</option>
-                            <option value="brown">Brown</option>
-                            <option value="lime">Lime</option>
-                            <option value="red">Red</option>
-                        </optgroup>
-                        <optgroup label="Country palettes">
-                            <option value="flag-argentina">Argentina</option>
-                            <option value="flag-brazil">Brazil</option>
-                            <option value="flag-china">China</option>
-                            <option value="flag-france">France</option>
-                            <option value="flag-germany">Germany</option>
-                            <option value="flag-greece">Greece</option>
-                            <option value="flag-italy">Italy</option>
-                            <option value="flag-japan">Japan</option>
-                            <option value="flag-mexico">Mexico</option>
-                            <option value="flag-uk">United Kingdom</option>
-                            <option value="flag-usa">USA</option>
-                        </optgroup>
-                    </select>
-                </div>
-                <div class="input-group" role="group" aria-label="Card finish">
-                    <button class="btn-icon" type="button" data-finish="base" title="Base" aria-label="Base" aria-pressed="true">
-                        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-                            <rect x="2.5" y="4.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                            <path d="M4.5 4.5h11a2 2 0 0 1 2 2V9h-15V6.5a2 2 0 0 1 2-2Z" fill="currentColor"/>
-                        </svg>
-                    </button>
-                    <button class="btn-icon" type="button" data-finish="filled" title="Filled" aria-label="Filled" aria-pressed="false">
-                        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-                            <rect x="2" y="4" width="16" height="12" rx="2.5" fill="currentColor"/>
-                        </svg>
-                    </button>
-                    <button class="btn-icon" type="button" data-finish="outlined" title="Outlined" aria-label="Outlined" aria-pressed="false">
-                        <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-                            <rect x="2.5" y="4.5" width="15" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                        </svg>
-                    </button>
-                </div>
-            </div>
-            <div class="footer">
-                <a id="project-link" href="/demos/">All interactive demos</a>
-            </div>
+    <div class="demo-controls" aria-label="Demo controls">
+      <div class="demo-control-group" role="group" aria-label="Card appearance">
+        <span class="demo-control-label">Card appearance</span>
+        <div class="demo-control-buttons">
+          <VPButton tag="button" class="demo-control-button" theme="alt" text="Light" data-demo-theme="light" aria-pressed="true" />
+          <VPButton tag="button" class="demo-control-button" theme="alt" text="Dark" data-demo-theme="dark" aria-pressed="false" />
         </div>
-
+      </div>
+      <div class="demo-control-field demo-example-control">
+        <label class="demo-control-label" for="example">Example</label>
+        <select id="example">
+          <option value="multiple-choice-2-single">Multiple Choice — Single</option>
+          <option value="multiple-choice-2">Multiple Choice — Multiple</option>
+          <option value="base">Basic question and answer</option>
+          <option value="vocabulary-with-hints">Vocabulary with hints</option>
+          <option value="emoji-and-pills">Emoji and pills</option>
+          <option value="symbols">Symbols and characters</option>
+          <option value="audio-stacked">Audio below the prompt</option>
+          <option value="audio-inline">Audio beside the prompt</option>
+          <option value="image-only">Image-only prompt</option>
+          <option value="image-and-text">Image and text prompt</option>
+          <option value="grammar">Grammar and usage</option>
+        </select>
+      </div>
+      <div class="demo-control-field">
+        <label class="demo-control-label" for="color">Card palette</label>
+        <select id="color" aria-label="Card palette">
+            <option value="base">Default</option>
+            <optgroup label="Colors">
+                <option value="inverted">Inverted</option>
+                <option value="blue">Blue</option>
+                <option value="purple">Purple</option>
+                <option value="pink">Pink</option>
+                <option value="teal">Teal</option>
+                <option value="green">Green</option>
+                <option value="orange">Orange</option>
+                <option value="indigo">Indigo</option>
+                <option value="brown">Brown</option>
+                <option value="lime">Lime</option>
+                <option value="red">Red</option>
+            </optgroup>
+            <optgroup label="Country palettes">
+                <option value="flag-argentina">Argentina</option>
+                <option value="flag-brazil">Brazil</option>
+                <option value="flag-china">China</option>
+                <option value="flag-france">France</option>
+                <option value="flag-germany">Germany</option>
+                <option value="flag-greece">Greece</option>
+                <option value="flag-italy">Italy</option>
+                <option value="flag-japan">Japan</option>
+                <option value="flag-mexico">Mexico</option>
+                <option value="flag-uk">United Kingdom</option>
+                <option value="flag-usa">USA</option>
+            </optgroup>
+        </select>
+      </div>
+      <div class="demo-control-group" role="group" aria-label="Card finish">
+        <span class="demo-control-label">Card finish</span>
+        <div class="demo-control-buttons">
+          <VPButton tag="button" class="demo-control-button" theme="alt" text="Base" data-finish="base" aria-label="Base" aria-pressed="true" />
+          <VPButton tag="button" class="demo-control-button" theme="alt" text="Filled" data-finish="filled" aria-label="Filled" aria-pressed="false" />
+          <VPButton tag="button" class="demo-control-button" theme="alt" text="Outlined" data-finish="outlined" aria-label="Outlined" aria-pressed="false" />
+        </div>
+      </div>
+      <div class="demo-control-group" role="group" aria-label="Preview controls">
+        <span class="demo-control-label">Preview</span>
+        <div class="demo-control-buttons">
+          <VPButton tag="button" class="demo-control-button" theme="alt" text="Show answer" id="side" aria-label="Show answer" aria-pressed="false" role="button" />
+          <VPButton tag="button" class="demo-control-button" theme="alt" text="Center answers" id="centered" aria-label="Center answers" aria-pressed="false" role="button" />
+        </div>
+      </div>
+      <VPButton tag="a" class="demo-control-button demo-all-demos" theme="alt" text="All demos" id="project-link" href="/demos/" />
+    </div>
+    <div class="material-demo card" v-pre>
         <div id="review-window-template" class="review-window" hidden>
                 <div class="review-titlebar" aria-hidden="true">
                     <span class="review-window-dots"><i></i><i></i><i></i></span>
@@ -652,6 +613,7 @@
 
 <script setup>
 import { onBeforeUnmount, onMounted } from 'vue'
+import { VPButton } from 'vitepress/theme'
 import '../../src/styles/_page.css'
 import '../../models/styles.css'
 
@@ -666,7 +628,8 @@ let originalNavTitle
 
 onMounted(async () => {
   window.materialNotesCodeToHtml = (...args) => import('./demo-highlighter.js').then(({ highlightDemoCode }) => highlightDemoCode(...args))
-  const demo = document.querySelector('.material-demo')
+  const page = document.querySelector('.demo-page')
+  const demo = page.querySelector('.material-demo')
   navTitle = document.querySelector('.VPNavBarTitle .title')
   navTitleLabel = navTitle?.querySelector('span')
   if (navTitleLabel) {
@@ -678,11 +641,12 @@ onMounted(async () => {
   }
   demo.dataset.locale = props.locale
   if (props.locale !== 'en') {
-    demo.querySelector('#project-link')?.setAttribute('href', `/${props.locale}/demos/`)
-    demo.querySelectorAll('a[href="/multiple-choice-settings"]').forEach(link => {
+    page.querySelector('#project-link')?.setAttribute('href', `/${props.locale}/demos/`)
+    page.querySelectorAll('a[href="/multiple-choice-settings"]').forEach(link => {
       link.setAttribute('href', `/${props.locale}/multiple-choice-settings`)
     })
   }
+  page.translateDemoTree?.(page.querySelector('.demo-controls'))
   if (!document.getElementById('card-styles')) {
     const stylesheet = document.createElement('link')
     stylesheet.id = 'card-styles'

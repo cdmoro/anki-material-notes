@@ -67,11 +67,13 @@ function showSelectedExample() {
 }
 
 const requestedExample = card.dataset.defaultExample;
-exampleSelect.value = Array.from(examples).some(example => example.id === requestedExample)
+const requestedExampleIsValid = Array.from(examples).some(example => example.id === requestedExample);
+exampleSelect.value = requestedExampleIsValid
     ? requestedExample : readPreference(keys.example) ?? exampleSelect.value;
 if (!exampleSelect.value) exampleSelect.selectedIndex = 0;
 showSelectedExample();
 exampleSelect.disabled = false;
+if (requestedExampleIsValid) savePreference(keys.example, requestedExample);
 exampleSelect.addEventListener("change", () => {
     showSelectedExample();
     if (exampleSelect.value.startsWith("multiple-choice-2")) setAnswerVisible(false);
@@ -218,7 +220,10 @@ const demoThemeButtons = document.querySelectorAll("[data-demo-theme]");
 const savedDemoTheme = readPreference(demoThemePreference);
 function updateDemoTheme(theme) {
     const isDark = theme === "dark";
-    card.classList.toggle("nightMode", isDark);
+    card.dataset.demoTheme = theme;
+    document.querySelectorAll(".review-window:not(#review-window-template)").forEach(window => {
+        window.classList.toggle("nightMode", isDark);
+    });
     demoThemeButtons.forEach(button => {
         button.setAttribute("aria-pressed", button.dataset.demoTheme === theme);
     });
@@ -606,7 +611,7 @@ function setCodeContent(code, source) {
     codeHighlightObservers.get(pre)?.disconnect();
     const version = Number(pre.dataset.highlightVersion || 0) + 1;
     pre.dataset.highlightVersion = String(version);
-    const theme = card.classList.contains("nightMode") ? "github-dark" : "github-light";
+    const theme = card.dataset.demoTheme === "dark" ? "github-dark" : "github-light";
     const highlight = () => window.materialNotesCodeToHtml(source, theme, "html").then(highlighted => {
             if (Number(pre.dataset.highlightVersion) !== version) return;
             const rendered = new DOMParser().parseFromString(highlighted, "text/html").querySelector("pre code");
@@ -797,6 +802,7 @@ examples.forEach(example => {
     const reviewWindow = reviewWindowTemplate.cloneNode(true);
     reviewWindow.removeAttribute("id");
     reviewWindow.hidden = false;
+    reviewWindow.classList.toggle("nightMode", card.dataset.demoTheme === "dark");
     const reviewContent = reviewWindow.querySelector(".review-content");
     const showAnswerButton = reviewWindow.querySelector(".review-show-answer");
     const goodButton = reviewWindow.querySelector(".review-good");

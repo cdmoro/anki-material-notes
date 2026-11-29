@@ -146,20 +146,96 @@ body:has(.vp-doc[class*="_demos"]) .VPLocalNav {
   padding: 0 clamp(1rem, 4vw, 4rem);
 }
 
-.material-demo {
-  --page-background: #f4f5f7;
+.demo-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem 1.25rem;
+  margin: 1rem 0 2rem;
+  padding: 1rem clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 12px;
+  background: var(--vp-c-bg-soft);
+}
+
+.demo-control-group,
+.demo-control-field {
+  display: grid;
+  align-content: start;
+  gap: .4rem;
+}
+
+.demo-control-label {
+  color: var(--vp-c-text-2);
+  font-size: .8125rem;
+  font-weight: 600;
+}
+
+.demo-control-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+}
+
+.demo-controls .VPButton {
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.demo-controls .VPButton[aria-pressed="true"] {
+  border-color: var(--vp-button-brand-border);
+  color: var(--vp-button-brand-text);
+  background-color: var(--vp-button-brand-bg);
+}
+
+.demo-controls .VPButton[aria-pressed="true"]:hover {
+  border-color: var(--vp-button-brand-hover-border);
+  color: var(--vp-button-brand-hover-text);
+  background-color: var(--vp-button-brand-hover-bg);
+}
+
+.demo-controls select {
+  min-width: 13rem;
+  min-height: 40px;
+  padding: 0 .75rem;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 8px;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg);
+  font: inherit;
+}
+
+.demo-controls select:focus-visible,
+.demo-controls .VPButton:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
+
+.demo-all-demos {
+  margin-inline-start: auto;
+}
+
+.demo-page .material-demo {
   --review-toolbar: #f8fafc;
   --review-text: #4b5563;
   --review-selected: #e7eef8;
   --review-selected-text: #284975;
   width: 100%;
-  min-height: calc(100vh - var(--vp-nav-height));
-  background: var(--background);
-  color: var(--font-color);
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--vp-c-text-1);
 }
 
-.material-demo.nightMode {
-  --page-background: #121212;
+.review-window.nightMode {
+  --font-color: var(--dark-font-color);
+  --background: #121212;
+  --surface: #1d1d1d;
+  --divider: #333;
+  --feedback-correct-background: #285b2b;
+  --feedback-correct-foreground: #c8e6c9;
+  --feedback-incorrect-background: #8f2929;
+  --feedback-incorrect-foreground: #ffcdd2;
   --review-background: #191a1c;
   --review-toolbar: #222428;
   --review-text: #bac1cc;
@@ -167,22 +243,8 @@ body:has(.vp-doc[class*="_demos"]) .VPLocalNav {
   --review-selected-text: #cbdef8;
 }
 
-.demo-theme-control .input-group-text {
-  font-weight: 600;
-}
-
-.demo-theme-button[aria-pressed="true"] {
-  color: var(--vp-c-white) !important;
-  background: var(--vp-c-brand-1) !important;
-}
-
 .review-titlebar {
   min-height: 2rem;
-}
-
-.material-demo .settings {
-  top: var(--vp-nav-height);
-  background: var(--page-background);
 }
 
 .demo-page[data-default-example="base"] .card-example:not([id="base"]),
@@ -200,10 +262,6 @@ body:has(.vp-doc[class*="_demos"]) .VPLocalNav {
 }
 
 .demo-page[data-default-example] .card-guide {
-  display: none !important;
-}
-
-.demo-page[data-default-example] .settings .input-group:has(#example) {
   display: none !important;
 }
 
