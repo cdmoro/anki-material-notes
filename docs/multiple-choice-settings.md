@@ -6,40 +6,67 @@ The templates read the tag text through `{{Tags}}` independently of the `.note` 
 
 ## Available tags
 
-Use at most one valid tag from each family on a note.
+Use at most one valid tag from each category on a note.
 
-| Setting | Tag | Result |
-| --- | --- | --- |
-| Shuffle | `note-shuffle-options-1` | Keep choices in their listed order. |
-| Shuffle | `note-shuffle-options-2` | Shuffle choices on each presentation. The previous order is avoided for an immediate repeat, and the current order is restored on the answer side. |
-| Layout | `note-layout-1` | Show choices in one column. |
-| Layout | `note-layout-2` | Show choices in two columns. |
-| Option labels | `note-label-option-upper-alpha` | Letters: A, B, C… |
-| Option labels | `note-label-option-decimal` | Decimal numbers: 1, 2, 3… |
-| Option labels | `note-label-option-arabic-indic` | Arabic-Indic numerals: ١، ٢، ٣… |
-| Option labels | `note-label-option-lower-roman` | Lowercase Roman numerals: i, ii, iii… |
-| Option labels | `note-label-option-lower-greek` | Lowercase Greek letters: α, β, γ… |
-| Option labels | `note-label-option-georgian` | Georgian numerals. |
-| Option labels | `note-label-option-armenian` | Armenian numerals. |
-| Option labels | `note-label-option-cjk-ideographic` | Chinese traditional informal numerals: 一、二、三… |
-| Option labels | `note-label-option-hebrew` | Hebrew numerals. |
-| Option labels | `note-label-option-japanese-informal` | Japanese informal numerals. |
-| Option labels | `note-label-option-none` | No labels. |
-| Answer feedback | `note-answer-feedback-1` | Correct answers and wrong selections (default for new note types). |
-| Answer feedback | `note-answer-feedback-2` | All correct and incorrect options. |
-| Answer feedback | `note-answer-feedback-3` | Missed correct answers and wrong selections. |
-| Feedback palette | `note-feedback-palette-green-red` | Green for correct choices and red for incorrect choices. |
-| Feedback palette | `note-feedback-palette-blue-orange` | Blue for correct choices and orange for incorrect choices. |
-| Feedback palette | `note-feedback-palette-monochrome` | Solid outlines for correct choices and dashed outlines for incorrect choices. |
-| Feedback symbols | `note-feedback-symbols-1` | Hide feedback symbols (default). |
-| Feedback symbols | `note-feedback-symbols-2` | Show ✓ and ✕ on highlighted choices. |
-| Feedback symbols | `note-feedback-symbols-3` | Show 🥳 for highlighted correct choices and 🤔 for highlighted incorrect choices. |
+### Shuffle options
 
-The `-1` tag is valid for shuffle, layout, answer feedback, and feedback symbols. It explicitly selects the first behavior, even when that matches the note type’s default. For example, use `note-layout-1` to force one column on a note type whose default is two columns. Option-label tags use descriptive names instead; `note-label-option-upper-alpha` explicitly selects letter labels.
+| Tag | Result |
+| --- | --- |
+| `note-shuffle-options-1` | Keep choices in their listed order. |
+| `note-shuffle-options-2` | Shuffle choices on each presentation. The previous order is avoided for an immediate repeat, and the current order is restored on the answer side. |
+
+### Option layout
+
+| Tag | Result |
+| --- | --- |
+| `note-layout-1` | Show choices in one column. |
+| `note-layout-2` | Show choices in two columns. |
+
+### Option labels
+
+| Tag | Result |
+| --- | --- |
+| `note-label-option-upper-alpha` | Letters: A, B, C… |
+| `note-label-option-decimal` | Decimal numbers: 1, 2, 3… |
+| `note-label-option-arabic-indic` | Arabic-Indic numerals: ١، ٢، ٣… |
+| `note-label-option-lower-roman` | Lowercase Roman numerals: i, ii, iii… |
+| `note-label-option-lower-greek` | Lowercase Greek letters: α, β, γ… |
+| `note-label-option-georgian` | Georgian numerals. |
+| `note-label-option-armenian` | Armenian numerals. |
+| `note-label-option-cjk-ideographic` | Chinese traditional informal numerals: 一、二、三… |
+| `note-label-option-hebrew` | Hebrew numerals. |
+| `note-label-option-japanese-informal` | Japanese numerals. |
+| `note-label-option-none` | No labels. |
 
 New Multiple Choice note types default to no option labels. Add `note-label-option-upper-alpha` or another label tag to show labels, or change the note type’s **Option labels** default in the add-on. Existing note types keep the default already saved in their template; choose **None** in **Edit settings…** to change one to the new default.
 
-## Answer feedback
+### Answer feedback
+
+| Tag | Result |
+| --- | --- |
+| `note-answer-feedback-1` | Correct answers and wrong selections (default for new note types). |
+| `note-answer-feedback-2` | All correct and incorrect options. |
+| `note-answer-feedback-3` | Missed correct answers and wrong selections. |
+
+### Feedback palette
+
+| Tag | Result |
+| --- | --- |
+| `note-feedback-palette-green-red` | Green for correct choices and red for incorrect choices. |
+| `note-feedback-palette-blue-orange` | Blue for correct choices and orange for incorrect choices. |
+| `note-feedback-palette-monochrome` | Solid outlines for correct choices and dashed outlines for incorrect choices. |
+
+### Feedback symbols
+
+| Tag | Result |
+| --- | --- |
+| `note-feedback-symbols-1` | Hide feedback symbols (default). |
+| `note-feedback-symbols-2` | Show ✓ and ✕ on highlighted choices. |
+| `note-feedback-symbols-3` | Show 🥳 for highlighted correct choices and 🤔 for highlighted incorrect choices. |
+
+Numbered tags ending in `-1` explicitly select the first behavior for shuffle, layout, answer feedback, and feedback symbols. For example, use `note-layout-1` to force one column on a note type whose default is two columns. Option-label tags use descriptive names instead.
+
+## How answer feedback works
 
 The back keeps your selections visible with radio buttons or checkboxes. The feedback mode determines which options are highlighted. The table uses the default Green / red palette.
 
@@ -54,7 +81,7 @@ For example, if **A** and **C** are correct and you select **A** and **B**, the 
 
 The add-on uses this mode for new Multiple Choice note types unless you have a saved creation preference. Existing note types keep their configured feedback when you update the templates. You can change it in **Edit settings…** or override it on an individual note with a tag.
 
-## Feedback palette and symbols
+## How feedback palettes and symbols work
 
 **Feedback palette** changes how the highlights look in light and dark mode. It works with all three answer feedback modes and both option layouts.
 
