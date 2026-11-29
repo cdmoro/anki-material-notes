@@ -155,6 +155,7 @@ body:has(.vp-doc[class*="_demos"]) .VPLocalNav {
   width: 100%;
   min-height: calc(100vh - var(--vp-nav-height));
   background: var(--background);
+  color: var(--font-color);
 }
 
 .material-demo.nightMode {
@@ -181,6 +182,7 @@ body:has(.vp-doc[class*="_demos"]) .VPLocalNav {
 
 .material-demo .settings {
   top: var(--vp-nav-height);
+  background: var(--page-background);
 }
 
 .demo-page[data-default-example="base"] .card-example:not([id="base"]),

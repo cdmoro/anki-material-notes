@@ -12,6 +12,8 @@
                 <div class="input-group">
                     <label class="input-group-text" for="example">Example</label>
                     <select id="example" disabled>
+                        <option value="multiple-choice-2-single">Multiple Choice — Single</option>
+                        <option value="multiple-choice-2">Multiple Choice — Multiple</option>
                         <option value="base">Basic question and answer</option>
                         <option value="vocabulary-with-hints">Vocabulary with hints</option>
                         <option value="emoji-and-pills">Emoji and pills</option>
@@ -21,8 +23,6 @@
                         <option value="image-only">Image-only prompt</option>
                         <option value="image-and-text">Image and text prompt</option>
                         <option value="grammar">Grammar and usage</option>
-                        <option value="multiple-choice-2-single">Multiple Choice — Single</option>
-                        <option value="multiple-choice-2">Multiple Choice — Multiple</option>
                     </select>
                 </div>
                 <div class="input-group">
@@ -113,8 +113,7 @@
             </div>
         </div>
 
-        <template id="review-window-template">
-            <div class="review-window">
+        <div id="review-window-template" class="review-window" hidden>
                 <div class="review-titlebar" aria-hidden="true">
                     <span class="review-window-dots"><i></i><i></i><i></i></span>
                     <strong>Anki</strong>
@@ -137,8 +136,7 @@
                         <button class="review-action" type="button">Easy</button>
                     </div>
                 </div>
-            </div>
-        </template>
+        </div>
 
         <section class="card-example" id="base" aria-labelledby="base-title">
             <header class="example-intro">
@@ -653,7 +651,7 @@
 </template>
 
 <script setup>
-import { onMounted } from 'vue'
+import { onBeforeUnmount, onMounted } from 'vue'
 import '../../src/styles/_page.css'
 import '../../models/styles.css'
 
@@ -662,9 +660,19 @@ const props = defineProps({
   locale: { type: String, default: 'en' },
 })
 
-onMounted(() => {
+let navTitle
+let navTitleLabel
+let originalNavTitle
+
+onMounted(async () => {
   window.materialNotesCodeToHtml = (...args) => import('./demo-highlighter.js').then(({ highlightDemoCode }) => highlightDemoCode(...args))
   const demo = document.querySelector('.material-demo')
+  navTitle = document.querySelector('.VPNavBarTitle .title')
+  navTitleLabel = navTitle?.querySelector('span')
+  if (navTitleLabel) {
+    originalNavTitle = navTitleLabel.textContent
+    navTitleLabel.textContent = document.title.split(' | ')[0]
+  }
   if (props.example) {
     demo.dataset.defaultExample = props.example
   }
@@ -683,10 +691,20 @@ onMounted(() => {
     document.head.append(stylesheet)
   }
   for (const src of ['/src/js/card-setup-sources.js', '/src/js/main.js', '/src/js/demo-locales.js', '/src/js/demo-guide.js']) {
-    const script = document.createElement('script')
-    script.async = false
-    script.src = src
-    document.body.append(script)
+    await new Promise((resolve, reject) => {
+      const script = document.createElement('script')
+      script.async = false
+      script.src = src
+      script.onload = resolve
+      script.onerror = () => reject(new Error(`Couldn’t load ${src}`))
+      document.body.append(script)
+    }).catch(error => {
+      console.error('Material Notes demo failed to initialize:', error)
+    })
   }
+})
+
+onBeforeUnmount(() => {
+  if (navTitleLabel && originalNavTitle) navTitleLabel.textContent = originalNavTitle
 })
 </script>

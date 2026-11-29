@@ -18,14 +18,71 @@ export default defineConfig({
     es: {
       label: 'Español', lang: 'es', link: '/es/',
       markdown: { codeCopyButton: { tooltipText: 'Copiar código', copiedText: 'Copiado' } },
+      themeConfig: {
+        nav: [
+          { text: 'Inicio', link: '/es/' },
+          { text: 'Demos', link: '/es/demos/' },
+          { text: 'Estilos de tarjetas', link: '/es/card-styling' },
+          { text: 'Opción múltiple', link: '/es/multiple-choice' },
+        ],
+        sidebar: {
+          '/es/': [
+            { text: 'Empezar', items: [{ text: 'Resumen', link: '/es/' }, { text: 'Demos interactivas', link: '/es/demos/' }] },
+            { text: 'Guías', items: [
+              { text: 'Estilos de tarjetas', link: '/es/card-styling' },
+              { text: 'Opción múltiple', link: '/es/multiple-choice' },
+              { text: 'Ajustes de opción múltiple', link: '/es/multiple-choice-settings' },
+              { text: 'Etiquetas de estilo', link: '/es/style-tags' },
+            ] },
+          ],
+        },
+      },
     },
     pt: {
       label: 'Português', lang: 'pt', link: '/pt/',
       markdown: { codeCopyButton: { tooltipText: 'Copiar código', copiedText: 'Copiado' } },
+      themeConfig: {
+        nav: [
+          { text: 'Início', link: '/pt/' },
+          { text: 'Demonstrações', link: '/pt/demos/' },
+          { text: 'Estilo dos cartões', link: '/pt/card-styling' },
+          { text: 'Múltipla escolha', link: '/pt/multiple-choice' },
+        ],
+        sidebar: {
+          '/pt/': [
+            { text: 'Começar', items: [{ text: 'Visão geral', link: '/pt/' }, { text: 'Demonstrações interativas', link: '/pt/demos/' }] },
+            { text: 'Guias', items: [
+              { text: 'Estilo dos cartões', link: '/pt/card-styling' },
+              { text: 'Múltipla escolha', link: '/pt/multiple-choice' },
+              { text: 'Configurações de múltipla escolha', link: '/pt/multiple-choice-settings' },
+              { text: 'Tags de estilo', link: '/pt/style-tags' },
+            ] },
+          ],
+        },
+      },
     },
     fr: {
       label: 'Français', lang: 'fr', link: '/fr/',
       markdown: { codeCopyButton: { tooltipText: 'Copier le code', copiedText: 'Copié' } },
+      themeConfig: {
+        nav: [
+          { text: 'Accueil', link: '/fr/' },
+          { text: 'Démos', link: '/fr/demos/' },
+          { text: 'Style des cartes', link: '/fr/card-styling' },
+          { text: 'Choix multiple', link: '/fr/multiple-choice' },
+        ],
+        sidebar: {
+          '/fr/': [
+            { text: 'Découvrir', items: [{ text: 'Présentation', link: '/fr/' }, { text: 'Démos interactives', link: '/fr/demos/' }] },
+            { text: 'Guides', items: [
+              { text: 'Style des cartes', link: '/fr/card-styling' },
+              { text: 'Choix multiple', link: '/fr/multiple-choice' },
+              { text: 'Réglages du choix multiple', link: '/fr/multiple-choice-settings' },
+              { text: 'Tags de style', link: '/fr/style-tags' },
+            ] },
+          ],
+        },
+      },
     },
   },
   head: [
@@ -62,72 +119,5 @@ export default defineConfig({
     socialLinks: [
       { icon: 'github', link: 'https://github.com/cdmoro/anki-material-notes' },
     ],
-    locales: {
-      root: {
-        nav: [
-          { text: 'Home', link: '/' },
-          { text: 'Demos', link: '/demos/' },
-          { text: 'Card styling', link: '/card-styling' },
-          { text: 'Multiple Choice', link: '/multiple-choice' },
-        ],
-      },
-      es: {
-        nav: [
-          { text: 'Inicio', link: '/es/' },
-          { text: 'Demos', link: '/es/demos/' },
-          { text: 'Estilos de tarjetas', link: '/es/card-styling' },
-          { text: 'Opción múltiple', link: '/es/multiple-choice' },
-        ],
-        sidebar: {
-          '/es/': [
-            { text: 'Empezar', items: [{ text: 'Resumen', link: '/es/' }, { text: 'Demos interactivas', link: '/es/demos/' }] },
-            { text: 'Guías', items: [
-              { text: 'Estilos de tarjetas', link: '/es/card-styling' },
-              { text: 'Opción múltiple', link: '/es/multiple-choice' },
-              { text: 'Ajustes de opción múltiple', link: '/es/multiple-choice-settings' },
-              { text: 'Etiquetas de estilo', link: '/es/style-tags' },
-            ] },
-          ],
-        },
-      },
-      pt: {
-        nav: [
-          { text: 'Início', link: '/pt/' },
-          { text: 'Demonstrações', link: '/pt/demos/' },
-          { text: 'Estilo dos cartões', link: '/pt/card-styling' },
-          { text: 'Múltipla escolha', link: '/pt/multiple-choice' },
-        ],
-        sidebar: {
-          '/pt/': [
-            { text: 'Começar', items: [{ text: 'Visão geral', link: '/pt/' }, { text: 'Demonstrações interativas', link: '/pt/demos/' }] },
-            { text: 'Guias', items: [
-              { text: 'Estilo dos cartões', link: '/pt/card-styling' },
-              { text: 'Múltipla escolha', link: '/pt/multiple-choice' },
-              { text: 'Configurações de múltipla escolha', link: '/pt/multiple-choice-settings' },
-              { text: 'Tags de estilo', link: '/pt/style-tags' },
-            ] },
-          ],
-        },
-      },
-      fr: {
-        nav: [
-          { text: 'Accueil', link: '/fr/' },
-          { text: 'Démos', link: '/fr/demos/' },
-          { text: 'Style des cartes', link: '/fr/card-styling' },
-          { text: 'Choix multiple', link: '/fr/multiple-choice' },
-        ],
-        sidebar: {
-          '/fr/': [
-            { text: 'Découvrir', items: [{ text: 'Présentation', link: '/fr/' }, { text: 'Démos interactives', link: '/fr/demos/' }] },
-            { text: 'Guides', items: [
-              { text: 'Style des cartes', link: '/fr/card-styling' },
-              { text: 'Choix multiple', link: '/fr/multiple-choice' },
-              { text: 'Réglages du choix multiple', link: '/fr/multiple-choice-settings' },
-              { text: 'Tags de style', link: '/fr/style-tags' },
-            ] },
-          ],
-        },
-      },
-    },
   },
 })

@@ -1,3 +1,4 @@
+(function initializeDemoLocales() {
 const dictionaries = {
     es: {
         Appearance: "Apariencia", "Card appearance": "Tema de la tarjeta", Light: "Claro", Dark: "Oscuro", "Show answer": "Mostrar respuesta",
@@ -31,6 +32,14 @@ const dictionaries = {
         "Arabic-Indic numerals (١، ٢، ٣)": "Números arábigo-índicos (١، ٢، ٣)", "Roman numerals (i, ii, iii)": "Números romanos (i, ii, iii)",
         "Greek letters (α, β, γ)": "Letras griegas (α, β, γ)", "Georgian numerals": "Números georgianos", "Armenian numerals": "Números armenios",
         "Chinese, traditional informal (一、二、三)": "Números chinos tradicionales (一、二、三)", Hebrew: "Hebreo", Japanese: "Japonés",
+        Inverted: "Invertida", Blue: "Azul", Purple: "Morado", Pink: "Rosa", Teal: "Verde azulado", Green: "Verde", Orange: "Naranja", Indigo: "Índigo", Lime: "Lima", Red: "Rojo", Water: "Agua", "✓ and ✕": "✓ y ✕", "Emoji 🥳 and 🤔": "Emojis 🥳 y 🤔", "Γεύμα (lunch)": "Γεύμα (almuerzo)", "Το δείπνο (dinner)": "Το δείπνο (cena)",
+        "What is the rarest M&M color?": "¿Cuál es el color menos común de M&M?", Brown: "Marrón", "The breakfast": "El desayuno", "Related words": "Palabras relacionadas",
+        "Horsetail plant": "Planta de cola de caballo", "Town": "Pueblo", "FIRST conditional": "Condicional tipo 1", Uses: "Usos",
+        "If you study, you'll pass the exam": "Si estudias, aprobarás el examen", "A possible situation in the future. Predicting a likely result in the future (if the condition happens).": "Una situación posible en el futuro. Predice un resultado probable si se cumple la condición.",
+        "Evolution and systematics": "Evolución y sistemática", "Explanation": "Explicación", "Source:": "Fuente:", "Solar system quiz · Question 1": "Cuestionario del sistema solar · Pregunta 1", "Solar system quiz · Question 4": "Cuestionario del sistema solar · Pregunta 4",
+        "Which planet is known as the Red Planet?": "¿Qué planeta se conoce como el planeta rojo?", "Which planets in our solar system are classified as ice giants?": "¿Qué planetas del sistema solar se clasifican como gigantes helados?", "Uranus and Neptune are ice giants. Jupiter and Saturn are gas giants.": "Urano y Neptuno son gigantes helados. Júpiter y Saturno son gigantes gaseosos.", "Iron minerals on Mars' surface give it a reddish appearance.": "Los minerales de hierro de la superficie de Marte le dan un aspecto rojizo.",
+        "Kanji (漢字, pronounced [kaɲdʑi]) are the logographic Chinese characters taken from the Chinese script, and used in the writing of Japanese.": "Los kanji (漢字, pronunciados [kaɲdʑi]) son caracteres logográficos chinos tomados de la escritura china y usados en la escritura japonesa.",
+        "Si estudias, aprobarás el examen.": "Si estudias, aprobarás el examen.", "Plural:": "Plural:",
         Correct: "Correcta", Incorrect: "Incorrecta",
         "See the full guide to per-note setting tags": "Ver la guía completa de etiquetas por nota", "Build your own card": "Crea tu propia tarjeta",
         "Text blocks and headings": "Bloques de texto y encabezados", "Cover image": "Imagen de portada", Pills: "Etiquetas",
@@ -69,6 +78,14 @@ const dictionaries = {
         "Arabic-Indic numerals (١، ٢، ٣)": "Numerais arábico-índicos (١، ٢، ٣)", "Roman numerals (i, ii, iii)": "Numerais romanos (i, ii, iii)",
         "Greek letters (α, β, γ)": "Letras gregas (α, β, γ)", "Georgian numerals": "Numerais georgianos", "Armenian numerals": "Numerais armênios",
         "Chinese, traditional informal (一、二、三)": "Numerais chineses tradicionais (一、二、三)", Hebrew: "Hebraico", Japanese: "Japonês",
+        Inverted: "Invertida", Blue: "Azul", Purple: "Roxo", Pink: "Rosa", Teal: "Verde-azulado", Green: "Verde", Orange: "Laranja", Indigo: "Índigo", Lime: "Verde-limão", Red: "Vermelho", Water: "Água", "✓ and ✕": "✓ e ✕", "Emoji 🥳 and 🤔": "Emojis 🥳 e 🤔", "Γεύμα (lunch)": "Γεύμα (almoço)", "Το δείπνο (dinner)": "Το δείπνο (jantar)",
+        "What is the rarest M&M color?": "Qual é a cor mais rara de M&M?", Brown: "Marrom", "The breakfast": "O café da manhã", "Related words": "Palavras relacionadas",
+        "Horsetail plant": "Planta cavalinha", "Town": "Cidade", "FIRST conditional": "Condicional tipo 1", Uses: "Usos",
+        "If you study, you'll pass the exam": "Se você estudar, vai passar na prova", "A possible situation in the future. Predicting a likely result in the future (if the condition happens).": "Uma situação possível no futuro. Prevê um resultado provável se a condição acontecer.",
+        "Evolution and systematics": "Evolução e sistemática", "Explanation": "Explicação", "Source:": "Fonte:", "Solar system quiz · Question 1": "Questionário do sistema solar · Pergunta 1", "Solar system quiz · Question 4": "Questionário do sistema solar · Pergunta 4",
+        "Which planet is known as the Red Planet?": "Qual planeta é conhecido como o Planeta Vermelho?", "Which planets in our solar system are classified as ice giants?": "Quais planetas do Sistema Solar são classificados como gigantes de gelo?", "Uranus and Neptune are ice giants. Jupiter and Saturn are gas giants.": "Urano e Netuno são gigantes de gelo. Júpiter e Saturno são gigantes gasosos.", "Iron minerals on Mars' surface give it a reddish appearance.": "Os minerais de ferro na superfície de Marte dão a ele uma aparência avermelhada.",
+        "Kanji (漢字, pronounced [kaɲdʑi]) are the logographic Chinese characters taken from the Chinese script, and used in the writing of Japanese.": "Kanji (漢字, pronunciado [kaɲdʑi]) são caracteres logográficos chineses incorporados à escrita japonesa.",
+        "Si estudias, aprobarás el examen.": "Se você estudar, vai passar na prova.", "Plural:": "Plural:",
         Correct: "Correta", Incorrect: "Incorreta",
         "See the full guide to per-note setting tags": "Ver o guia completo de tags por nota", "Build your own card": "Crie seu próprio cartão",
         "Text blocks and headings": "Blocos de texto e títulos", "Cover image": "Imagem de capa", Pills: "Etiquetas",
@@ -106,6 +123,14 @@ const dictionaries = {
         "Arabic-Indic numerals (١، ٢، ٣)": "Chiffres arabo-indiens (١، ٢، ٣)", "Roman numerals (i, ii, iii)": "Chiffres romains (i, ii, iii)",
         "Greek letters (α, β, γ)": "Lettres grecques (α, β, γ)", "Georgian numerals": "Chiffres géorgiens", "Armenian numerals": "Chiffres arméniens",
         "Chinese, traditional informal (一、二、三)": "Chiffres chinois traditionnels (一、二、三)", Hebrew: "Hébreu", Japanese: "Japonais",
+        Inverted: "Inversée", Blue: "Bleu", Purple: "Violet", Pink: "Rose", Teal: "Sarcelle", Green: "Vert", Orange: "Orange", Indigo: "Indigo", Lime: "Citron vert", Red: "Rouge", Water: "Eau", "✓ and ✕": "✓ et ✕", "Emoji 🥳 and 🤔": "Émojis 🥳 et 🤔", "Γεύμα (lunch)": "Γεύμα (déjeuner)", "Το δείπνο (dinner)": "Το δείπνο (dîner)",
+        "What is the rarest M&M color?": "Quelle est la couleur de M&M la plus rare ?", Brown: "Marron", "The breakfast": "Le petit-déjeuner", "Related words": "Mots associés",
+        "Horsetail plant": "Prêle des champs", "Town": "Ville", "FIRST conditional": "Conditionnel de type 1", Uses: "Usages",
+        "If you study, you'll pass the exam": "Si tu étudies, tu réussiras l’examen", "A possible situation in the future. Predicting a likely result in the future (if the condition happens).": "Une situation possible dans le futur. Prévoir un résultat probable si la condition se réalise.",
+        "Evolution and systematics": "Évolution et systématique", "Explanation": "Explication", "Source:": "Source :", "Solar system quiz · Question 1": "Quiz du système solaire · Question 1", "Solar system quiz · Question 4": "Quiz du système solaire · Question 4",
+        "Which planet is known as the Red Planet?": "Quelle planète est surnommée la planète rouge ?", "Which planets in our solar system are classified as ice giants?": "Quelles planètes du système solaire sont des géantes de glace ?", "Uranus and Neptune are ice giants. Jupiter and Saturn are gas giants.": "Uranus et Neptune sont des géantes de glace. Jupiter et Saturne sont des géantes gazeuses.", "Iron minerals on Mars' surface give it a reddish appearance.": "Les minéraux de fer à la surface de Mars lui donnent une couleur rougeâtre.",
+        "Kanji (漢字, pronounced [kaɲdʑi]) are the logographic Chinese characters taken from the Chinese script, and used in the writing of Japanese.": "Les kanji (漢字, prononcés [kaɲdʑi]) sont des caractères logographiques chinois utilisés dans l’écriture japonaise.",
+        "Si estudias, aprobarás el examen.": "Si tu étudies, tu réussiras l’examen.", "Plural:": "Pluriel :",
         Correct: "Correcte", Incorrect: "Incorrecte",
         "See the full guide to per-note setting tags": "Voir le guide complet des tags par note", "Build your own card": "Créez votre carte",
         "Text blocks and headings": "Blocs de texte et titres", "Cover image": "Image de couverture", Pills: "Pastilles",
@@ -126,8 +151,8 @@ if (dictionary) {
         if (translated && !reverse.has(source)) node.nodeValue = leading + translated + trailing;
     };
     const translateAttributes = root => {
-        root.querySelectorAll("[aria-label], [title], option").forEach(element => {
-            for (const attribute of ["aria-label", "title"]) {
+        root.querySelectorAll("[aria-label], [title], [label], option").forEach(element => {
+            for (const attribute of ["aria-label", "title", "label"]) {
                 const value = element.getAttribute(attribute);
                 if (dictionary[value] && !reverse.has(value)) element.setAttribute(attribute, dictionary[value]);
             }
@@ -152,3 +177,4 @@ if (dictionary) {
         }
     }).observe(document.querySelector(".material-demo"), { subtree: true, childList: true, characterData: true });
 }
+})();

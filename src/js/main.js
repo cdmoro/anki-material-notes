@@ -67,7 +67,7 @@ function showSelectedExample() {
 }
 
 const requestedExample = card.dataset.defaultExample;
-exampleSelect.value = examples.some(example => example.id === requestedExample)
+exampleSelect.value = Array.from(examples).some(example => example.id === requestedExample)
     ? requestedExample : readPreference(keys.example) ?? exampleSelect.value;
 if (!exampleSelect.value) exampleSelect.selectedIndex = 0;
 showSelectedExample();
@@ -794,7 +794,9 @@ function setupTabIcon(pathData) {
 const reviewWindowTemplate = document.getElementById("review-window-template");
 examples.forEach(example => {
     const preview = example.querySelector(".note.back");
-    const reviewWindow = reviewWindowTemplate.content.cloneNode(true);
+    const reviewWindow = reviewWindowTemplate.cloneNode(true);
+    reviewWindow.removeAttribute("id");
+    reviewWindow.hidden = false;
     const reviewContent = reviewWindow.querySelector(".review-content");
     const showAnswerButton = reviewWindow.querySelector(".review-show-answer");
     const goodButton = reviewWindow.querySelector(".review-good");
