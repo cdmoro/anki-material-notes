@@ -501,6 +501,12 @@ body > .card {
   font-size: .85rem;
 }
 
+.dark .demo-page .example-setup pre {
+  border-color: var(--vp-c-divider);
+  background: var(--vp-code-block-bg);
+  color: var(--vp-code-block-color);
+}
+
 .example-fields pre {
   max-height: 12rem;
   white-space: pre-wrap;
