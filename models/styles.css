@@ -1,4 +1,4 @@
-/* Material Multiple Choice Cards for Anki — Flexible Feedback & Themes · Carlos Bonadeo · 1.0.0
+/* Material Multiple Choice Cards for Anki — Flexible Feedback & Themes · Carlos Bonadeo · 1.1.0
  * https://github.com/cdmoro/anki-material-notes
  * Generated from src/styles/ by make build-css.
  */
@@ -1108,6 +1108,72 @@ body.card {
   background: var(--feedback-correct-background);
   color: inherit;
   font-weight: inherit;
+}
+
+/* Anki theme: preserve the client's native card and form-control appearance. */
+.mc2-theme-anki {
+  display: block;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  text-align: start;
+}
+
+.note.mc2-theme-anki .question-options ol,
+.note.mc2-theme-anki .question-options ol.mc2-labeled,
+.note.mc2-theme-anki .question-options ol.mc2-two-columns {
+  display: block;
+  margin: 1em 0;
+  padding-inline-start: 40px;
+  list-style: upper-alpha;
+  counter-reset: none;
+  gap: normal;
+}
+
+.note.mc2-theme-anki .question-options ol > [data-choice],
+.note.mc2-theme-anki .question-options ol.mc2-labeled > [data-choice],
+.note.mc2-theme-anki .question-options ol.mc2-two-columns > [data-choice] {
+  display: list-item;
+  width: auto;
+  min-height: 0;
+  margin: revert;
+  padding: revert;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  list-style: upper-alpha;
+}
+
+.note.mc2-theme-anki .question-options ol > [data-choice]::before,
+.note.mc2-theme-anki .question-options ol > [data-choice]::after {
+  content: none;
+}
+
+.note.mc2-theme-anki .question-options label {
+  display: inline;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+
+.note.mc2-theme-anki .question-options input {
+  all: revert;
+  vertical-align: middle;
+}
+
+.note.mc2-theme-anki .question-card > .question {
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.note.mc2-theme-anki .question-options [data-choice].correct-answer,
+.note.mc2-theme-anki .question-options [data-choice].wrong-answer {
+  background: transparent;
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
 }
 
 .note.back.choice-answer-card .question-options [data-choice].wrong-answer {

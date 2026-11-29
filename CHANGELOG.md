@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Adds an Anki native theme for Multiple Choice, retaining interactive answers and feedback without Material card styling.
+
+## 1.1.0
+
+- Adds an Anki native theme for Multiple Choice, retaining interactive answers and feedback without Material card styling.
+
 ## 1.4.0
 
 - Multiple Choice uses note tags for shuffle, layout, option labels, and answer feedback instead of configuration fields.

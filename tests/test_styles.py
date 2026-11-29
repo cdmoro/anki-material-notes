@@ -23,6 +23,16 @@ class StyleCatalogTests(unittest.TestCase):
         self.assertIn("note-flag-uk-filled", style_tags(css))
         self.assertNotIn("note-white-base", style_tags(css))
 
+    def test_anki_theme_contract_is_exposed_in_addon_and_demo(self):
+        addon = (ROOT / "__init__.py").read_text(encoding="utf-8")
+        front = (ROOT / "models" / "multiple-choice-2" / "front.html").read_text(encoding="utf-8")
+        demo = (ROOT / "site" / "components" / "DemoApp.vue").read_text(encoding="utf-8")
+        self.assertIn('self.theme.addItem("Anki native", "anki")', addon)
+        self.assertIn('"theme": "anki" if theme == "anki" else "material"', addon)
+        self.assertIn('"theme": "material"', front)
+        self.assertIn('<option value="anki">Anki native</option>', demo)
+        self.assertIn("root.mc2TagTokens", front)
+
     def test_inverted_palette_parity_across_addon_demo_and_css(self):
         addon_path = ROOT / "__init__.py"
         addon_tree = ast.parse(addon_path.read_text(encoding="utf-8"))
@@ -138,6 +148,32 @@ class AnkiStyleTests(unittest.TestCase):
             name = suggest(self.models, "basic", "tags", "pink", "outlined")
             self.assertEqual(name, expected)
             self.addon["create_note_type"](self.models, "basic", name, style_application="tags")
+
+    def test_anki_theme_uses_native_template_and_preserves_mc_features(self):
+        templates = self.addon["template_content"](
+            self.addon["NOTE_TYPES"]["multiple-choice-2"],
+            {"palette": "pink", "finish": "outlined", "centered": True},
+            "fixed", option_count=4, theme="anki",
+        )
+        self.assertIn('class="mc2-theme-anki"', templates["qfmt"])
+        self.assertIn('class="mc2-theme-anki"', templates["afmt"])
+        self.assertNotIn('class="note front question-card', templates["qfmt"])
+        self.assertNotIn('class="note back choice-answer-card', templates["afmt"])
+        self.assertIn('"theme": "anki"', templates["qfmt"])
+        self.assertIn('type = multiple', templates["qfmt"])
+        self.assertIn("Persistence.setItem", templates["qfmt"])
+        self.assertIn("correct-answer", templates["afmt"])
+        self.assertIn("{{Explanation}}", templates["afmt"])
+
+    def test_anki_theme_note_type_has_minimal_css_and_updates(self):
+        self.addon["create_note_type"](
+            self.models, "multiple-choice-2", "Anki MC", theme="anki",
+        )
+        model = self.models.byName("Anki MC")
+        self.assertEqual(model["mfc_theme"], "anki")
+        self.assertIn(".correct-answer", model["css"])
+        self.assertNotIn("--palette-light", model["css"])
+        self.assertEqual(self.addon["update_note_type"](self.models, model, model["css"], lambda _: True), "up to date")
 
     def test_multiple_choice_uses_tags_for_card_configuration(self):
         create = self.addon["create_note_type"]

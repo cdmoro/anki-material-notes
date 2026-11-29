@@ -2,6 +2,8 @@
 
 The add-on’s Multiple Choice note type supports both single-answer and multiple-answer questions, using the Material Notes card styles. It creates fields for the question, 2–10 answer options, correct answers, an optional explanation, and an optional source. Choose a color or country palette, a Base, Filled, or Outlined finish, and preview cards in light or dark mode.
 
+Choose the **Anki native** theme when you want these interactive questions without Material styling. It keeps Anki’s native radio buttons and checkboxes, selection, shuffling, labels, explanations, sources, and correctness feedback. Material colors, finishes, and tile layouts are available in the Material Notes theme.
+
 ## Card behavior
 
 Anki shows radio buttons when one choice is correct and checkboxes when multiple choices are correct. On the answer side, your selections remain visible while the card highlights correct answers, missed answers, and incorrect selections.

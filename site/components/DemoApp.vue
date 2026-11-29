@@ -27,6 +27,13 @@
         </select>
       </div>
       <div class="demo-control-field">
+        <label class="demo-control-label" for="mc2-theme">Multiple Choice theme</label>
+        <select id="mc2-theme" aria-label="Multiple Choice theme">
+          <option value="material">Material Notes</option>
+          <option value="anki">Anki native</option>
+        </select>
+      </div>
+      <div class="demo-control-field">
         <label class="demo-control-label" for="color">Card palette</label>
         <select id="color" aria-label="Card palette">
             <option value="base">Default</option>

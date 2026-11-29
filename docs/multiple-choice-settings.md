@@ -2,6 +2,8 @@
 
 Multiple Choice notes use ordinary Anki tags to set shuffle, option layout, option labels, and feedback per note. This keeps configuration out of the note’s field list. Add or remove tags in Anki’s **Tags** box; the settings apply to every card made from that note.
 
+When creating or editing a Multiple Choice note type, choose **Material Notes** or **Anki native**. Anki native keeps Anki’s card typography, background, and native radio buttons and checkboxes. It retains answer selection, single or multiple correct answers, shuffling, labels, explanations, sources, and correctness feedback. Material palette, finish, centered-card styling, feedback colors, and two-column tiles are disabled in this theme; the answer layout uses the native list presentation.
+
 The templates read the tag text through `{{Tags}}` independently of the `.note` class. This is why configuration tags still work when the demo copies a template with fixed palette classes instead of `{{Tags}}` in its class list. When `{{Tags}}` is also in the class list, the script deduplicates the two sources before parsing.
 
 ## Available tags
