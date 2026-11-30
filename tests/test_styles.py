@@ -27,11 +27,11 @@ class StyleCatalogTests(unittest.TestCase):
         addon = (ROOT / "__init__.py").read_text(encoding="utf-8")
         front = (ROOT / "models" / "multiple-choice-2" / "front.html").read_text(encoding="utf-8")
         demo = (ROOT / "site" / "components" / "DemoApp.vue").read_text(encoding="utf-8")
-        self.assertIn('self.theme.addItem("Anki native", "anki")', addon)
-        self.assertIn('"theme": "anki" if theme == "anki" else "material"', addon)
-        self.assertIn('"theme": "material"', front)
-        self.assertIn('<option value="anki">Anki native</option>', demo)
-        self.assertIn("root.mc2TagTokens", front)
+        self.assertIn('"anki": "Anki"', addon)
+        self.assertIn('if palette == "anki"', addon)
+        self.assertIn('<option value="anki">Anki</option>', demo)
+        self.assertNotIn('id="mc2-theme"', demo)
+        self.assertNotIn('"theme"', front)
 
     def test_inverted_palette_parity_across_addon_demo_and_css(self):
         addon_path = ROOT / "__init__.py"
@@ -76,8 +76,16 @@ class StyleCatalogTests(unittest.TestCase):
             "note-inverted-filled", "note-inverted-outlined",
         ):
             self.assertIn(style_tag, tags)
+        self.assertIn("note-anki", tags)
         self.assertNotIn("note-white-base", tags)
         elements_css = (ROOT / "src" / "styles" / "elements.css").read_text(encoding="utf-8")
+        self.assertIn("[data-choice][hidden] {\n  display: none;", elements_css)
+        self.assertIn("min-height: 2.4em;", elements_css)
+        self.assertIn("width: min(100%, 500px);\n  max-width: 500px;", elements_css)
+        self.assertIn("counter(mc2-choice, var(--mc2-list-style, upper-alpha))", elements_css)
+        self.assertIn(".mc2-feedback-symbol.mc2-feedback-emoji::before", elements_css)
+        self.assertIn(".card:has(.note:is(.note-anki, .Material\\:\\:note-anki))", elements_css)
+        self.assertIn(".note:is(.note-anki, .Material\\:\\:note-anki).front.question-card > .question", elements_css)
         for style_tag in (
             "note-inverted", "note-inverted-base",
             "note-inverted-filled", "note-inverted-outlined",
@@ -149,30 +157,30 @@ class AnkiStyleTests(unittest.TestCase):
             self.assertEqual(name, expected)
             self.addon["create_note_type"](self.models, "basic", name, style_application="tags")
 
-    def test_anki_theme_uses_native_template_and_preserves_mc_features(self):
+    def test_anki_appearance_keeps_the_shared_template(self):
         templates = self.addon["template_content"](
             self.addon["NOTE_TYPES"]["multiple-choice-2"],
             {"palette": "pink", "finish": "outlined", "centered": True},
-            "fixed", option_count=4, theme="anki",
+            "fixed", option_count=4,
         )
-        self.assertIn('class="mc2-theme-anki"', templates["qfmt"])
-        self.assertIn('class="mc2-theme-anki"', templates["afmt"])
-        self.assertNotIn('class="note front question-card', templates["qfmt"])
-        self.assertNotIn('class="note back choice-answer-card', templates["afmt"])
-        self.assertIn('"theme": "anki"', templates["qfmt"])
+        self.assertIn('class="note front question-card {{Tags}}"', templates["qfmt"])
+        self.assertIn('class="note back choice-answer-card {{Tags}}"', templates["afmt"])
+        self.assertNotIn('"theme"', templates["qfmt"])
         self.assertIn('type = multiple', templates["qfmt"])
         self.assertIn("Persistence.setItem", templates["qfmt"])
         self.assertIn("correct-answer", templates["afmt"])
         self.assertIn("{{Explanation}}", templates["afmt"])
 
-    def test_anki_theme_note_type_has_minimal_css_and_updates(self):
+    def test_anki_is_a_css_appearance_with_native_layout(self):
         self.addon["create_note_type"](
-            self.models, "multiple-choice-2", "Anki MC", theme="anki",
+            self.models, "multiple-choice-2", "Anki MC",
         )
         model = self.models.byName("Anki MC")
-        self.assertEqual(model["mfc_theme"], "anki")
-        self.assertIn(".correct-answer", model["css"])
-        self.assertNotIn("--palette-light", model["css"])
+        self.assertIn("note-anki", model["css"])
+        self.assertIn("max-width: 500px", model["css"])
+        self.assertIn("all: revert", model["css"])
+        self.assertEqual(self.addon["available_finishes"]("anki"), ("base",))
+        self.assertEqual(self.addon["appearance_classes"]("anki"), ["note-anki"])
         self.assertEqual(self.addon["update_note_type"](self.models, model, model["css"], lambda _: True), "up to date")
 
     def test_multiple_choice_uses_tags_for_card_configuration(self):

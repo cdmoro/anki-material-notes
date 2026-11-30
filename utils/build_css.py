@@ -20,6 +20,8 @@ def render_catalog(tags):
     palettes = {
         tag[5:].rsplit("-", 1)[0] for tag in tags if tag.endswith(("-base", "-filled", "-outlined"))
     }
+    if "note-anki" in tags:
+        palettes.add("anki")
     palettes = sorted(palettes, key=lambda palette: (palette != "base", palette.startswith("flag-"), palette))
     names = {"base": "Default", "flag-uk": "United Kingdom", "flag-usa": "USA"}
     lines = [
@@ -27,6 +29,9 @@ def render_catalog(tags):
         "| --- | --- | --- | --- | --- |",
     ]
     for palette in palettes:
+        if palette == "anki":
+            lines.append("| Anki | `note-anki` | — | — | `note-anki` |")
+            continue
         label = names.get(palette, palette.removeprefix("flag-").replace("-", " ").title())
         variants = [f"note-{palette}-{finish}" for finish in finishes]
         cells = [f"`{tag}`" if tag in tags else "—" for tag in (*variants, f"note-{palette}")]

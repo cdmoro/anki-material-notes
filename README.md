@@ -6,7 +6,7 @@ Material-style flashcards for Anki with light and dark modes. In the [interactiv
 
 Open **Tools → Material Notes… → Create note type…**. Choose **Multiple Choice** or **Basic**, then choose how to apply styles. Multiple Choice is selected first and supports single-answer and multiple-answer questions with 2–10 options. Create as many note types as you need, or add many notes using the same type; Anki creates cards from each note.
 
-Multiple Choice also offers an **Anki native** theme for users who want the interactive questions and feedback without Material card styling. It uses Anki’s native radio buttons and checkboxes and retains the core Multiple Choice features. Material palette, finish, centered styling, and tile layout controls apply to the **Material Notes** theme.
+The **Anki** appearance is available alongside the color palettes for Multiple Choice. It keeps Anki’s native radio buttons and checkboxes, centers the question and feedback, gives the separator full width, and keeps answer content within 500 px. Shuffle, answer feedback palettes and symbols, labels, and one- or two-column layouts remain available.
 
 - **Fixed style** is the default. Choose a color or country palette and select **Base**, **Filled**, or **Outlined** where available. You can also enable **Center card content**. The whole note type uses these settings and you can use tags to organize your notes.
 - **Style using tags** lets you change the appearance of each note with a tag such as `Material::note-pink-outlined`. The same style applies to every card generated from that note. See [How to use style tags](docs/using-style-tags.md) for the setup and full catalog.

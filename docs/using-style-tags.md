@@ -50,13 +50,14 @@ Tags belong to the note, so style tags affect all cards generated from it, inclu
 
 ## Available palette tags
 
-The Base aliases produce the same result as the corresponding Base tags. A dash indicates an unavailable tag. The default Base appearance applies with no palette tag. Country palettes add a flag-inspired stripe to the front. Inverted uses a black question header in light mode and a white question header in dark mode; all three finishes are available.
+The Base aliases produce the same result as the corresponding Base tags. A dash indicates an unavailable tag. The default Base appearance applies with no palette tag. Anki is a single native-style appearance for Multiple Choice, with centered content, native controls, and square answer borders. Country palettes add a flag-inspired stripe to the front. Inverted uses a black question header in light mode and a white question header in dark mode; all three finishes are available.
 
 <!-- BEGIN STYLE TAG CATALOG -->
 
 | Palette | Base | Filled | Outlined | Base alias |
 | --- | --- | --- | --- | --- |
 | Default | — | `note-base-filled` | `note-base-outlined` | — |
+| Anki | `note-anki` | — | — | `note-anki` |
 | Blue | `note-blue-base` | `note-blue-filled` | `note-blue-outlined` | `note-blue` |
 | Brown | `note-brown-base` | `note-brown-filled` | `note-brown-outlined` | `note-brown` |
 | Green | `note-green-base` | `note-green-filled` | `note-green-outlined` | `note-green` |

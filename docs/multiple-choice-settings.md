@@ -2,9 +2,9 @@
 
 Multiple Choice notes use ordinary Anki tags to set shuffle, option layout, option labels, and feedback per note. This keeps configuration out of the note’s field list. Add or remove tags in Anki’s **Tags** box; the settings apply to every card made from that note.
 
-When creating or editing a Multiple Choice note type, choose **Material Notes** or **Anki native**. Anki native keeps Anki’s card typography, background, and native radio buttons and checkboxes. It retains answer selection, single or multiple correct answers, shuffling, labels, explanations, sources, and correctness feedback. Material palette, finish, centered-card styling, feedback colors, and two-column tiles are disabled in this theme; the answer layout uses the native list presentation.
+When creating or editing a Multiple Choice note type, choose **Anki** in the appearance selector to use Anki’s card typography, background, and native radio buttons and checkboxes. It retains answer selection, single or multiple correct answers, shuffling, labels, explanations, sources, feedback palettes and symbols, and one- or two-column layouts. The question separator spans the card; the answer options and content below them are centered and limited to 500 px.
 
-The templates read the tag text through `{{Tags}}` independently of the `.note` class. This is why configuration tags still work when the demo copies a template with fixed palette classes instead of `{{Tags}}` in its class list. When `{{Tags}}` is also in the class list, the script deduplicates the two sources before parsing.
+The templates read the tag text through <code v-pre>{{Tags}}</code> independently of the `.note` class. This is why configuration tags still work when the demo copies a template with fixed palette classes instead of <code v-pre>{{Tags}}</code> in its class list. When <code v-pre>{{Tags}}</code> is also in the class list, the script deduplicates the two sources before parsing.
 
 ## Available tags
 
@@ -44,19 +44,23 @@ New Multiple Choice note types default to no option labels. Add `note-label-opti
 
 ### Answer feedback
 
-| Tag | Result |
-| --- | --- |
-| `note-answer-feedback-1` | Correct answers and wrong selections (default for new note types). |
-| `note-answer-feedback-2` | All correct and incorrect options. |
-| `note-answer-feedback-3` | Missed correct answers and wrong selections. |
+Each preview stacks four options vertically: **A** and **B** are correct, and **C** and **D** are incorrect. You selected **A** and **C**. A filled circle means selected; an empty circle means unselected.
+
+| Tag | Result | Preview |
+| --- | --- | --- |
+| `note-answer-feedback-1` | Highlights every correct option green and selected incorrect options red. **A** is green because it is correct, even though you selected it. (Default for new note types.) | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-answer-feedback-2` | Highlights every correct option green and every incorrect option red, whether selected or not. | <span class="feedback-preview" data-mode="2" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-answer-feedback-3` | Highlights missed correct options green and selected incorrect options red. **A** stays neutral because you selected it correctly. | <span class="feedback-preview" data-mode="3" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
 
 ### Feedback palette
 
-| Tag | Result |
-| --- | --- |
-| `note-feedback-palette-green-red` | Green for correct choices and red for incorrect choices. |
-| `note-feedback-palette-blue-orange` | Blue for correct choices and orange for incorrect choices. |
-| `note-feedback-palette-monochrome` | Solid outlines for correct choices and dashed outlines for incorrect choices. |
+These previews use the default answer-feedback mode with the same four option states listed above.
+
+| Tag | Result | Preview |
+| --- | --- | --- |
+| `note-feedback-palette-green-red` | Green for correct choices and red for incorrect choices. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-feedback-palette-blue-orange` | Blue for correct choices and orange for incorrect choices. | <span class="feedback-preview" data-mode="1" data-palette="blue-orange" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-feedback-palette-monochrome` | Solid outlines for correct choices and dashed outlines for incorrect choices. | <span class="feedback-preview" data-mode="1" data-palette="monochrome" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
 
 ### Feedback symbols
 
@@ -93,7 +97,7 @@ The add-on uses this mode for new Multiple Choice note types unless you have a s
 | **Blue / orange** | Blue background | Orange background |
 | **Monochrome** | Gray background with a solid outline | Gray background with a dashed outline |
 
-Blue / orange is an alternative for people who have difficulty distinguishing red from green. Monochrome uses outline patterns to show the result in grayscale, including when symbols are off. Neutral options have no feedback outline.
+Blue / orange may be easier to distinguish for people with red–green color vision deficiency. Monochrome uses outline patterns to show the result in grayscale, including when symbols are off. Neutral options have no feedback outline.
 
 **Feedback symbols** defaults to **None** and works with any palette. Choose **✓ and ✕** for the original marks, or **Emoji 🥳 and 🤔** as a playful alternative. Correct and incorrect highlighted choices get their corresponding mark; neutral choices stay unmarked. The radio button or checkbox still shows whether you selected that choice. In one column the mark sits at the end of the first line. When marks are on, both sides keep a small space for it so revealing the answer keeps the text wrapping stable. In two columns the mark sits opposite the selection control in the top corner, with the option content centered.
 

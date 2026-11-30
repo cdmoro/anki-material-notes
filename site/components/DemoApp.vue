@@ -10,33 +10,11 @@
           <VPButton tag="button" class="demo-control-button" theme="alt" text="Dark" data-demo-theme="dark" aria-pressed="false" />
         </div>
       </div>
-      <div class="demo-control-field demo-example-control">
-        <label class="demo-control-label" for="example">Example</label>
-        <select id="example">
-          <option value="multiple-choice-2-single">Multiple Choice — Single</option>
-          <option value="multiple-choice-2">Multiple Choice — Multiple</option>
-          <option value="base">Basic question and answer</option>
-          <option value="vocabulary-with-hints">Vocabulary with hints</option>
-          <option value="emoji-and-pills">Emoji and pills</option>
-          <option value="symbols">Symbols and characters</option>
-          <option value="audio-stacked">Audio below the prompt</option>
-          <option value="audio-inline">Audio beside the prompt</option>
-          <option value="image-only">Image-only prompt</option>
-          <option value="image-and-text">Image and text prompt</option>
-          <option value="grammar">Grammar and usage</option>
-        </select>
-      </div>
-      <div class="demo-control-field">
-        <label class="demo-control-label" for="mc2-theme">Multiple Choice theme</label>
-        <select id="mc2-theme" aria-label="Multiple Choice theme">
-          <option value="material">Material Notes</option>
-          <option value="anki">Anki native</option>
-        </select>
-      </div>
       <div class="demo-control-field">
         <label class="demo-control-label" for="color">Card palette</label>
         <select id="color" aria-label="Card palette">
             <option value="base">Default</option>
+            <option value="anki">Anki</option>
             <optgroup label="Colors">
                 <option value="inverted">Inverted</option>
                 <option value="blue">Blue</option>
@@ -682,6 +660,44 @@ onMounted(async () => {
       console.error('Material Notes demo failed to initialize:', error)
     })
   }
+  const syncDemoOutline = () => {
+    const outline = document.querySelector('.VPDocAsideOutline')
+    const root = outline?.querySelector('.VPDocOutlineItem.root')
+    if (!outline || !root || !selectedExample) return
+
+    const headingIds = new Set(
+      Array.from(selectedExample.querySelectorAll('h1[id], h2[id], h3[id]'), heading => heading.id),
+    )
+    const links = Array.from(root.querySelectorAll('.outline-link'))
+    links.forEach(link => {
+      const id = decodeURIComponent(new URL(link.href).hash.slice(1))
+      const item = link.closest('li')
+      if (item) item.hidden = !headingIds.has(id)
+    })
+
+    const setupHeading = selectedExample.querySelector('.example-setup h3[id]')
+    if (setupHeading && headingIds.has(setupHeading.id) && !links.some(link => new URL(link.href).hash.slice(1) === setupHeading.id)) {
+      const item = document.createElement('li')
+      const link = document.createElement('a')
+      link.className = 'outline-link'
+      link.href = `#${CSS.escape(setupHeading.id)}`
+      link.title = setupHeading.textContent
+      link.textContent = setupHeading.textContent
+      link.addEventListener('click', event => {
+        event.preventDefault()
+        setupHeading.scrollIntoView({ behavior: 'smooth' })
+        setupHeading.focus({ preventScroll: true })
+      })
+      item.append(link)
+      root.append(item)
+    }
+
+    const hasVisibleLinks = Array.from(root.querySelectorAll('.outline-link'))
+      .some(link => !link.closest('li')?.hidden)
+    const aside = outline.closest('.aside')
+    if (aside) aside.hidden = !hasVisibleLinks
+  }
+  requestAnimationFrame(() => requestAnimationFrame(syncDemoOutline))
 })
 
 onBeforeUnmount(() => {

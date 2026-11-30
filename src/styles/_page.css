@@ -133,8 +133,21 @@ body > .card {
   background: var(--background) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='none' stroke='%23777777' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3E%3C/svg%3E") right .5rem center / 16px 12px no-repeat;
 }
 
-#example {
-  min-width: 0;
+.demo-settings select {
+  appearance: auto;
+  box-sizing: border-box;
+  min-height: 2.5rem;
+  padding: .4rem .65rem;
+  border: 1px solid var(--vp-c-border);
+  border-radius: 6px;
+  color: var(--vp-c-text-1);
+  background-color: var(--vp-c-bg);
+  font: inherit;
+}
+
+.demo-settings #color:disabled {
+  opacity: 1;
+  cursor: pointer;
 }
 
 .settings :focus-visible {
@@ -143,16 +156,13 @@ body > .card {
   outline-offset: 2px;
 }
 
-.card-example {
-  max-width: calc(var(--note-width) + 4rem);
-  margin: 2rem auto;
-}
-
 .review-window {
   overflow: hidden;
   border: 1px solid var(--divider);
   border-radius: 12px;
   background: var(--review-background, var(--background));
+  color: var(--font-color);
+  color-scheme: light;
   box-shadow: 0 4px 16px rgb(0 0 0 / 7%);
 }
 

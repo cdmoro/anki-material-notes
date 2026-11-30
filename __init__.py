@@ -38,6 +38,7 @@ NOTE_TYPES = json.loads((MODEL_DIR / "presets.json").read_text(encoding="utf-8")
 GUIDE_URL = "https://github.com/cdmoro/anki-material-notes/blob/main/docs/using-style-tags.md"
 STYLE_TAG_EXAMPLES = (
     "note-pink-outlined",
+    "note-anki",
     "Material::note-blue-filled",
     "Material::note-flag-uk",
 )
@@ -55,6 +56,7 @@ COUNTRIES = (
 )
 PALETTE_NAMES = {
     "base": "Default",
+    "anki": "Anki",
     **{color.lower(): color for color in COLORS},
     **{f"flag-{slug}": country for country, _, slug in COUNTRIES},
 }
@@ -92,18 +94,6 @@ OPTION_LABELS = {
 MULTIPLE_CHOICE_DEFAULTS_BLOCK = re.compile(
     r"(<template data-mc2-defaults>\s*)(.*?)(\s*</template>)", re.DOTALL
 )
-ANKI_MULTIPLE_CHOICE_CSS = """.mc2-theme-anki { text-align: left; }
-.mc2-theme-anki .question-options ol { margin: 1em 0; padding-inline-start: 2em; }
-.mc2-theme-anki .question-options li { margin: .35em 0; }
-.mc2-theme-anki .mc2-option-content { vertical-align: middle; }
-.mc2-theme-anki .correct-answer { color: #238636; font-weight: 700; }
-.mc2-theme-anki .wrong-answer { text-decoration: line-through; opacity: .65; }
-.mc2-theme-anki .missed-answer { text-decoration: underline; text-decoration-style: dashed; }
-.mc2-theme-anki .mc2-feedback-symbol { margin-inline-start: .5em; }
-.mc2-theme-anki .question-results { margin-block: 1em; }
-.mc2-theme-anki .mc2-two-columns { columns: 2; }
-.mc2-theme-anki .mc2-two-columns > li { break-inside: avoid; }
-"""
 
 
 def read_model_file(path):
@@ -144,6 +134,8 @@ def css_version(css):
 
 
 def available_finishes(palette):
+    if palette == "anki":
+        return ("base",)
     return tuple(FINISHES)
 
 
@@ -156,7 +148,9 @@ def normalize_appearance(appearance):
 
 def appearance_classes(palette="base", finish="base", centered=False):
     classes = []
-    if palette != "base" or finish != "base":
+    if palette == "anki":
+        classes.append("note-anki")
+    elif palette != "base" or finish != "base":
         suffix = "" if palette.startswith("flag-") and finish == "base" else f"-{finish}"
         classes.append(f"note-{palette}{suffix}")
     if centered:
@@ -221,13 +215,11 @@ def template_content(
     preset, appearance=None, style_application="fixed", shuffle_default=False, option_count=None,
     answer_coloring=ANSWER_COLORING_CORRECT_AND_ERRORS,
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
-    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none", theme="material",
+    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none",
 ):
     classes = [] if style_application == "tags" else appearance_classes(**(appearance or {}))
     if style_application != "fixed":
         classes.append("{{Tags}}")
-    if theme == "anki":
-        classes.append("mc2-theme-anki")
     replacement = " " + " ".join(classes) if classes else ""
     templates = {
         key: read_model_file(MODEL_DIR / preset[side]).replace(" {{Tags}}", replacement, 1)
@@ -241,20 +233,10 @@ def template_content(
             "answerFeedback": answer_coloring,
             "feedbackPalette": normalize_feedback_palette(feedback_palette),
             "feedbackSymbols": feedback_symbols if feedback_symbols in FEEDBACK_SYMBOL_MODES else ("symbols" if feedback_symbols is True else "none"),
-            "theme": "anki" if theme == "anki" else "material",
         }, indent=4).replace("\n", "\n    ")
         templates["qfmt"] = MULTIPLE_CHOICE_DEFAULTS_BLOCK.sub(
             lambda match: match[1] + defaults + match[3], templates["qfmt"], count=1,
         )
-        if theme == "anki":
-            templates["qfmt"] = templates["qfmt"].replace(
-                'class="note front question-card {{Tags}} mc2-theme-anki"',
-                'class="mc2-theme-anki"',
-            ).replace('class="note front question-card {{Tags}}"', 'class="mc2-theme-anki"')
-            templates["afmt"] = templates["afmt"].replace(
-                'class="note back choice-answer-card {{Tags}} mc2-theme-anki"',
-                'class="mc2-theme-anki"',
-            ).replace('class="note back choice-answer-card {{Tags}}"', 'class="mc2-theme-anki"')
         count = multiple_choice_option_count(
             requested=option_count, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
         )
@@ -298,14 +280,14 @@ def multiple_choice_template_settings(model):
             value = int(value)
         valid = any(type(value) is type(choice) and value == choice for choice in allowed)
         settings[metadata_key] = value if valid else fallback
-    theme = defaults.get("theme", model.get("mfc_theme", "material"))
-    settings["mfc_theme"] = theme if theme in {"material", "anki"} else "material"
     return settings
 
 
 def suggest_note_type_name(models, kind, style_application, palette, finish):
     label = NOTE_TYPES[kind]["label"]
-    style = "Tags" if style_application == "tags" else f"{PALETTE_NAMES[palette]} {FINISHES[finish]}"
+    style = "Tags" if style_application == "tags" else (
+        "Anki" if palette == "anki" else f"{PALETTE_NAMES[palette]} {FINISHES[finish]}"
+    )
     base_name = f"{label} - {style}"
     name = base_name
     suffix = 2
@@ -331,7 +313,6 @@ def create_note_type(
     option_count=None, answer_coloring=ANSWER_COLORING_CORRECT_AND_ERRORS,
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none",
-    theme="material",
 ):
     preset = NOTE_TYPES[kind]
     if answer_coloring not in ANSWER_COLORING_LABELS:
@@ -348,12 +329,12 @@ def create_note_type(
         field["description"] = descriptions.get(field_name, "")
         models.addField(model, field)
 
-    css = ANKI_MULTIPLE_CHOICE_CSS if kind == MULTIPLE_CHOICE_KIND and theme == "anki" else read_model_file(MODEL_DIR / "styles.css")
+    css = read_model_file(MODEL_DIR / "styles.css")
     template = models.newTemplate("Card 1")
     template.update(template_content(
         preset, appearance, style_application, shuffle_default, count, answer_coloring,
         option_labels, option_layout_default,
-        feedback_palette=feedback_palette, feedback_symbols=feedback_symbols, theme=theme,
+        feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
     ))
     models.addTemplate(model, template)
     model["css"] = css
@@ -366,7 +347,6 @@ def create_note_type(
         model["mfc_feedback_symbols"] = feedback_symbols if feedback_symbols in FEEDBACK_SYMBOL_MODES else ("symbols" if feedback_symbols is True else "none")
         model["mfc_option_labels"] = option_labels
         model["mfc_option_layout_default"] = option_layout_default if option_layout_default in (1, 2) else 1
-        model["mfc_theme"] = "anki" if theme == "anki" else "material"
     if appearance and style_application == "fixed":
         model["mfc_appearance"] = appearance
     record_installed_content(model, kind, css, template)
@@ -427,10 +407,8 @@ def update_note_type(models, model, css, confirm_overwrite):
         answer_coloring, option_labels,
         settings.get("mfc_option_layout_default", 1),
         feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
-        theme=settings.get("mfc_theme", model.get("mfc_theme", "material")),
     )
-    theme = settings.get("mfc_theme", model.get("mfc_theme", "material"))
-    css = ANKI_MULTIPLE_CHOICE_CSS if kind == MULTIPLE_CHOICE_KIND and theme == "anki" else read_model_file(MODEL_DIR / "styles.css")
+    css = read_model_file(MODEL_DIR / "styles.css")
     css_changed = css != model["css"]
     template_changed = any(installed[key] != value for key, value in latest.items())
     if not css_changed and not template_changed:
@@ -461,7 +439,6 @@ def update_note_type(models, model, css, confirm_overwrite):
         if option_layout_default not in (1, 2):
             option_layout_default = 1
         updated["mfc_option_layout_default"] = option_layout_default
-        updated["mfc_theme"] = theme
     record_installed_content(updated, kind, css, latest)
     models.save(updated)
     return "updated"
@@ -471,7 +448,6 @@ def edit_note_type_settings(
     models, model, appearance, style_application, shuffle_default, option_count,
     answer_coloring, option_labels, option_layout_default, confirm_overwrite,
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none",
-    theme="material",
 ):
     kind = model.get("mfc_kind", "basic")
     if kind not in NOTE_TYPES or model["type"] != MODEL_STD:
@@ -502,8 +478,6 @@ def edit_note_type_settings(
             models.addField(updated, field)
 
     updated["mfc_style_application"] = style_application
-    if is_multiple_choice:
-        updated["mfc_theme"] = "anki" if theme == "anki" else "material"
     if style_application == "fixed":
         updated["mfc_appearance"] = normalize_appearance(appearance)
     updated["mfc_shuffle_default"] = bool(shuffle_default)
@@ -520,15 +494,14 @@ def edit_note_type_settings(
         shuffle_default, option_count, answer_coloring, option_labels,
         updated.get("mfc_option_layout_default", 1),
         feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
-        theme=updated.get("mfc_theme", "material"),
     )
     installed = model["tmpls"][0]
     template_changed = any(installed[key] != value for key, value in latest.items())
     custom_template = model.get("mfc_template_hash") != content_hash(
         installed["qfmt"], installed["afmt"]
     )
-    css = ANKI_MULTIPLE_CHOICE_CSS if is_multiple_choice and theme == "anki" else read_model_file(MODEL_DIR / "styles.css") if is_multiple_choice else model["css"]
-    if is_multiple_choice and theme != "anki" and (feedback_symbols != "none" or feedback_palette != DEFAULT_FEEDBACK_PALETTE):
+    css = read_model_file(MODEL_DIR / "styles.css") if is_multiple_choice else model["css"]
+    if is_multiple_choice and (feedback_symbols != "none" or feedback_palette != DEFAULT_FEEDBACK_PALETTE):
         if ".mc2-show-feedback-symbols" not in css:
             css = read_model_file(MODEL_DIR / "styles.css")
     custom_css = css != model["css"] and model.get("mfc_original_css_hash") != content_hash(model["css"])
@@ -570,6 +543,7 @@ class CreateNoteTypeDialog(QDialog):
 
         self.palette = QComboBox()
         self.palette.addItem(PALETTE_NAMES["base"], "base")
+        self.palette.addItem(PALETTE_NAMES["anki"], "anki")
         self.palette.insertSeparator(self.palette.count())
         for color in COLORS:
             self.palette.addItem(color, color.lower())
@@ -587,9 +561,6 @@ class CreateNoteTypeDialog(QDialog):
         self.option_layout_default.addItem("2 columns", 2)
         configured_layout = QSettings("Material Notes", "Material Notes").value(OPTION_LAYOUT_CONFIG_KEY, 1, type=int)
         self.option_layout_default.setCurrentIndex(max(0, self.option_layout_default.findData(configured_layout if configured_layout in (1, 2) else 1)))
-        self.theme = QComboBox()
-        self.theme.addItem("Material Notes", "material")
-        self.theme.addItem("Anki native", "anki")
         self.answer_coloring = QComboBox()
         for value, label in ANSWER_COLORING_LABELS.items():
             self.answer_coloring.addItem(label, value)
@@ -638,7 +609,6 @@ class CreateNoteTypeDialog(QDialog):
         appearance_layout = QFormLayout(appearance_group)
         appearance_layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
         appearance_layout.addRow("Style application", self.style_application)
-        appearance_layout.addRow("Multiple Choice theme", self.theme)
 
         self.fixed_controls = QWidget()
         fixed_layout = QFormLayout(self.fixed_controls)
@@ -727,6 +697,7 @@ class CreateNoteTypeDialog(QDialog):
             self.finish.addItem(FINISHES[finish], finish)
         self.finish.setCurrentIndex(max(0, self.finish.findData(selected)))
         self.finish.blockSignals(signals_blocked)
+        self.centered.setVisible(self.palette.currentData() != "anki")
         self.update_suggested_name()
 
     def update_style_application(self):
@@ -740,13 +711,6 @@ class CreateNoteTypeDialog(QDialog):
         self.feedback_palette_label.setVisible(is_multiple_choice)
         self.option_labels.setVisible(is_multiple_choice)
         self.option_layout_default.setVisible(is_multiple_choice)
-        self.theme.setVisible(is_multiple_choice)
-        self.palette.setEnabled(not (is_multiple_choice and self.theme.currentData() == "anki"))
-        self.finish.setEnabled(not (is_multiple_choice and self.theme.currentData() == "anki"))
-        self.centered.setEnabled(not (is_multiple_choice and self.theme.currentData() == "anki"))
-        self.feedback_palette.setEnabled(not (is_multiple_choice and self.theme.currentData() == "anki"))
-        self.feedback_symbols.setEnabled(not (is_multiple_choice and self.theme.currentData() == "anki"))
-        self.option_layout_default.setEnabled(not (is_multiple_choice and self.theme.currentData() == "anki"))
         self.tag_controls.setVisible(using_tags)
         self.update_suggested_name()
         self.adjustSize()
@@ -784,7 +748,6 @@ class CreateNoteTypeDialog(QDialog):
                 option_labels=self.option_labels.currentData(),
                 option_layout_default=option_layout_default,
                 feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
-                theme=self.theme.currentData(),
             )
             if self.kind.currentData() == MULTIPLE_CHOICE_KIND:
                 settings = QSettings("Material Notes", "Material Notes")
@@ -809,10 +772,6 @@ class EditNoteTypeDialog(QDialog):
         kind = model.get("mfc_kind", "basic")
         preset = NOTE_TYPES[kind]
         self.is_multiple_choice = kind == MULTIPLE_CHOICE_KIND
-        self.theme = QComboBox()
-        self.theme.addItem("Material Notes", "material")
-        self.theme.addItem("Anki native", "anki")
-        self.theme.setCurrentIndex(self.theme.findData(model.get("mfc_theme", "material")))
         self.style_application = QComboBox()
         self.style_application.addItem("Fixed style", "fixed")
         self.style_application.addItem("Style using tags", "tags")
@@ -829,6 +788,7 @@ class EditNoteTypeDialog(QDialog):
         }
         self.palette = QComboBox()
         self.palette.addItem(PALETTE_NAMES["base"], "base")
+        self.palette.addItem(PALETTE_NAMES["anki"], "anki")
         self.palette.insertSeparator(self.palette.count())
         for color in COLORS:
             self.palette.addItem(color, color.lower())
@@ -903,7 +863,6 @@ class EditNoteTypeDialog(QDialog):
         note_layout = QFormLayout(note_group)
         note_layout.addRow("Name", QLabel(model["name"]))
         note_layout.addRow("Style application", self.style_application)
-        note_layout.addRow("Multiple Choice theme", self.theme)
         note_layout.addRow(self.fixed_controls)
         note_layout.addRow(self.tags_help)
 
@@ -929,7 +888,6 @@ class EditNoteTypeDialog(QDialog):
         layout.addWidget(note_group)
         layout.addWidget(buttons)
         self.style_application.currentIndexChanged.connect(self.update_style_controls)
-        self.theme.currentIndexChanged.connect(self.update_style_controls)
         self.palette.currentIndexChanged.connect(self.palette_changed)
         self.finish.currentIndexChanged.connect(self.remember_fixed_appearance)
         self.centered.toggled.connect(self.remember_fixed_appearance)
@@ -941,13 +899,6 @@ class EditNoteTypeDialog(QDialog):
         self.fixed_controls.setVisible(fixed_style)
         self.tags_help.setVisible(not fixed_style)
         self.multiple_choice_controls.setVisible(self.is_multiple_choice)
-        native = self.is_multiple_choice and self.theme.currentData() == "anki"
-        self.palette.setEnabled(not native)
-        self.finish.setEnabled(not native)
-        self.centered.setEnabled(not native)
-        self.feedback_palette.setEnabled(not native)
-        self.feedback_symbols.setEnabled(not native)
-        self.option_layout_default.setEnabled(not native)
         self.adjustSize()
 
     def palette_changed(self):
@@ -960,6 +911,7 @@ class EditNoteTypeDialog(QDialog):
         for finish in available_finishes(self.palette.currentData()):
             self.finish.addItem(FINISHES[finish], finish)
         self.finish.setCurrentIndex(max(0, self.finish.findData(selected or "base")))
+        self.centered.setVisible(self.palette.currentData() != "anki")
         self.remember_fixed_appearance()
 
     def remember_fixed_appearance(self, *_):
@@ -981,7 +933,6 @@ class EditNoteTypeDialog(QDialog):
                 self.confirm_overwrite,
                 feedback_palette=self.feedback_palette.currentData(),
                 feedback_symbols=self.feedback_symbols.currentData(),
-                theme=self.theme.currentData(),
             )
         except (AnkiError, OSError) as error:
             showInfo(str(error), parent=self, textFormat=Qt.TextFormat.PlainText)
@@ -1029,6 +980,8 @@ class BulkStyleDialog(QDialog):
         self.finish.addItem("Base", "base")
         self.finish.addItem("Filled", "filled")
         self.finish.addItem("Outlined", "outlined")
+        self.palette.currentIndexChanged.connect(self.update_finishes)
+        self.update_finishes()
         self.warning = QLabel(
             "Tags belong to notes. If a note has cards in other decks, those cards will change style too."
         )
@@ -1048,6 +1001,13 @@ class BulkStyleDialog(QDialog):
         layout.addLayout(form)
         layout.addWidget(self.warning)
         layout.addWidget(buttons)
+
+    def update_finishes(self):
+        selected = self.finish.currentData()
+        self.finish.clear()
+        for finish in available_finishes(self.palette.currentData()):
+            self.finish.addItem(FINISHES[finish], finish)
+        self.finish.setCurrentIndex(max(0, self.finish.findData(selected or "base")))
 
     def apply_style(self):
         deck_id = self.scope.currentData()

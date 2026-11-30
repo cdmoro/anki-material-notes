@@ -1,18 +1,35 @@
-<div class="home-hero">
-  <p class="home-eyebrow">TARJETAS MÁS CLARAS PARA ANKI</p>
-  <h1>Material Notes para Anki</h1>
-  <p class="home-lede">Crea tarjetas Basic cuidadas y preguntas de opción múltiple flexibles, con temas Material, comentarios accesibles y ajustes que controlas.</p>
-  <div class="home-actions"><a class="home-primary" href="/es/demos/">Explorar demos</a><a class="home-secondary" href="/es/multiple-choice">Ver las guías</a></div>
-</div>
-
-## Tarjetas de opción múltiple
-
-Material Notes añade estilos para tarjetas Basic y un tipo de nota de opción múltiple con respuestas individuales o múltiples.
-
-Elige una o varias respuestas. Personaliza la paleta, los símbolos, las etiquetas y la disposición, y copia las plantillas listas para Anki.
-
-<a href="/es/multiple-choice">Ver la guía de opción múltiple</a>
-
-## Estilos de tarjetas
-
-Añade clases de estilo al contenido de tus campos y copia plantillas completas desde las demos. [ Estilos de tarjetas ](/es/card-styling).
+---
+layout: home
+hero:
+  name: Material Notes
+  text: Crea preguntas más claras, personales y fáciles de repasar.
+  tagline: Crea tarjetas de opción múltiple flexibles, con feedback detallado, estilos Material y plantillas listas para copiar en Anki.
+  actions:
+    - theme: brand
+      text: Explorar las demos
+      link: /es/demos/
+    - theme: alt
+      text: Obtener el complemento
+      link: https://github.com/cdmoro/anki-material-notes/releases
+features:
+  - icon: 📝
+    title: Tarjetas de opción múltiple
+    details: Crea preguntas con una o varias respuestas, de 2 a 10 opciones, con mezcla, etiquetas y feedback detallado.
+    link: /es/multiple-choice
+    linkText: Guía de opción múltiple
+  - icon: 🎨
+    title: Estilos Material
+    details: Usa paletas, acabados, temas claros y oscuros, y estilos reutilizables en tarjetas Basic y de opción múltiple.
+    link: /es/card-styling
+    linkText: Explorar los estilos
+  - icon: 🧪
+    title: Demos interactivas
+    details: Previsualiza tarjetas, ajusta opciones y copia plantillas que funcionan sin el complemento.
+    link: /es/demos/
+    linkText: Ver las demos
+  - icon: ✓
+    title: Feedback accesible
+    details: Elige paletas de colores, símbolos o contornos monocromáticos para revisar las respuestas con claridad.
+    link: /es/multiple-choice-settings
+    linkText: Guía de ajustes
+---

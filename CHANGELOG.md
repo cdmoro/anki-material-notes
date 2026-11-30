@@ -2,11 +2,11 @@
 
 ## Unreleased
 
-- Adds an Anki native theme for Multiple Choice, retaining interactive answers and feedback without Material card styling.
+- Adds an Anki appearance for Multiple Choice, retaining interactive answers and feedback without Material card styling.
 
 ## 1.1.0
 
-- Adds an Anki native theme for Multiple Choice, retaining interactive answers and feedback without Material card styling.
+- Adds an Anki appearance for Multiple Choice, retaining interactive answers and feedback without Material card styling.
 
 ## 1.4.0
 

@@ -2,9 +2,7 @@
 const card = document.querySelector(".card");
 const examples = document.querySelectorAll(".card-example");
 const notes = document.querySelectorAll(".card-example .note");
-const exampleSelect = document.querySelector("#example");
 const colorSelect = document.querySelector("#color");
-const multipleChoiceTheme = document.querySelector("#mc2-theme");
 const finishes = document.querySelectorAll("[data-finish]");
 const templatePreviews = new Map();
 const codeHighlightObservers = new WeakMap();
@@ -16,8 +14,6 @@ const feedbackSymbolsPreference = "note-mc2-feedback-symbols";
 const optionLayoutPreference = "note-mc2-option-layout";
 const shuffleDefaultPreference = "note-mc2-shuffle-default";
 const demoThemePreference = "note-demo-theme";
-const mc2ThemePreference = "note-mc2-theme";
-let currentMc2Theme = readPreference(mc2ThemePreference) === "anki" ? "anki" : "material";
 const savedOptionCount = Number(readPreference(optionCountPreference));
 const initialOptionCount = Number.isInteger(savedOptionCount) && savedOptionCount >= 2 && savedOptionCount <= 10
     ? savedOptionCount : 4;
@@ -39,7 +35,6 @@ const labelStyleValues = ["upper-alpha", "decimal", "arabic-indic", "lower-roman
 const savedOptionLabels = readPreference(optionLabelPreference);
 const initialOptionLabels = labelStyleValues.includes(savedOptionLabels) ? savedOptionLabels : "none";
 const keys = {
-    example: "note-example",
     style: "note-card-style",
     view: "note-view",
     centered: "note-centered",
@@ -63,29 +58,25 @@ function savePreference(key, value) {
     }
 }
 
-function showSelectedExample() {
+function showSelectedExample(selectedExample) {
     examples.forEach(example => {
-        example.hidden = example.id !== exampleSelect.value;
+        example.hidden = example.id !== selectedExample;
     });
 }
 
 const requestedExample = card.dataset.defaultExample;
 const requestedExampleIsValid = Array.from(examples).some(example => example.id === requestedExample);
-exampleSelect.value = requestedExampleIsValid
-    ? requestedExample : readPreference(keys.example) ?? exampleSelect.value;
-if (!exampleSelect.value) exampleSelect.selectedIndex = 0;
-showSelectedExample();
-exampleSelect.disabled = false;
-if (requestedExampleIsValid) savePreference(keys.example, requestedExample);
-exampleSelect.addEventListener("change", () => {
-    showSelectedExample();
-    if (exampleSelect.value.startsWith("multiple-choice-2")) setAnswerVisible(false);
-    savePreference(keys.example, exampleSelect.value);
-    setMultipleChoiceTheme(currentMc2Theme);
-    window.scrollTo(0, 0);
-});
+const savedExample = readPreference("note-example");
+const initialExample = requestedExampleIsValid
+    ? requestedExample
+    : Array.from(examples).some(example => example.id === savedExample)
+        ? savedExample
+        : examples[0]?.id;
+showSelectedExample(initialExample);
+if (requestedExampleIsValid) savePreference("note-example", requestedExample);
 
 function availableFinishes(color) {
+    if (color === "anki") return ["base"];
     return ["base", "filled", "outlined"];
 }
 
@@ -113,17 +104,12 @@ function updateTemplatePreviews() {
                         answerFeedback: currentAnswerFeedback,
                         feedbackPalette: currentFeedbackPalette,
                         feedbackSymbols,
-                        theme: currentMc2Theme,
                     };
                     return start + JSON.stringify(settings, null, 4).replace(/\n/g, "\n    ") + end;
                 },
             );
-            const nativeTemplate = currentMc2Theme === "anki"
-                ? standalone.replace('class="note front question-card {{Tags}}"', 'class="mc2-theme-anki"')
-                    .replace('class="note back choice-answer-card {{Tags}}"', 'class="mc2-theme-anki"')
-                : standalone;
-            const styled = currentMc2Theme === "anki" || templateStyle === "tags" ? nativeTemplate
-                : nativeTemplate.replace(/(\bclass="[^"]*)\{\{Tags\}\}([^"]*")/g, `$1${classes}$2`);
+            const styled = templateStyle === "tags" ? standalone
+                : standalone.replace(/(\bclass="[^"]*)\{\{Tags\}\}([^"]*")/g, `$1${classes}$2`);
             setCodeContent(code, note.closest(".multiple-choice-js-example") ? limitMultipleChoiceTemplate(styled) : styled);
         } else {
             const classes = templateClassName(note);
@@ -181,45 +167,24 @@ function updateVariant() {
     const allowed = availableFinishes(color);
     if (!allowed.includes(finish)) finish = "base";
 
-    const variant = color.startsWith("flag-") && finish === "base" ? "note-" + color
+    const variant = color === "anki" ? "note-anki"
+        : color.startsWith("flag-") && finish === "base" ? "note-" + color
         : color === "base" && finish === "base" ? ""
         : "note-" + color + "-" + finish;
     notes.forEach(note => {
-        if (appliedVariant && !note.closest(".multiple-choice-js-example")) note.classList.remove(appliedVariant);
+        if (appliedVariant) note.classList.remove(appliedVariant);
         note.classList.toggle("mc2-base-default", !variant);
         if (variant) note.classList.add(variant);
-    });
-    document.querySelectorAll(".multiple-choice-js-example .note").forEach(note => {
-        note.classList.toggle("mc2-theme-anki", currentMc2Theme === "anki");
     });
     appliedVariant = variant;
     updateTemplatePreviews();
 
     finishes.forEach(button => {
-        button.disabled = !allowed.includes(button.dataset.finish)
-            || (currentMc2Theme === "anki" && exampleSelect.value.startsWith("multiple-choice-2"));
+        button.disabled = !allowed.includes(button.dataset.finish);
         button.setAttribute("aria-pressed", button.dataset.finish === finish);
     });
     savePreference(keys.style, variant);
 }
-
-function setMultipleChoiceTheme(theme) {
-    currentMc2Theme = theme === "anki" ? "anki" : "material";
-    if (multipleChoiceTheme) multipleChoiceTheme.value = currentMc2Theme;
-    const anki = currentMc2Theme === "anki";
-    const isMultipleChoiceExample = exampleSelect.value.startsWith("multiple-choice-2");
-    colorSelect.disabled = anki && isMultipleChoiceExample;
-    finishes.forEach(button => { button.disabled = anki && isMultipleChoiceExample; });
-    document.querySelectorAll(".multiple-choice-js-example .note").forEach(note => {
-        note.classList.toggle("mc2-theme-anki", anki);
-        note.classList.toggle("note-centered", !anki && readPreference(keys.centered) === "true");
-    });
-    savePreference(mc2ThemePreference, currentMc2Theme);
-    updateTemplatePreviews();
-}
-
-multipleChoiceTheme?.addEventListener("change", () => setMultipleChoiceTheme(multipleChoiceTheme.value));
-setMultipleChoiceTheme(currentMc2Theme);
 
 colorSelect.addEventListener("change", updateVariant);
 finishes.forEach(button => {
@@ -249,9 +214,10 @@ function setupToggle(id, key, initialValue, apply) {
 
 const demoThemeButtons = document.querySelectorAll("[data-demo-theme]");
 const savedDemoTheme = readPreference(demoThemePreference);
+let currentDemoTheme = savedDemoTheme === "dark" ? "dark" : "light";
 function updateDemoTheme(theme) {
     const isDark = theme === "dark";
-    card.dataset.demoTheme = theme;
+    currentDemoTheme = isDark ? "dark" : "light";
     document.querySelectorAll(".review-window:not(#review-window-template)").forEach(window => {
         window.classList.toggle("nightMode", isDark);
     });
@@ -261,16 +227,14 @@ function updateDemoTheme(theme) {
     savePreference(demoThemePreference, theme);
     updateTemplatePreviews();
 }
-updateDemoTheme(savedDemoTheme === "dark" ? "dark" : "light");
+updateDemoTheme(currentDemoTheme);
 demoThemeButtons.forEach(button => {
     button.addEventListener("click", () => updateDemoTheme(button.dataset.demoTheme));
 });
 
 setupToggle("centered", keys.centered, readPreference(keys.centered) === "true", enabled => {
     notes.forEach(note => {
-        if (!note.closest(".multiple-choice-js-example") || currentMc2Theme !== "anki") {
-            note.classList.toggle("note-centered", enabled);
-        }
+        note.classList.toggle("note-centered", enabled);
     });
     updateTemplatePreviews();
 });
@@ -646,7 +610,7 @@ function setCodeContent(code, source) {
     codeHighlightObservers.get(pre)?.disconnect();
     const version = Number(pre.dataset.highlightVersion || 0) + 1;
     pre.dataset.highlightVersion = String(version);
-    const theme = card.dataset.demoTheme === "dark" ? "github-dark" : "github-light";
+    const theme = currentDemoTheme === "dark" ? "github-dark" : "github-light";
     const highlight = () => window.materialNotesCodeToHtml(source, theme, "html").then(highlighted => {
             if (Number(pre.dataset.highlightVersion) !== version) return;
             const rendered = new DOMParser().parseFromString(highlighted, "text/html").querySelector("pre code");
@@ -840,7 +804,7 @@ examples.forEach(example => {
     const reviewWindow = reviewWindowTemplate.cloneNode(true);
     reviewWindow.removeAttribute("id");
     reviewWindow.hidden = false;
-    reviewWindow.classList.toggle("nightMode", card.dataset.demoTheme === "dark");
+    reviewWindow.classList.toggle("nightMode", currentDemoTheme === "dark");
     const reviewContent = reviewWindow.querySelector(".review-content");
     const showAnswerButton = reviewWindow.querySelector(".review-show-answer");
     const goodButton = reviewWindow.querySelector(".review-good");

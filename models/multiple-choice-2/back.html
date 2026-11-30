@@ -49,8 +49,8 @@
             ].map(token => token.replace(/^Material::/, ""))));
             const matches = tagTokens.map(token => /^note-answer-feedback-([1-3])$/.exec(token))
                 .filter(Boolean);
-            const defaults = back.querySelector("[data-mc2-front]")?.mc2Defaults ?? {};
             const front = back.querySelector("[data-mc2-front]");
+            const defaults = front?.mc2Defaults ?? {};
             const frontTags = front?.mc2TagTokens || [];
             frontTags.forEach(token => {
                 if (/^note-(?:answer-feedback|feedback-palette|feedback-symbols)(?:-|$)/.test(token)) tagTokens.push(token);
@@ -58,7 +58,6 @@
             matches.splice(0, matches.length, ...tagTokens.map(token => /^note-answer-feedback-([1-3])$/.exec(token)).filter(Boolean));
             Array.from(back.classList).filter(token => reservedConfig.test(token.replace(/^Material::/, "")))
                 .forEach(token => back.classList.remove(token));
-            if (defaults.theme === "anki") back.classList.add("mc2-theme-anki");
             const palettes = ["green-red", "blue-orange", "monochrome"];
             const paletteTags = tagTokens.map(token => /^note-feedback-palette-(.+)$/.exec(token)?.[1])
                 .filter(value => palettes.includes(value));
