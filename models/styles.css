@@ -1118,7 +1118,7 @@ body.card {
 /* Anki appearance: native card typography, centered content, square answer rows. */
 .card:has(.note:is(.note-anki, .Material\:\:note-anki)),
 body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
-  background: transparent;
+  background: var(--canvas, var(--background));
   color-scheme: light dark;
 }
 
