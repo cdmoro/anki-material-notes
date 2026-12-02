@@ -12,32 +12,32 @@ Use at most one valid tag from each category on a note.
 
 ### Shuffle options
 
-| Tag | Result |
-| --- | --- |
-| `note-shuffle-options-1` | Keep choices in their listed order. |
-| `note-shuffle-options-2` | Shuffle choices on each presentation. The previous order is avoided for an immediate repeat, and the current order is restored on the answer side. |
+| Tag | Description | Result |
+| --- | --- | --- |
+| `note-shuffle-options-1` | Keep choices in their listed order. | A-B-C-D |
+| `note-shuffle-options-2` | Shuffle choices on each presentation. The previous order is avoided for an immediate repeat, and the current order is restored on the answer side. | C-D-B-A |
 
 ### Option layout
 
-| Tag | Result |
-| --- | --- |
-| `note-layout-1` | Show choices in one column. |
-| `note-layout-2` | Show choices in two columns. |
+| Tag | Description | Result |
+| --- | --- | --- |
+| `note-layout-1` | Show choices in one column. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-layout-2` | Show choices in two columns. | <span class="feedback-preview feedback-preview-layout-2" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
 
 ### Option labels
 
-| Tag | Result |
+| Tag | Description |
 | --- | --- |
 | `note-label-option-upper-alpha` | Letters: A, B, C… |
 | `note-label-option-decimal` | Decimal numbers: 1, 2, 3… |
 | `note-label-option-arabic-indic` | Arabic-Indic numerals: ١، ٢، ٣… |
 | `note-label-option-lower-roman` | Lowercase Roman numerals: i, ii, iii… |
 | `note-label-option-lower-greek` | Lowercase Greek letters: α, β, γ… |
-| `note-label-option-georgian` | Georgian numerals. |
-| `note-label-option-armenian` | Armenian numerals. |
+| `note-label-option-georgian` | Georgian numerals (ა, ბ, გ…). |
+| `note-label-option-armenian` | Armenian numerals (Ա, Բ, Գ…). |
 | `note-label-option-cjk-ideographic` | Chinese traditional informal numerals: 一、二、三… |
-| `note-label-option-hebrew` | Hebrew numerals. |
-| `note-label-option-japanese-informal` | Japanese numerals. |
+| `note-label-option-hebrew` | Hebrew numerals (<bdi dir="rtl">א, ב, ג…</bdi>). |
+| `note-label-option-japanese-informal` | Japanese numerals (一、二、三…). |
 | `note-label-option-none` | No labels. |
 
 New Multiple Choice note types default to no option labels. Add `note-label-option-upper-alpha` or another label tag to show labels, or change the note type’s **Option labels** default in the add-on. Existing note types keep the default already saved in their template; choose **None** in **Edit settings…** to change one to the new default.
@@ -46,7 +46,7 @@ New Multiple Choice note types default to no option labels. Add `note-label-opti
 
 Each preview stacks four options vertically: **A** and **B** are correct, and **C** and **D** are incorrect. You selected **A** and **C**. A filled circle means selected; an empty circle means unselected.
 
-| Tag | Result | Preview |
+| Tag | Description | Result |
 | --- | --- | --- |
 | `note-answer-feedback-1` | Highlights every correct option green and selected incorrect options red. **A** is green because it is correct, even though you selected it. (Default for new note types.) | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
 | `note-answer-feedback-2` | Highlights every correct option green and every incorrect option red, whether selected or not. | <span class="feedback-preview" data-mode="2" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
@@ -56,7 +56,7 @@ Each preview stacks four options vertically: **A** and **B** are correct, and **
 
 These previews use the default answer-feedback mode with the same four option states listed above.
 
-| Tag | Result | Preview |
+| Tag | Description | Results |
 | --- | --- | --- |
 | `note-feedback-palette-green-red` | Green for correct choices and red for incorrect choices. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
 | `note-feedback-palette-blue-orange` | Blue for correct choices and orange for incorrect choices. | <span class="feedback-preview" data-mode="1" data-palette="blue-orange" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
@@ -64,13 +64,20 @@ These previews use the default answer-feedback mode with the same four option st
 
 ### Feedback symbols
 
-| Tag | Result |
+| Tag | Description |
 | --- | --- |
 | `note-feedback-symbols-1` | Hide feedback symbols (default). |
 | `note-feedback-symbols-2` | Show ✓ and ✕ on highlighted choices. |
 | `note-feedback-symbols-3` | Show 🥳 for highlighted correct choices and 🤔 for highlighted incorrect choices. |
 
-Numbered tags ending in `-1` explicitly select the first behavior for shuffle, layout, answer feedback, and feedback symbols. For example, use `note-layout-1` to force one column on a note type whose default is two columns. Option-label tags use descriptive names instead.
+### Feedback sounds
+
+| Tag | Description | Example |
+| --- | --- | --- |
+| `note-sound-feedback-1` | Disable sound feedback (default). | Silent |
+| `note-sound-feedback-2` | Enable soft synthesized sound when revealing an answered card. | <FeedbackSoundPreview /> |
+
+Numbered tags ending in `-1` explicitly select the first behavior for shuffle, layout, answer feedback, feedback symbols, and sound. For example, use `note-layout-1` to force one column on a note type whose default is two columns. Option-label tags use descriptive names instead.
 
 ## How answer feedback works
 
@@ -115,14 +122,18 @@ Open **Cards… → Front Template** in Anki to edit the defaults for the note t
 | `answerFeedback` | `"correct-and-errors"` | `1`, `2`, or `3` (or `"correct-and-errors"`, `"all"`, or `"mistakes"`), corresponding to feedback tags 1, 2, and 3. |
 | `feedbackPalette` | `"green-red"` | `1`, `2`, or `3` (or `"green-red"`, `"blue-orange"`, or `"monochrome"`), corresponding to green/red, blue/orange, and monochrome. |
 | `feedbackSymbols` | `"none"` | `"none"`, `"symbols"`, or `"emoji"`. The legacy `showFeedbackSymbols` boolean is still read for existing templates. |
+| `soundFeedback` | `0` | `0` (Disabled) or `1` (Enabled). |
 
-The website demo fills in this object from its **Preset default settings** controls when you copy the Front template. Each valid per-note tag overrides its corresponding default independently.
+
+The website demo fills in this object from its **Multiple choice settings** panel when you copy the Front template. Each valid per-note tag overrides its corresponding default independently.
+
+Sound uses Web Audio API. It plays once when the back is shown and at least one answer is selected. Correctness requires an exact match of the selected and correct choices; partial matches count as incorrect. No selection stays silent. Clients may block synthesized playback; errors are ignored and do not affect review.
 
 If a value is missing or unsupported, the card uses the default in the table for that setting. For example, `"optionLayout": 3` falls back to one column. If the JSON object has a syntax error, the card uses all the defaults in the table. Valid per-note tags still take precedence in both cases.
 
 Tags must use the exact spelling and a supported value shown above. Unsupported values such as `note-layout-3` and `note-answer-feedback-234523` are ignored. If a note has multiple valid tags from one setting family, that setting falls back to the note type behavior; it does not depend on tag order. Invalid tags do not prevent valid tags from other families from applying.
 
-The add-on reserves tags beginning with `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, and `note-feedback-symbols-` on Multiple Choice cards. It removes those tags from the card’s CSS classes, including malformed values, so they cannot act as palette, theme, or centering classes. Visual tags such as `note-pink-outlined` and `note-centered` continue to work alongside configuration tags. The optional `Material::` prefix is also accepted.
+The add-on reserves tags beginning with `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, and `note-sound-feedback-` on Multiple Choice cards. It removes those tags from the card’s CSS classes, including malformed values, so they cannot act as palette, theme, or centering classes. Visual tags such as `note-pink-outlined` and `note-centered` continue to work alongside configuration tags. The optional `Material::` prefix is also accepted.
 
 ## Examples
 
@@ -133,6 +144,7 @@ The add-on reserves tags beginning with `note-shuffle-options-`, `note-layout-`,
 | `note-label-option-none note-answer-feedback-3` | Hide option labels and highlight missed correct answers and wrong selections. |
 | `note-pink-outlined note-centered note-layout-1` | Use the pink outlined theme, center card content, and show one column. |
 | `note-feedback-palette-blue-orange note-feedback-symbols-2` | Use blue and orange highlights with symbols on the back. |
+| `note-sound-feedback-2` | Enable synthesized sound feedback when revealing the answer. |
 | `Material::note-feedback-palette-monochrome note-feedback-symbols-1` | Use solid and dashed feedback outlines with symbols hidden. |
 | `note-layout-1 note-layout-2` | Use the note type’s default layout because two valid layout tags are present. |
 

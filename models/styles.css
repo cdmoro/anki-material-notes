@@ -17,7 +17,7 @@ body.card {
   --feedback-correct-foreground: #1b5e20;
   --feedback-incorrect-background: #ef9a9a;
   --feedback-incorrect-foreground: #b71c1c;
-  --border-radius: 8px;
+  --border-radius: 12px;
   --note-font-size: 19px;
   --front-font-size: 21px;
   --note-width: 500px;
@@ -710,7 +710,7 @@ body.card {
   display: none;
 }
 
-.note.front.question-card > [data-mc2-answer-anchor] {
+.note.front.question-card > :is([data-mc-answer-anchor], [data-mc2-answer-anchor]) {
   display: none;
 }
 
@@ -752,32 +752,32 @@ body.card {
   padding-inline-start: 2em;
 }
 
-.note .question-options ol.mc2-labeled {
-  --mc2-row-padding-block: .8em;
-  --mc2-control-center: calc(var(--mc2-row-padding-block) + .5lh);
+.note .question-options ol:is(.mc-labeled, .mc2-labeled) {
+  --mc-row-padding-block: .8em;
+  --mc-control-center: calc(var(--mc-row-padding-block) + .5lh);
   list-style-type: upper-alpha;
-  counter-reset: mc2-choice;
+  counter-reset: mc-choice;
   padding-inline-start: 0;
 }
 
-.note .question-options ol.mc2-two-columns {
-  --mc2-control-center: 1.05em;
+.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) {
+  --mc-control-center: 1.05em;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .65em;
   padding-inline-start: 0;
 }
 
-.note .question-options ol.mc2-two-columns > [data-choice] {
+.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) > [data-choice] {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 7em;
   margin: 0;
   padding: 0;
-  border-radius: .7em;
+  border-radius: 10px;
 }
 
-.note .question-options ol.mc2-two-columns > [data-choice]::after {
+.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) > [data-choice]::after {
   /* Set the default tile ratio while letting long answers make the row taller. */
   grid-area: 1 / 1;
   align-self: start;
@@ -787,11 +787,11 @@ body.card {
   content: "";
 }
 
-.note .question-options ol.mc2-two-columns > [data-choice][hidden] {
+.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) > [data-choice][hidden] {
   display: none;
 }
 
-.note .question-options ol.mc2-two-columns label {
+.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) label {
   position: relative;
   display: flex;
   grid-area: 1 / 1;
@@ -802,15 +802,15 @@ body.card {
   justify-content: center;
   margin: 0;
   /* Keep wrapped content clear of the corner controls without narrowing it. */
-  padding: calc(var(--mc2-control-center) + .5em + 2px) 1em;
+  padding: calc(var(--mc-control-center) + .5em + 2px) 1em;
   border-radius: inherit;
 }
 
-.note .question-options .mc2-option-content {
+.note .question-options :is(.mc-option-content, .mc2-option-content) {
   font-size: inherit;
 }
 
-.note .question-options ol.mc2-two-columns .mc2-option-content {
+.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) :is(.mc-option-content, .mc2-option-content) {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -824,42 +824,42 @@ body.card {
   text-wrap: balance;
 }
 
-.note .question-options ol.mc2-two-columns input {
+.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) input {
   position: absolute;
   z-index: 1;
-  inset-block-start: var(--mc2-control-center);
+  inset-block-start: var(--mc-control-center);
   inset-inline-start: .6em;
   transform: translateY(-50%);
 }
 
-.note .question-options ol.mc2-two-columns img {
+.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) img {
   max-width: 100%;
   max-height: 8em;
   object-fit: contain;
 }
 
-.note .question-options ol.mc2-labeled > [data-choice] {
+.note .question-options ol:is(.mc-labeled, .mc2-labeled) > [data-choice] {
   position: relative;
   width: 100%;
   list-style: none;
-  counter-increment: mc2-choice;
+  counter-increment: mc-choice;
 }
 
-.note .question-options ol.mc2-labeled > [data-choice]::before {
+.note .question-options ol:is(.mc-labeled, .mc2-labeled) > [data-choice]::before {
   position: absolute;
-  inset-block-start: var(--mc2-control-center);
+  inset-block-start: var(--mc-control-center);
   inset-inline-start: calc(.5em + .5rem);
   width: 1em;
   transform: translateY(-50%);
   text-align: start;
   pointer-events: none;
-  content: counter(mc2-choice, var(--mc2-list-style, upper-alpha)) ".";
+  content: counter(mc-choice, var(--mc-list-style, var(--mc2-list-style, upper-alpha))) ".";
 }
 
-.note .question-options ol.mc2-two-columns.mc2-labeled > [data-choice]::before {
+.note .question-options ol:is(.mc-two-columns, .mc2-two-columns):is(.mc-labeled, .mc2-labeled) > [data-choice]::before {
   inset-inline-start: 2.2rem;
   width: 2rem;
-  content: counter(mc2-choice, var(--mc2-list-style, upper-alpha));
+  content: counter(mc-choice, var(--mc-list-style, var(--mc2-list-style, upper-alpha)));
 }
 
 .note .question-options label {
@@ -874,31 +874,32 @@ body.card {
   cursor: pointer;
 }
 
-.note .question-options ol.mc2-labeled:not(.mc2-two-columns) > [data-choice] {
+.note .question-options ol:is(.mc-labeled, .mc2-labeled):not(:is(.mc-two-columns, .mc2-two-columns)) > [data-choice] {
   padding: 0;
+  border-radius: 6px;
 }
 
-.note .question-options ol.mc2-labeled:not(.mc2-two-columns) label {
+.note .question-options ol:is(.mc-labeled, .mc2-labeled):not(:is(.mc-two-columns, .mc2-two-columns)) label {
   width: 100%;
   margin: 0;
-  padding: var(--mc2-row-padding-block) 1em;
+  padding: var(--mc-row-padding-block) 1em;
   align-items: flex-start;
   border-radius: inherit;
 }
 
-.note .question-options ol.mc2-labeled:not(.mc2-two-columns):not(.mc2-no-labels) label {
+.note .question-options ol:is(.mc-labeled, .mc2-labeled):not(:is(.mc-two-columns, .mc2-two-columns)):not(:is(.mc-no-labels, .mc2-no-labels)) label {
   padding-inline-start: 2.4em;
 }
 
-.note .question-options ol.mc2-labeled:not(.mc2-two-columns) input {
-  margin-block-start: calc(.5lh - var(--mc2-input-size) / 2);
+.note .question-options ol:is(.mc-labeled, .mc2-labeled):not(:is(.mc-two-columns, .mc2-two-columns)) input {
+  margin-block-start: calc(.5lh - var(--mc-input-size) / 2);
 }
 
-.note .question-options ol.mc2-no-labels {
+.note .question-options ol:is(.mc-no-labels, .mc2-no-labels) {
   padding-inline-start: 0;
 }
 
-.note .question-options ol.mc2-labeled.mc2-no-labels > [data-choice]::before {
+.note .question-options ol:is(.mc-labeled, .mc2-labeled):is(.mc-no-labels, .mc2-no-labels) > [data-choice]::before {
   content: none;
 }
 
@@ -942,7 +943,7 @@ body.card {
   background: color-mix(in srgb, var(--palette-accent) 24%, var(--note-background));
 }
 
-.note.front:is(.mc2-base-default, .note-base, .Material\:\:note-base) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer) {
+.note.front:is(.mc-base-default, .mc2-base-default, .note-base, .Material\:\:note-base) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer) {
   background: color-mix(in srgb, var(--font-color) 22%, var(--surface));
 }
 
@@ -958,13 +959,13 @@ body.card {
 }
 
 .note .question-options input {
-  --mc2-input-size: 18px;
+  --mc-input-size: 18px;
   appearance: none;
   box-sizing: border-box;
   position: relative;
   display: flex;
-  width: var(--mc2-input-size);
-  height: var(--mc2-input-size);
+  width: var(--mc-input-size);
+  height: var(--mc-input-size);
   margin: 0;
   font: inherit;
   align-items: center;
@@ -977,7 +978,7 @@ body.card {
 }
 
 .note .question-options input[type="checkbox"] {
-  --mc2-input-size: 16px;
+  --mc-input-size: 16px;
   border-radius: 2px;
 }
 
@@ -1079,28 +1080,28 @@ body.card {
   color: var(--font-color);
 }
 
-.choice-answer-card[data-mc2-feedback-palette="blue-orange"] {
+.choice-answer-card:is([data-mc-feedback-palette="blue-orange"], [data-mc2-feedback-palette="blue-orange"]) {
   --feedback-correct-background: #e0f2fe;
   --feedback-correct-foreground: #0072b2;
   --feedback-incorrect-background: #ffedd5;
   --feedback-incorrect-foreground: #a84300;
 }
 
-.choice-answer-card[data-mc2-feedback-palette="monochrome"] {
+.choice-answer-card:is([data-mc-feedback-palette="monochrome"], [data-mc2-feedback-palette="monochrome"]) {
   --feedback-correct-background: #f4f4f5;
   --feedback-correct-foreground: #18181b;
   --feedback-incorrect-background: #fafafa;
   --feedback-incorrect-foreground: #52525b;
 }
 
-:is(.nightMode, .night_mode) .choice-answer-card[data-mc2-feedback-palette="blue-orange"] {
+:is(.nightMode, .night_mode) .choice-answer-card:is([data-mc-feedback-palette="blue-orange"], [data-mc2-feedback-palette="blue-orange"]) {
   --feedback-correct-background: #163a52;
   --feedback-correct-foreground: #9cdaff;
   --feedback-incorrect-background: #522c1b;
   --feedback-incorrect-foreground: #ffbf91;
 }
 
-:is(.nightMode, .night_mode) .choice-answer-card[data-mc2-feedback-palette="monochrome"] {
+:is(.nightMode, .night_mode) .choice-answer-card:is([data-mc-feedback-palette="monochrome"], [data-mc2-feedback-palette="monochrome"]) {
   --feedback-correct-background: #303034;
   --feedback-correct-foreground: #f4f4f5;
   --feedback-incorrect-background: #27272a;
@@ -1108,8 +1109,8 @@ body.card {
 }
 
 .note.back.choice-answer-card .question-options [data-choice].correct-answer {
-  --mc2-feedback-accent: var(--feedback-correct-foreground);
-  --mc2-feedback-outline: solid;
+  --mc-feedback-accent: var(--feedback-correct-foreground);
+  --mc-feedback-outline: solid;
   background: var(--feedback-correct-background);
   color: inherit;
   font-weight: inherit;
@@ -1211,7 +1212,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   opacity: 1;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-labeled:not(.mc2-two-columns) {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled):not(:is(.mc-two-columns, .mc2-two-columns)) {
   width: 100%;
   max-width: 500px;
   margin: 0 auto;
@@ -1220,7 +1221,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   counter-reset: none;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-labeled > [data-choice] {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled) > [data-choice] {
   display: block;
   width: 100%;
   margin: .3em 0;
@@ -1232,55 +1233,59 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   text-align: start;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-labeled > [data-choice][hidden] {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled) > [data-choice][hidden] {
   display: none;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-labeled > [data-choice]::before {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled) > [data-choice]::before {
   position: absolute;
-  inset-block-start: 50%;
+  inset-block-start: var(--mc-control-center);
   inset-inline-start: .6em;
   width: 1.2em;
   transform: translateY(-50%);
   text-align: end;
-  content: counter(mc2-choice, var(--mc2-list-style, upper-alpha)) ".";
+  content: counter(mc-choice, var(--mc-list-style, var(--mc2-list-style, upper-alpha))) ".";
   pointer-events: none;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-labeled.mc2-no-labels > [data-choice]::before {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled):is(.mc-no-labels, .mc2-no-labels) > [data-choice]::before {
   content: none;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-labeled label {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled) label {
   display: flex;
   width: 100%;
   min-height: 2.4em;
   box-sizing: border-box;
   margin: 0;
-  align-items: center;
   text-align: start;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-labeled:not(.mc2-no-labels) label {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled):not(:is(.mc-no-labels, .mc2-no-labels)) label {
   padding-inline-start: 2.5em;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-labeled input {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled) input {
   all: revert;
   flex: 0 0 auto;
+  position: relative;
+  inset-block-start: .5lh;
+  margin-block: 0;
   margin-inline-end: .5em;
+  font: inherit;
+  transform: translateY(-50%);
 }
 
 .note:is(.note-anki, .Material\:\:note-anki) .question-options input {
   appearance: auto;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-labeled .mc2-option-content {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled) :is(.mc-option-content, .mc2-option-content) {
   min-width: 0;
   text-align: start;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-two-columns {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns) {
   width: 100%;
   max-width: 500px;
   margin: 0 auto;
@@ -1288,7 +1293,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   gap: .5em;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-two-columns > [data-choice] {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns) > [data-choice] {
   position: relative;
   display: grid;
   margin: 0;
@@ -1297,7 +1302,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   background: transparent;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-two-columns > [data-choice]::before {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns) > [data-choice]::before {
   z-index: 3;
   inset-block-start: .65em;
   inset-inline-start: 2.2em;
@@ -1306,7 +1311,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   text-align: start;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-two-columns label {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns) label {
   position: absolute;
   z-index: 1;
   inset: 0;
@@ -1322,11 +1327,11 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   cursor: pointer;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-two-columns.mc2-labeled label {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns):is(.mc-labeled, .mc2-labeled) label {
   padding: .5em;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-two-columns .mc2-option-content {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns) :is(.mc-option-content, .mc2-option-content) {
   display: flex;
   flex: 1 1 auto;
   align-self: stretch;
@@ -1341,7 +1346,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   text-wrap: balance;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-two-columns input {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns) input {
   all: revert;
   position: absolute;
   z-index: 2;
@@ -1364,74 +1369,74 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   text-decoration: none;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki)[data-mc2-feedback-palette="blue-orange"] {
+.note:is(.note-anki, .Material\:\:note-anki):is([data-mc-feedback-palette="blue-orange"], [data-mc2-feedback-palette="blue-orange"]) {
   --feedback-correct-background: #e0f2fe;
   --feedback-correct-foreground: #0072b2;
   --feedback-incorrect-background: #ffedd5;
   --feedback-incorrect-foreground: #a84300;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki)[data-mc2-feedback-palette="monochrome"] .question-options [data-choice].correct-answer {
+.note:is(.note-anki, .Material\:\:note-anki):is([data-mc-feedback-palette="monochrome"], [data-mc2-feedback-palette="monochrome"]) .question-options [data-choice].correct-answer {
   background: var(--surface);
   color: inherit;
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki)[data-mc2-feedback-palette="monochrome"] .question-options [data-choice].wrong-answer {
+.note:is(.note-anki, .Material\:\:note-anki):is([data-mc-feedback-palette="monochrome"], [data-mc2-feedback-palette="monochrome"]) .question-options [data-choice].wrong-answer {
   background: var(--surface);
   color: inherit;
   outline: 2px dashed currentColor;
   outline-offset: -2px;
 }
 
-:is(.nightMode, .night_mode) .note:is(.note-anki, .Material\:\:note-anki)[data-mc2-feedback-palette="blue-orange"] {
+:is(.nightMode, .night_mode) .note:is(.note-anki, .Material\:\:note-anki):is([data-mc-feedback-palette="blue-orange"], [data-mc2-feedback-palette="blue-orange"]) {
   --feedback-correct-background: #163a52;
   --feedback-correct-foreground: #9cdaff;
   --feedback-incorrect-background: #522c1b;
   --feedback-incorrect-foreground: #ffbf91;
 }
 
-:is(.nightMode, .night_mode) .note:is(.note-anki, .Material\:\:note-anki)[data-mc2-feedback-palette="monochrome"] .question-options [data-choice].correct-answer {
+:is(.nightMode, .night_mode) .note:is(.note-anki, .Material\:\:note-anki):is([data-mc-feedback-palette="monochrome"], [data-mc2-feedback-palette="monochrome"]) .question-options [data-choice].correct-answer {
   --surface: transparent;
   outline: 1px solid currentColor;
   outline-offset: -1px;
 }
 
-:is(.nightMode, .night_mode) .note:is(.note-anki, .Material\:\:note-anki)[data-mc2-feedback-palette="monochrome"] .question-options [data-choice].wrong-answer {
+:is(.nightMode, .night_mode) .note:is(.note-anki, .Material\:\:note-anki):is([data-mc-feedback-palette="monochrome"], [data-mc2-feedback-palette="monochrome"]) .question-options [data-choice].wrong-answer {
   --surface: transparent;
   outline: 1px dashed currentColor;
   outline-offset: -1px;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .mc2-feedback-symbol {
+.note:is(.note-anki, .Material\:\:note-anki) :is(.mc-feedback-symbol, .mc2-feedback-symbol) {
   inset-inline-end: .3em;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options ol.mc2-two-columns .mc2-feedback-symbol {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns) :is(.mc-feedback-symbol, .mc2-feedback-symbol) {
   inset-block-start: 1.25rem;
   inset-inline-end: .7em;
 }
 
 .note.back.choice-answer-card .question-options [data-choice].wrong-answer {
-  --mc2-feedback-accent: var(--feedback-incorrect-foreground);
-  --mc2-feedback-outline: dashed;
+  --mc-feedback-accent: var(--feedback-incorrect-foreground);
+  --mc-feedback-outline: dashed;
   background: var(--feedback-incorrect-background);
   color: inherit;
   opacity: 1;
   text-decoration: none;
 }
 
-.choice-answer-card[data-mc2-feedback-palette="monochrome"] .question-options [data-choice]:is(.correct-answer, .wrong-answer) {
-  outline: 2px var(--mc2-feedback-outline) var(--mc2-feedback-accent);
+.choice-answer-card:is([data-mc-feedback-palette="monochrome"], [data-mc2-feedback-palette="monochrome"]) .question-options [data-choice]:is(.correct-answer, .wrong-answer) {
+  outline: 2px var(--mc-feedback-outline) var(--mc-feedback-accent);
   outline-offset: -2px;
 }
 
-.note .question-options .mc2-show-feedback-symbols .mc2-option-content {
+.note .question-options :is(.mc-show-feedback-symbols, .mc2-show-feedback-symbols) :is(.mc-option-content, .mc2-option-content) {
   min-width: 0;
 }
 
-.mc2-feedback-symbol {
+:is(.mc-feedback-symbol, .mc2-feedback-symbol) {
   position: absolute;
   inset-block-start: .9rem;
   inset-inline-end: .3em;
@@ -1440,17 +1445,17 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   height: 1em;
   place-items: center;
   transform: translateY(-50%);
-  color: var(--mc2-feedback-accent);
+  color: var(--mc-feedback-accent);
   font-weight: 700;
   pointer-events: none;
 }
 
-.mc2-two-columns .mc2-feedback-symbol {
+:is(.mc-two-columns, .mc2-two-columns) :is(.mc-feedback-symbol, .mc2-feedback-symbol) {
   inset-block-start: 1.25rem;
   inset-inline-end: .7em;
 }
 
-.wrong-answer > .mc2-feedback-symbol::before {
+.wrong-answer > :is(.mc-feedback-symbol, .mc2-feedback-symbol)::before {
   position: absolute;
   width: .7em;
   height: .7em;
@@ -1459,11 +1464,11 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   content: "";
 }
 
-.wrong-answer > .mc2-feedback-symbol::after {
+.wrong-answer > :is(.mc-feedback-symbol, .mc2-feedback-symbol)::after {
   content: none;
 }
 
-.correct-answer > .mc2-feedback-symbol::before {
+.correct-answer > :is(.mc-feedback-symbol, .mc2-feedback-symbol)::before {
   width: .85em;
   height: .65em;
   background: currentColor;
@@ -1471,8 +1476,12 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   content: "";
 }
 
-.mc2-feedback-symbol.mc2-feedback-emoji::before,
-.mc2-feedback-symbol.mc2-feedback-emoji::after {
+:is(.mc-feedback-symbol, .mc2-feedback-symbol):is(.mc-feedback-emoji, .mc2-feedback-emoji) {
+  line-height: 1;
+}
+
+:is(.mc-feedback-symbol, .mc2-feedback-symbol):is(.mc-feedback-emoji, .mc2-feedback-emoji)::before,
+:is(.mc-feedback-symbol, .mc2-feedback-symbol):is(.mc-feedback-emoji, .mc2-feedback-emoji)::after {
   content: none;
 }
 

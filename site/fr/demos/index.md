@@ -5,8 +5,7 @@ Ouvrez un exemple pour tester la carte, modifier ses réglages et copier ses mod
 ## Choix multiple
 
 <div class="demo-directory-grid">
-<a class="demo-directory-card" href="/fr/demos/multiple-choice-single"><strong>Choix multiple — Une réponse</strong><span>Choisissez une réponse et découvrez les bonnes réponses.</span></a>
-<a class="demo-directory-card" href="/fr/demos/multiple-choice-multiple"><strong>Choix multiple — Plusieurs réponses</strong><span>Choisissez plusieurs réponses et vérifiez les résultats.</span></a>
+<a class="demo-directory-card" href="/fr/demos/multiple-choice"><strong>Choix multiple</strong><span>Testez des questions avec une ou plusieurs bonnes réponses dans le même modèle Anki.</span></a>
 </div>
 
 ## Carte Basic

@@ -18,7 +18,7 @@ def copy_demo_assets():
     shutil.copytree(ROOT / "models", output / "models")
     js_output = output / "src" / "js"
     js_output.mkdir(parents=True)
-    for name in ("card-setup-sources.js", "main.js", "demo-locales.js", "demo-guide.js"):
+    for name in ("card-setup-sources.js", "main.js", "demo-locales.js"):
         shutil.copy2(ROOT / "src" / "js" / name, js_output / name)
     print("Copied demo assets to site/public/")
 

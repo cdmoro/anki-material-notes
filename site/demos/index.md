@@ -5,8 +5,7 @@ Choose an example to open its preview, settings, and copyable Anki templates.
 ## Multiple Choice
 
 <div class="demo-directory-grid">
-<a class="demo-directory-card" href="/demos/multiple-choice-single"><strong>Multiple Choice — Single</strong><span>Try a question with one correct answer.</span></a>
-<a class="demo-directory-card" href="/demos/multiple-choice-multiple"><strong>Multiple Choice — Multiple</strong><span>Try a question with several correct answers.</span></a>
+<a class="demo-directory-card" href="/demos/multiple-choice"><strong>Multiple Choice</strong><span>Try questions with one or several correct answers using the same Anki template.</span></a>
 </div>
 
 ## Basic card

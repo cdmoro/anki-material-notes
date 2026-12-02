@@ -1,3 +1,48 @@
 [build]
   command = "npm run docs:build"
   publish = "site/.vitepress/dist"
+
+[[redirects]]
+  from = "/models/multiple-choice-2/*"
+  to = "/models/multiple-choice/:splat"
+  status = 301
+
+[[redirects]]
+  from = "/demos/multiple-choice-single"
+  to = "/demos/multiple-choice"
+  status = 301
+
+[[redirects]]
+  from = "/demos/multiple-choice-multiple"
+  to = "/demos/multiple-choice?answers=multiple"
+  status = 301
+
+[[redirects]]
+  from = "/es/demos/multiple-choice-single"
+  to = "/es/demos/multiple-choice"
+  status = 301
+
+[[redirects]]
+  from = "/es/demos/multiple-choice-multiple"
+  to = "/es/demos/multiple-choice?answers=multiple"
+  status = 301
+
+[[redirects]]
+  from = "/pt/demos/multiple-choice-single"
+  to = "/pt/demos/multiple-choice"
+  status = 301
+
+[[redirects]]
+  from = "/pt/demos/multiple-choice-multiple"
+  to = "/pt/demos/multiple-choice?answers=multiple"
+  status = 301
+
+[[redirects]]
+  from = "/fr/demos/multiple-choice-single"
+  to = "/fr/demos/multiple-choice"
+  status = 301
+
+[[redirects]]
+  from = "/fr/demos/multiple-choice-multiple"
+  to = "/fr/demos/multiple-choice?answers=multiple"
+  status = 301

@@ -5,8 +5,7 @@ Abra um exemplo para testar o cartão, alterar as configurações e copiar os mo
 ## Múltipla escolha
 
 <div class="demo-directory-grid">
-<a class="demo-directory-card" href="/pt/demos/multiple-choice-single"><strong>Múltipla escolha — Uma resposta</strong><span>Escolha uma resposta e veja quais estavam corretas.</span></a>
-<a class="demo-directory-card" href="/pt/demos/multiple-choice-multiple"><strong>Múltipla escolha — Várias respostas</strong><span>Escolha várias respostas e confira acertos e erros.</span></a>
+<a class="demo-directory-card" href="/pt/demos/multiple-choice"><strong>Múltipla escolha</strong><span>Experimente perguntas com uma ou várias respostas corretas no mesmo modelo do Anki.</span></a>
 </div>
 
 ## Cartão básico

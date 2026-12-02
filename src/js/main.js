@@ -1,26 +1,26 @@
 (function initializeMaterialNotesDemo() {
-const card = document.querySelector(".card");
-const examples = document.querySelectorAll(".card-example");
-const notes = document.querySelectorAll(".card-example .note");
+const card = document.querySelector(".material-demo");
+const examples = card.querySelectorAll(".card-example");
+const notes = card.querySelectorAll(".card-example .note");
 const colorSelect = document.querySelector("#color");
 const finishes = document.querySelectorAll("[data-finish]");
 const templatePreviews = new Map();
 const codeHighlightObservers = new WeakMap();
-const optionCountPreference = "note-mc2-option-count";
-const optionLabelPreference = "note-mc2-option-labels";
-const answerFeedbackPreference = "note-mc2-answer-feedback";
-const feedbackPalettePreference = "note-mc2-feedback-palette";
-const feedbackSymbolsPreference = "note-mc2-feedback-symbols";
-const optionLayoutPreference = "note-mc2-option-layout";
-const shuffleDefaultPreference = "note-mc2-shuffle-default";
-const demoThemePreference = "note-demo-theme";
+const optionCountPreference = "note-mc-option-count";
+const optionLabelPreference = "note-mc-option-labels";
+const answerFeedbackPreference = "note-mc-answer-feedback";
+const feedbackPalettePreference = "note-mc-feedback-palette";
+const feedbackSymbolsPreference = "note-mc-feedback-symbols";
+const soundFeedbackPreference = "note-mc-sound-feedback";
+const optionLayoutPreference = "note-mc-option-layout";
+const shuffleDefaultPreference = "note-mc-shuffle-default";
 const savedOptionCount = Number(readPreference(optionCountPreference));
 const initialOptionCount = Number.isInteger(savedOptionCount) && savedOptionCount >= 2 && savedOptionCount <= 10
     ? savedOptionCount : 4;
 const savedAnswerFeedback = readPreference(answerFeedbackPreference);
 const savedOptionLayout = readPreference(optionLayoutPreference)
-    ?? readPreference(`${optionLayoutPreference}-multiple-choice-2`)
-    ?? readPreference(`${optionLayoutPreference}-multiple-choice-2-single`);
+    ?? readPreference("note-mc2-option-layout-multiple-choice-2")
+    ?? readPreference("note-mc2-option-layout-multiple-choice-2-single");
 let currentOptionLayout = savedOptionLayout === "2" ? "2" : "1";
 let currentShuffleDefault = readPreference(shuffleDefaultPreference) === "true";
 let currentAnswerFeedback = ["correct-and-errors", "all", "mistakes"].includes(savedAnswerFeedback)
@@ -31,6 +31,8 @@ let currentFeedbackPalette = ["green-red", "blue-orange", "monochrome"].includes
 const savedFeedbackSymbols = readPreference(feedbackSymbolsPreference);
 let feedbackSymbols = ["none", "symbols", "emoji"].includes(savedFeedbackSymbols)
     ? savedFeedbackSymbols : savedFeedbackSymbols === "true" ? "symbols" : "none";
+const savedSoundFeedback = readPreference(soundFeedbackPreference);
+let soundFeedback = savedSoundFeedback === "1" ? 1 : 0;
 const labelStyleValues = ["upper-alpha", "decimal", "arabic-indic", "lower-roman", "lower-greek", "georgian", "armenian", "cjk-ideographic", "hebrew", "japanese-informal", "none"];
 const savedOptionLabels = readPreference(optionLabelPreference);
 const initialOptionLabels = labelStyleValues.includes(savedOptionLabels) ? savedOptionLabels : "none";
@@ -44,7 +46,9 @@ let templateStyle = readPreference(keys.templateStyle) === "tags" ? "tags" : "cl
 
 function readPreference(key) {
     try {
-        return localStorage.getItem(key);
+        const value = localStorage.getItem(key);
+        return value ?? (key.startsWith("note-mc-")
+            ? localStorage.getItem(key.replace(/^note-mc-/, "note-mc2-")) : null);
     } catch {
         return null;
     }
@@ -57,23 +61,6 @@ function savePreference(key, value) {
         // The preview still works when storage is unavailable.
     }
 }
-
-function showSelectedExample(selectedExample) {
-    examples.forEach(example => {
-        example.hidden = example.id !== selectedExample;
-    });
-}
-
-const requestedExample = card.dataset.defaultExample;
-const requestedExampleIsValid = Array.from(examples).some(example => example.id === requestedExample);
-const savedExample = readPreference("note-example");
-const initialExample = requestedExampleIsValid
-    ? requestedExample
-    : Array.from(examples).some(example => example.id === savedExample)
-        ? savedExample
-        : examples[0]?.id;
-showSelectedExample(initialExample);
-if (requestedExampleIsValid) savePreference("note-example", requestedExample);
 
 function availableFinishes(color) {
     if (color === "anki") return ["base"];
@@ -90,20 +77,33 @@ if (!colorSelect.value) colorSelect.value = "base";
 let appliedVariant = "";
 
 function updateTemplatePreviews() {
+    examples.forEach(example => {
+        const classes = styleClasses(example.querySelector(".note.front"));
+        example.querySelectorAll("[data-template-classes]").forEach(value => {
+            value.textContent = classes;
+            value.hidden = !classes;
+        });
+        example.querySelectorAll("[data-no-template-classes]").forEach(empty => {
+            empty.hidden = Boolean(classes);
+        });
+        example.querySelector("[data-fixed-class-label]").hidden = templateStyle === "tags";
+        example.querySelector("[data-style-tag-label]").hidden = templateStyle !== "tags";
+    });
     for (const [note, { code, content, raw }] of templatePreviews) {
         if (raw) {
             const classes = styleClasses(note);
             const standalone = content.replace(
-                /(<template data-mc2-defaults>\s*)([\s\S]*?)(\s*<\/template>)/,
+                /(<template data-mc-defaults>\s*)([\s\S]*?)(\s*<\/template>)/,
                 (_, start, defaults, end) => {
                     const settings = {
                         ...JSON.parse(defaults),
                         shuffleOptions: currentShuffleDefault,
                         optionLabels: selectedOptionLabelStyle(),
-                        optionLayout: selectedOptionLayout(note),
+                        optionLayout: Number(currentOptionLayout),
                         answerFeedback: currentAnswerFeedback,
                         feedbackPalette: currentFeedbackPalette,
                         feedbackSymbols,
+                        soundFeedback,
                     };
                     return start + JSON.stringify(settings, null, 4).replace(/\n/g, "\n    ") + end;
                 },
@@ -116,7 +116,7 @@ function updateTemplatePreviews() {
             const optionStyle = note.closest(".multiple-choice-js-example")
                 ? selectedOptionLabelStyle() : null;
             const configuredContent = optionStyle
-                ? content.replace(/<ol type="A"[^>]*>/, `<ol type="A" style="list-style-type: ${optionStyle};"${optionStyle === "none" ? ' class="mc2-no-labels"' : ""}>`)
+                ? content.replace(/<ol type="A"[^>]*>/, `<ol type="A" style="list-style-type: ${optionStyle};"${optionStyle === "none" ? ' class="mc-no-labels"' : ""}>`)
                 : content;
             setCodeContent(code, '<div class="' + classes + '">\n' + configuredContent + '\n</div>');
         }
@@ -134,32 +134,31 @@ function limitMultipleChoiceTemplate(template) {
     return limited;
 }
 
+function isStyleClass(name) {
+    return name.startsWith("note-") || name.startsWith("Material::note-");
+}
+
 function styleClasses(note) {
     return Array.from(note.classList)
-        .filter(name => name.startsWith("note-") || name.startsWith("Material::note-"))
+        .filter(isStyleClass)
+        .map(name => name.replace(/^note-/, "Material::note-"))
         .join(" ");
 }
 
 function templateClassName(note) {
-    const classes = Array.from(note.classList);
-    const structural = classes.filter(name => name !== "mc2-base-default" && !name.startsWith("note-") && !name.startsWith("Material::note-"));
-    const styles = classes.filter(name => name.startsWith("note-") || name.startsWith("Material::note-"));
-    if (templateStyle === "tags") structural.push("{{Tags}}");
-    else structural.push(...styles);
+    const structural = Array.from(note.classList)
+        .filter(name => name !== "mc-base-default" && !isStyleClass(name));
+    const appearance = templateStyle === "tags" ? "{{Tags}}" : styleClasses(note);
+    if (appearance) structural.push(appearance);
     return structural.join(" ");
 }
 
 function selectedOptionLabelStyle() {
-    return document.querySelector("[data-mc2-label-select]")?.value || initialOptionLabels || "none";
-}
-
-function selectedOptionLayout(note) {
-    const value = note.closest(".card-example")?.querySelector("[data-mc2-layout-select]")?.value;
-    return value === "2" ? 2 : 1;
+    return document.querySelector("[data-mc-label-select]")?.value || initialOptionLabels || "none";
 }
 
 function selectedOptionCount() {
-    return Number(document.querySelector("[data-mc2-count-select]")?.value) || initialOptionCount;
+    return Number(document.querySelector("[data-mc-count-select]")?.value) || initialOptionCount;
 }
 
 function updateVariant() {
@@ -173,7 +172,7 @@ function updateVariant() {
         : "note-" + color + "-" + finish;
     notes.forEach(note => {
         if (appliedVariant) note.classList.remove(appliedVariant);
-        note.classList.toggle("mc2-base-default", !variant);
+        note.classList.toggle("mc-base-default", !variant);
         if (variant) note.classList.add(variant);
     });
     appliedVariant = variant;
@@ -212,24 +211,11 @@ function setupToggle(id, key, initialValue, apply) {
     return select;
 }
 
-const demoThemeButtons = document.querySelectorAll("[data-demo-theme]");
-const savedDemoTheme = readPreference(demoThemePreference);
-let currentDemoTheme = savedDemoTheme === "dark" ? "dark" : "light";
-function updateDemoTheme(theme) {
-    const isDark = theme === "dark";
-    currentDemoTheme = isDark ? "dark" : "light";
-    document.querySelectorAll(".review-window:not(#review-window-template)").forEach(window => {
-        window.classList.toggle("nightMode", isDark);
+card.addEventListener("previewthemechange", () => {
+    card.querySelectorAll(".review-window:not(#review-window-template)").forEach(window => {
+        window.classList.toggle("nightMode", card.dataset.previewTheme === "dark");
     });
-    demoThemeButtons.forEach(button => {
-        button.setAttribute("aria-pressed", button.dataset.demoTheme === theme);
-    });
-    savePreference(demoThemePreference, theme);
     updateTemplatePreviews();
-}
-updateDemoTheme(currentDemoTheme);
-demoThemeButtons.forEach(button => {
-    button.addEventListener("click", () => updateDemoTheme(button.dataset.demoTheme));
 });
 
 setupToggle("centered", keys.centered, readPreference(keys.centered) === "true", enabled => {
@@ -243,11 +229,14 @@ const storedView = readPreference(keys.view) ?? readPreference("note-side");
 const showAnswer = storedView === "true" || storedView === "back";
 const wrongChoices = document.querySelectorAll("[data-preview-wrong-choice]");
 const multipleChoicePreviewSelections = new Map();
-const setAnswerVisible = setupToggle("side", keys.view, showAnswer, enabled => {
+function setAnswerVisible(enabled) {
     card.classList.toggle("front-side", !enabled);
     wrongChoices.forEach(choice => choice.classList.toggle("wrong-answer", enabled));
-    updateMultipleChoice2Preview(enabled);
-});
+    updateMultipleChoicePreview(enabled);
+    if (!enabled) document.querySelectorAll(".multiple-choice-js-example .choice-answer-card")
+        .forEach(back => { delete back.dataset.mcSoundFeedbackPlayed; });
+    savePreference(keys.view, enabled);
+}
 
 function normalizeMultipleChoiceAnswers(raw, available) {
     const text = raw.trim();
@@ -290,12 +279,13 @@ function resetMultipleChoicePreview(example) {
     list.append(...options, ...canonicalOrder.slice(count));
 }
 
-function updateMultipleChoice2Preview(showAnswer) {
+function updateMultipleChoicePreview(showAnswer) {
     document.querySelectorAll(".multiple-choice-js-example").forEach(example => {
-        example.querySelector(".choice-answer-card").dataset.mc2FeedbackPalette = currentFeedbackPalette;
+        const back = example.querySelector(".choice-answer-card");
+        back.dataset.mcFeedbackPalette = currentFeedbackPalette;
         const optionList = example.querySelector(".question-options ol");
-        optionList.classList.toggle("mc2-show-feedback-symbols", feedbackSymbols !== "none");
-        optionList.dataset.mc2FeedbackSymbols = feedbackSymbols;
+        optionList.classList.toggle("mc-show-feedback-symbols", feedbackSymbols !== "none");
+        optionList.dataset.mcFeedbackSymbols = feedbackSymbols;
         const count = selectedOptionCount();
         const answers = example.querySelector('[data-example-field="Correct Answers"]')?.textContent.trim() || "";
         const allOptions = Array.from(example.querySelectorAll("[data-choice]"));
@@ -304,139 +294,171 @@ function updateMultipleChoice2Preview(showAnswer) {
         const available = new Set(options.map(option => option.dataset.choice));
         const correct = new Set(normalizeMultipleChoiceAnswers(answers, available));
         const selected = multipleChoicePreviewSelections.get(example.id) || new Set();
-        options.forEach(option => {
-            const input = option.querySelector("input");
-            if (!input) return;
-            if (showAnswer) input.checked = selected.has(option.dataset.choice);
-            const isCorrect = correct.has(option.dataset.choice);
-            const wasSelected = input.checked;
-            const highlightCorrect = isCorrect && (currentAnswerFeedback !== "mistakes" || !wasSelected);
-            const highlightWrong = !isCorrect && (currentAnswerFeedback === "all" || wasSelected);
+        const exactMatch = selected.size > 0 && selected.size === correct.size
+            && Array.from(correct).every(choice => selected.has(choice));
+        allOptions.forEach(option => {
+            const choice = option.dataset.choice;
+            const selectedChoice = selected.has(choice);
+            const isCorrect = correct.has(choice);
+            const highlightCorrect = isCorrect && (currentAnswerFeedback !== "mistakes" || !selectedChoice);
+            const highlightWrong = !isCorrect && (currentAnswerFeedback === "all" || selectedChoice);
             option.classList.toggle("correct-answer", showAnswer && highlightCorrect);
             option.classList.toggle("wrong-answer", showAnswer && highlightWrong);
-            option.classList.toggle("missed-answer", showAnswer && !wasSelected && isCorrect);
-            option.querySelector(".mc2-feedback-symbol")?.remove();
-            if (showAnswer && feedbackSymbols !== "none" && (highlightCorrect || highlightWrong)) {
+            option.classList.toggle("missed-answer", showAnswer && !selectedChoice && isCorrect);
+            option.querySelector(".mc-feedback-symbol")?.remove();
+            if (showAnswer && !option.hidden && feedbackSymbols !== "none" && (highlightCorrect || highlightWrong)) {
                 const symbol = document.createElement("span");
-                symbol.className = "mc2-feedback-symbol";
+                symbol.className = "mc-feedback-symbol";
                 symbol.setAttribute("role", "img");
                 symbol.setAttribute("aria-label", highlightCorrect ? "Correct" : "Incorrect");
                 if (feedbackSymbols === "emoji") {
-                    symbol.classList.add("mc2-feedback-emoji");
+                    symbol.classList.add("mc-feedback-emoji");
                     symbol.textContent = highlightCorrect ? "🥳" : "🤔";
                 }
                 option.append(symbol);
             }
+        });
+        if (showAnswer && soundFeedback === 1 && selected.size > 0
+            && back.dataset.mcSoundFeedbackPlayed !== "true") {
+            back.dataset.mcSoundFeedbackPlayed = "true";
+            try {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                let context = window.mcSoundContext;
+                if ((!context || context.state === "closed") && AudioContext) {
+                    context = new AudioContext();
+                    window.mcSoundContext = context;
+                }
+                if (context) {
+                    window.materialNotesPlayFeedbackSound(context, exactMatch);
+                    window.setTimeout(() => {
+                        context.close().catch(() => {});
+                        if (window.mcSoundContext === context) window.mcSoundContext = null;
+                    }, 400);
+                }
+            } catch (_) { /* Ignore unavailable or blocked audio. */ }
+        }
+        options.forEach(option => {
+            const input = option.querySelector("input");
+            if (!input) return;
+            if (showAnswer) input.checked = selected.has(option.dataset.choice);
             input.disabled = showAnswer;
         });
-        const feedback = example.querySelector("[data-mc2-feedback]");
+        const feedback = example.querySelector("[data-mc-feedback]");
         if (feedback) feedback.hidden = true;
     });
 }
 
-const optionLabelSelects = document.querySelectorAll("[data-mc2-label-select]");
+const optionLabelSelects = document.querySelectorAll("[data-mc-label-select]");
 optionLabelSelects.forEach(select => {
     select.value = initialOptionLabels;
     select.addEventListener("change", () => {
         optionLabelSelects.forEach(other => { other.value = select.value; });
         savePreference(optionLabelPreference, select.value);
-        updateMultipleChoice2Labels(select.value);
+        updateMultipleChoiceLabels(select.value);
         updateTemplatePreviews();
     });
 });
 
-const optionCountSelects = document.querySelectorAll("[data-mc2-count-select]");
+const optionCountSelects = document.querySelectorAll("[data-mc-count-select]");
 optionCountSelects.forEach(select => {
     select.value = String(initialOptionCount);
     select.addEventListener("change", () => {
         optionCountSelects.forEach(other => { other.value = select.value; });
         savePreference(optionCountPreference, select.value);
         document.querySelectorAll(".multiple-choice-js-example").forEach(resetMultipleChoicePreview);
-        updateMultipleChoice2Preview(card.classList.contains("front-side") === false);
+        updateMultipleChoicePreview(card.classList.contains("front-side") === false);
         updateTemplatePreviews();
-        updateMultipleChoice2Fields();
+        updateMultipleChoiceFields();
     });
 });
 
-const answerFeedbackSelects = document.querySelectorAll("[data-mc2-feedback-select]");
+const answerFeedbackSelects = document.querySelectorAll("[data-mc-feedback-select]");
 answerFeedbackSelects.forEach(select => {
     select.value = currentAnswerFeedback;
     select.addEventListener("change", () => {
         answerFeedbackSelects.forEach(other => { other.value = select.value; });
         currentAnswerFeedback = select.value;
         savePreference(answerFeedbackPreference, select.value);
-        updateMultipleChoice2Preview(card.classList.contains("front-side") === false);
+        updateMultipleChoicePreview(card.classList.contains("front-side") === false);
         updateTemplatePreviews();
     });
 });
 
-const feedbackPaletteSelects = document.querySelectorAll("[data-mc2-feedback-palette-select]");
+const feedbackPaletteSelects = document.querySelectorAll("[data-mc-feedback-palette-select]");
 feedbackPaletteSelects.forEach(select => {
     select.value = currentFeedbackPalette;
     select.addEventListener("change", () => {
         currentFeedbackPalette = select.value;
         feedbackPaletteSelects.forEach(other => { other.value = currentFeedbackPalette; });
         savePreference(feedbackPalettePreference, currentFeedbackPalette);
-        updateMultipleChoice2Preview(!card.classList.contains("front-side"));
+        updateMultipleChoicePreview(!card.classList.contains("front-side"));
         updateTemplatePreviews();
     });
 });
 
-const feedbackSymbolSelects = document.querySelectorAll("[data-mc2-feedback-symbols-toggle]");
+const feedbackSymbolSelects = document.querySelectorAll("[data-mc-feedback-symbols-toggle]");
 feedbackSymbolSelects.forEach(select => {
     select.value = feedbackSymbols;
     select.addEventListener("change", () => {
         feedbackSymbols = select.value;
         feedbackSymbolSelects.forEach(other => { other.value = feedbackSymbols; });
         savePreference(feedbackSymbolsPreference, feedbackSymbols);
-        updateMultipleChoice2Preview(!card.classList.contains("front-side"));
+        updateMultipleChoicePreview(!card.classList.contains("front-side"));
         updateTemplatePreviews();
     });
 });
 
-const shuffleDefaultSelects = document.querySelectorAll("[data-mc2-shuffle-select]");
-shuffleDefaultSelects.forEach(select => {
-    select.value = String(currentShuffleDefault);
+const soundFeedbackSelects = document.querySelectorAll("[data-mc-sound-feedback-select]");
+soundFeedbackSelects.forEach(select => {
+    select.value = String(soundFeedback);
     select.addEventListener("change", () => {
-        currentShuffleDefault = select.value === "true";
-        shuffleDefaultSelects.forEach(other => { other.value = String(currentShuffleDefault); });
+        soundFeedback = select.value === "1" ? 1 : 0;
+        soundFeedbackSelects.forEach(other => { other.value = String(soundFeedback); });
+        savePreference(soundFeedbackPreference, String(soundFeedback));
+        updateTemplatePreviews();
+    });
+});
+
+const shuffleToggle = card.querySelector("[data-mc-shuffle-toggle]");
+if (shuffleToggle) {
+    shuffleToggle.checked = currentShuffleDefault;
+    shuffleToggle.addEventListener("change", () => {
+        currentShuffleDefault = shuffleToggle.checked;
         savePreference(shuffleDefaultPreference, String(currentShuffleDefault));
-        document.querySelectorAll(".multiple-choice-js-example").forEach(resetMultipleChoicePreview);
-        updateMultipleChoice2Preview(!card.classList.contains("front-side"));
+        card.querySelectorAll(".multiple-choice-js-example").forEach(resetMultipleChoicePreview);
+        updateMultipleChoicePreview(!card.classList.contains("front-side"));
+        updateTemplatePreviews();
+    });
+}
+
+const optionLayoutButtons = card.querySelectorAll("[data-mc-layout]");
+function updateOptionLayout() {
+    optionLayoutButtons.forEach(button => {
+        button.setAttribute("aria-pressed", button.dataset.mcLayout === currentOptionLayout);
+    });
+    card.querySelectorAll(".multiple-choice-js-example .question-options ol").forEach(list => {
+        list.classList.toggle("mc-two-columns", currentOptionLayout === "2");
+    });
+}
+updateOptionLayout();
+optionLayoutButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        currentOptionLayout = button.dataset.mcLayout;
+        savePreference(optionLayoutPreference, currentOptionLayout);
+        updateOptionLayout();
         updateTemplatePreviews();
     });
 });
 
-const optionLayoutSelects = document.querySelectorAll("[data-mc2-layout-select]");
-optionLayoutSelects.forEach(select => {
-    select.value = currentOptionLayout;
-    const example = select.closest(".card-example");
-    example?.querySelectorAll(".question-options ol").forEach(list => {
-        list.classList.toggle("mc2-two-columns", currentOptionLayout === "2");
-        list.classList.toggle("mc2-no-labels", selectedOptionLabelStyle() === "none");
-    });
-    select.addEventListener("change", () => {
-        const layout = select.value === "2" ? "2" : "1";
-        currentOptionLayout = layout;
-        optionLayoutSelects.forEach(other => { other.value = layout; });
-        savePreference(optionLayoutPreference, layout);
-        document.querySelectorAll(".multiple-choice-js-example .question-options ol").forEach(list => {
-            list.classList.toggle("mc2-two-columns", layout === "2");
-            list.classList.toggle("mc2-no-labels", selectedOptionLabelStyle() === "none");
-        });
-        updateTemplatePreviews();
-    });
-});
-
-function updateMultipleChoice2Labels(style) {
+function updateMultipleChoiceLabels(style) {
     document.querySelectorAll(".multiple-choice-js-example .question-options ol").forEach(list => {
         list.style.listStyleType = style;
-        list.style.setProperty("--mc2-list-style", style);
-        list.classList.toggle("mc2-no-labels", style === "none");
+        list.style.setProperty("--mc-list-style", style);
+        list.classList.toggle("mc-no-labels", style === "none");
     });
     templatePreviews.forEach(({ code, content, raw }, note) => {
         if (!raw && note.closest(".multiple-choice-js-example")) {
-            const configuredContent = content.replace(/<ol type="A">/, `<ol type="A" style="list-style-type: ${style};" class="${style === "none" ? "mc2-no-labels" : ""}">`);
+            const configuredContent = content.replace(/<ol type="A">/, `<ol type="A" style="list-style-type: ${style};" class="${style === "none" ? "mc-no-labels" : ""}">`);
             code.textContent = '<div class="' + note.className + '">\n' + configuredContent + '\n</div>';
         }
     });
@@ -444,22 +466,47 @@ function updateMultipleChoice2Labels(style) {
 
 function ensureMultipleChoicePreviewOptions(example) {
     const list = example.querySelector(".question-options ol");
-    if (!list) return;
-    const optionSamples = example.id === "multiple-choice-2-single"
-        ? ["Earth", "Saturn", "Uranus", "Neptune", "Kepler-22b", "Proxima Centauri b"]
-        : ["Earth", "Mars", "Venus", "Mercury", "Kepler-22b", "Proxima Centauri b"];
-    optionSamples.forEach((sample, index) => {
-        const letter = String.fromCharCode(69 + index);
+    for (let index = 0; index < 10; index++) {
+        const letter = String.fromCharCode(65 + index);
         const option = document.createElement("li");
         option.dataset.choice = letter;
         option.dataset.exampleField = `Option ${letter}`;
-        option.dataset.exampleIf = `Option ${letter}`;
-        option.textContent = sample;
-        list.append(option);
+        if (index >= 2) option.dataset.exampleIf = option.dataset.exampleField;
+        list.append("\n                            ", option);
+    }
+    list.append("\n                        ");
+}
+
+const multipleChoiceSamples = {
+    single: {
+        question: "Which planet is known as the Red Planet?",
+        options: ["Venus", "Mars", "Jupiter", "Mercury", "Earth", "Saturn", "Uranus", "Neptune", "Kepler-22b", "Proxima Centauri b"],
+        answers: "B",
+        explanation: "Iron minerals on Mars' surface give it a reddish appearance.",
+        source: "Solar system quiz · Question 1",
+    },
+    multiple: {
+        question: "Which planets in our solar system are classified as ice giants?",
+        options: ["Neptune", "Uranus", "Saturn", "Jupiter", "Earth", "Mars", "Venus", "Mercury", "Kepler-22b", "Proxima Centauri b"],
+        answers: "A,B",
+        explanation: "Uranus and Neptune are ice giants. Jupiter and Saturn are gas giants.",
+        source: "Solar system quiz · Question 4",
+    },
+};
+
+function setMultipleChoiceSample(example, mode) {
+    const { question, options, answers, explanation, source } = multipleChoiceSamples[mode];
+    const fields = { Question: question, "Correct Answers": answers, Explanation: explanation, Source: source };
+    Object.entries(fields).forEach(([name, value]) => {
+        example.querySelector(`[data-example-field="${name}"]`).textContent = value;
+    });
+    options.forEach((value, index) => {
+        const letter = String.fromCharCode(65 + index);
+        example.querySelector(`[data-choice="${letter}"] .mc-option-content`).textContent = value;
     });
 }
 
-function updateMultipleChoice2Fields() {
+function updateMultipleChoiceFields() {
     const count = selectedOptionCount();
     document.querySelectorAll(".multiple-choice-js-example [data-example-field^='Option ']").forEach(field => {
         const index = field.dataset.exampleField.charCodeAt(7) - 65;
@@ -470,25 +517,22 @@ function updateMultipleChoice2Fields() {
     });
     document.querySelectorAll(".multiple-choice-js-example .example-fields").forEach(panel => {
         const example = panel.closest(".card-example");
+        const fields = new Map(Array.from(example.querySelectorAll("[data-example-field]"),
+            field => [field.dataset.exampleField, field]));
         const available = new Set(Array.from({ length: count }, (_, index) => String.fromCharCode(65 + index)));
-        const rows = panel.querySelectorAll("dl > div");
+        panel.querySelector("[data-option-fields] code").textContent =
+            `Option A – Option ${String.fromCharCode(64 + count)} (${count})`;
+        panel.querySelector("[data-optional-option-fields]").hidden = count === 2;
+        const rows = panel.querySelectorAll("dl > div:not([data-option-fields])");
         rows.forEach(row => {
             const name = row.querySelector("dt code")?.textContent || "";
-            const match = /^Option ([A-J])$/.exec(name);
-            if (match) row.hidden = match[1].charCodeAt(0) - 65 >= count;
-            if (name === "Correct Answers") {
-                const answers = example.querySelector('[data-example-field="Correct Answers"]').textContent;
-                row.querySelector("dd").textContent = normalizeMultipleChoiceAnswers(answers, available).join(",");
+            const field = fields.get(name);
+            if (field) {
+                const value = field.textContent.trim();
+                row.querySelector("dd").textContent = name === "Correct Answers"
+                    ? normalizeMultipleChoiceAnswers(value, available).join(",") : value;
             }
         });
-        const help = panel.querySelector("p");
-        if (help) {
-            const optionNames = Array.from({ length: Math.max(0, count - 2) }, (_, index) => `Option ${String.fromCharCode(67 + index)}`);
-            const names = new Intl.ListFormat("en").format(optionNames);
-            help.textContent = `Create a note type with the fields listed below. Optional fields can be left blank on individual notes. ${example.dataset.fieldsHelp}`;
-            const fieldInstruction = count > 2 ? `Add ${names} as optional fields.` : "";
-            help.textContent = `${fieldInstruction} ${help.textContent}`.trim();
-        }
     });
 }
 
@@ -496,12 +540,11 @@ document.querySelectorAll(".multiple-choice-js-example").forEach(example => {
     ensureMultipleChoicePreviewOptions(example);
     const options = Array.from(example.querySelectorAll("[data-choice]"));
     const list = example.querySelector(".question-options ol");
-    list?.classList.add("mc2-labeled");
-    list?.classList.toggle("mc2-two-columns", selectedOptionLayout(example) === 2);
+    list?.classList.add("mc-labeled");
     if (list) {
         list.style.listStyleType = initialOptionLabels;
     }
-    list?.classList.toggle("mc2-no-labels", initialOptionLabels === "none");
+    list?.classList.toggle("mc-no-labels", initialOptionLabels === "none");
     options.forEach(option => {
         const label = document.createElement("label");
         const input = document.createElement("input");
@@ -513,18 +556,39 @@ document.querySelectorAll(".multiple-choice-js-example").forEach(example => {
             if (input.checked) selected.add(option.dataset.choice);
             else selected.delete(option.dataset.choice);
             multipleChoicePreviewSelections.set(example.id, selected);
-            updateMultipleChoice2Preview(false);
+            if (soundFeedback === 1 && !window.mcSoundContext) {
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) window.mcSoundContext = new AudioContext();
+                } catch (_) {}
+            }
+            updateMultipleChoicePreview(false);
         });
         const content = document.createElement("span");
-        content.className = "mc2-option-content";
+        content.className = "mc-option-content";
         content.append(...Array.from(option.childNodes));
         label.append(input, content);
         option.replaceChildren(label);
     });
+    const selectionButtons = document.querySelectorAll("[data-mc-selection]");
+    function applySelection(mode) {
+        setMultipleChoiceSample(example, mode);
+        selectionButtons.forEach(button => {
+            button.setAttribute("aria-pressed", button.dataset.mcSelection === mode);
+        });
+    }
+    applySelection(new URLSearchParams(window.location.search).get("answers") === "multiple" ? "multiple" : "single");
+    selectionButtons.forEach(button => {
+        button.addEventListener("click", () => {
+            if (button.getAttribute("aria-pressed") === "true") return;
+            applySelection(button.dataset.mcSelection);
+            resetMultipleChoicePreview(example);
+            setAnswerVisible(false);
+            updateMultipleChoiceFields();
+        });
+    });
 });
-updateMultipleChoice2Labels(initialOptionLabels);
-updateMultipleChoice2Fields();
-updateMultipleChoice2Preview(showAnswer);
+updateMultipleChoiceLabels(initialOptionLabels);
 
 document.querySelectorAll("[data-hint-field] .hint").forEach(link => {
     const hint = document.getElementById(link.getAttribute("aria-controls"));
@@ -548,8 +612,8 @@ function templateContent(element) {
 
 function readExampleTemplates(preview) {
     const back = preview.cloneNode(true);
-    back.querySelectorAll(".mc2-base-default").forEach(note => note.classList.remove("mc2-base-default"));
-    back.querySelectorAll(".mc2-feedback-symbol").forEach(symbol => symbol.remove());
+    back.querySelectorAll(".mc-base-default").forEach(note => note.classList.remove("mc-base-default"));
+    back.querySelectorAll(".mc-feedback-symbol").forEach(symbol => symbol.remove());
     const front = back.querySelector(".note.front");
     const fields = [];
 
@@ -594,10 +658,11 @@ function readExampleTemplates(preview) {
     return { fields, frontContent, backContent: templateContent(back) };
 }
 
-function codeBlock(content) {
+function codeBlock(content, { highlight = true } = {}) {
     const pre = document.createElement("pre");
     const code = document.createElement("code");
     pre.tabIndex = 0;
+    pre.toggleAttribute("data-plain-code", !highlight);
     pre.append(code);
     setCodeContent(code, content);
     return pre;
@@ -606,11 +671,11 @@ function codeBlock(content) {
 function setCodeContent(code, source) {
     code.textContent = source;
     const pre = code.closest("pre");
-    if (!pre || typeof window.materialNotesCodeToHtml !== "function") return;
+    if (!pre || pre.hasAttribute("data-plain-code") || typeof window.materialNotesCodeToHtml !== "function") return;
     codeHighlightObservers.get(pre)?.disconnect();
     const version = Number(pre.dataset.highlightVersion || 0) + 1;
     pre.dataset.highlightVersion = String(version);
-    const theme = currentDemoTheme === "dark" ? "github-dark" : "github-light";
+    const theme = card.dataset.previewTheme === "dark" ? "github-dark" : "github-light";
     const highlight = () => window.materialNotesCodeToHtml(source, theme, "html").then(highlighted => {
             if (Number(pre.dataset.highlightVersion) !== version) return;
             const rendered = new DOMParser().parseFromString(highlighted, "text/html").querySelector("pre code");
@@ -657,13 +722,11 @@ function copyAction(label, getText, failureMessage) {
 }
 
 function renderTemplatePreview(panel, label, note, content) {
-    const pre = codeBlock("");
+    const example = note.closest(".card-example");
+    const pre = codeBlock("", { highlight: !example.classList.contains("multiple-choice-js-example") });
     const code = pre.firstElementChild;
     const { controls, button, status } = copyAction("Copy " + label.toLowerCase(), () => code.textContent,
         "Couldn’t copy the template.");
-    const example = note.closest(".card-example");
-    const hideTemplate = example.classList.contains("multiple-choice-js-example");
-    if (hideTemplate) pre.hidden = true;
     panel.append(controls, pre);
 
     const directory = example.dataset.templateDirectory;
@@ -695,21 +758,10 @@ function renderTemplatePreview(panel, label, note, content) {
 
 function renderExampleFields(panel, example, fields) {
     const list = document.createElement("dl");
-    panel.classList.add("example-fields");
-    panel.tabIndex = 0;
-
+    const multipleChoice = example.classList.contains("multiple-choice-js-example");
     const instructions = [];
-    if (fields.some(({ name }) => name === "Front")) {
-        const custom = fields.filter(({ name }) => name !== "Front" && name !== "Back").map(({ name }) => name);
-        if (custom.length) {
-            const names = new Intl.ListFormat("en").format(custom);
-            instructions.push("Add " + names + " to the Basic note type’s fields.");
-        }
-    } else {
-        instructions.push("Create a note type with the fields listed below.");
-    }
     if (fields.some(({ optional }) => optional)) {
-        instructions.push("Optional fields can be left blank on individual notes.");
+        instructions.push("Create every listed field. Fields marked Optional can be left blank when you add a note.");
     }
     if (fields.some(({ html }) => html)) {
         instructions.push("Paste HTML values into Anki’s field HTML editor.");
@@ -720,18 +772,32 @@ function renderExampleFields(panel, example, fields) {
     if (example.querySelector("[data-example-sound]")) {
         instructions.push("Replace each sample sound filename with the corresponding audio file in your Anki collection.");
     }
-    if (instructions.length) {
+    instructions.forEach(instruction => {
         const description = document.createElement("p");
-        description.textContent = instructions.join(" ");
+        description.textContent = instruction;
         panel.append(description);
-    }
+    });
 
     fields.forEach(({ name, html, optional, content }) => {
+        const option = multipleChoice && /^Option [A-J]$/.test(name);
+        if (option && name !== "Option A") return;
+
         const row = document.createElement("div");
         const term = document.createElement("dt");
         const fieldName = document.createElement("code");
         const format = document.createElement("span");
         const value = document.createElement("dd");
+        if (option) {
+            const optionalFields = document.createElement("span");
+            row.dataset.optionFields = "";
+            optionalFields.dataset.optionalOptionFields = "";
+            optionalFields.textContent = " Fields from Option C onward can be left blank.";
+            term.append(fieldName);
+            value.append("Create one field per letter. Option A and Option B require values.", optionalFields);
+            row.append(term, value);
+            list.append(row);
+            return;
+        }
         fieldName.textContent = name;
         format.textContent = html ? "HTML" : "Text";
         if (optional) format.textContent += " · Optional";
@@ -740,7 +806,11 @@ function renderExampleFields(panel, example, fields) {
             const { controls, button } = copyAction("Copy HTML", () => content,
                 "Couldn’t copy. Select the code below to copy it manually.");
             button.setAttribute("aria-label", "Copy HTML for " + name);
-            value.append(controls, codeBlock(content));
+            const sample = document.createElement("details");
+            const summary = document.createElement("summary");
+            summary.textContent = "View example HTML";
+            sample.append(summary, controls, codeBlock(content));
+            value.append(sample);
         } else {
             value.textContent = content;
         }
@@ -759,14 +829,6 @@ const stylesheetText = window.materialNotesSources?.styles
     });
 
 function renderStylePanel(panel) {
-    const description = document.createElement("p");
-    const guide = document.createElement("a");
-    guide.href = "https://github.com/cdmoro/anki-material-notes/blob/main/docs/using-style-tags.md";
-    guide.textContent = "How to use style tags";
-    description.append(
-        "In Anki, open Cards… and paste this CSS into Styling. All examples, palettes, and finishes use the same stylesheet. ",
-        guide
-    );
     const { controls, button, status } = copyAction("Copy style", () => css,
         "Couldn’t copy. Use Download CSS to get the stylesheet.");
     const download = document.createElement("a");
@@ -775,7 +837,7 @@ function renderStylePanel(panel) {
     download.textContent = "Download CSS";
     controls.insertBefore(download, status);
     panel.classList.add("example-style");
-    panel.append(description, controls);
+    panel.append(controls);
 
     let css;
     button.disabled = true;
@@ -804,7 +866,7 @@ examples.forEach(example => {
     const reviewWindow = reviewWindowTemplate.cloneNode(true);
     reviewWindow.removeAttribute("id");
     reviewWindow.hidden = false;
-    reviewWindow.classList.toggle("nightMode", currentDemoTheme === "dark");
+    reviewWindow.classList.toggle("nightMode", card.dataset.previewTheme === "dark");
     const reviewContent = reviewWindow.querySelector(".review-content");
     const showAnswerButton = reviewWindow.querySelector(".review-show-answer");
     const goodButton = reviewWindow.querySelector(".review-good");
@@ -823,36 +885,24 @@ examples.forEach(example => {
     reviewContent.append(preview);
 
     const { fields, frontContent, backContent } = readExampleTemplates(preview);
-    const setup = document.createElement("section");
-    const heading = document.createElement("h3");
-    setup.className = "example-setup";
-    heading.id = example.id + "-setup-title";
-    heading.textContent = "Card setup";
-    setup.setAttribute("aria-labelledby", heading.id);
-    setup.append(heading);
+    const setup = example.querySelector(".example-setup");
 
-    const styleControl = document.createElement("label");
-    const styleCheckbox = document.createElement("input");
-    styleControl.className = "template-style-toggle";
-    styleCheckbox.type = "checkbox";
+    renderExampleFields(setup.querySelector(".example-fields"), example, fields);
+
+    const styleCheckbox = setup.querySelector(".template-style-toggle input");
     styleCheckbox.checked = templateStyle === "tags";
-    styleCheckbox.setAttribute("role", "switch");
-    styleControl.append(styleCheckbox, document.createTextNode(" Use {{Tags}} instead of classes in templates"));
     styleCheckbox.addEventListener("change", () => {
         templateStyle = styleCheckbox.checked ? "tags" : "classes";
-        document.querySelectorAll(".template-style-toggle input").forEach(input => {
-            input.checked = styleCheckbox.checked;
-        });
         savePreference(keys.templateStyle, templateStyle);
         updateTemplatePreviews();
     });
-    setup.append(styleControl);
 
+    const templateParts = setup.querySelector(".example-template-parts");
     const tabList = document.createElement("div");
     tabList.className = "example-setup-tabs";
     tabList.setAttribute("role", "tablist");
-    tabList.setAttribute("aria-labelledby", heading.id);
-    setup.append(tabList);
+    tabList.setAttribute("aria-label", "Template parts");
+    templateParts.append(tabList);
 
     const tabs = [
         ["Front", "M3 3.5h10a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1Zm2 3h6",
@@ -861,8 +911,6 @@ examples.forEach(example => {
             panel => renderTemplatePreview(panel, "Back", preview, backContent)],
         ["Style", "M3 2.5h10v5H3zm2 5v1.25h6V7.5M7 8.75V13a1 1 0 0 0 2 0V8.75M6 2.5v2",
             renderStylePanel],
-        ["Fields", "M5.5 4h8m-8 4h8m-8 4h8M2.5 4h.1m-.1 4h.1m-.1 4h.1",
-            panel => renderExampleFields(panel, example, fields)],
     ].map(([label, iconPath, renderPanel]) => {
         const tab = document.createElement("button");
         const panel = document.createElement("div");
@@ -879,7 +927,7 @@ examples.forEach(example => {
         panel.setAttribute("role", "tabpanel");
         panel.setAttribute("aria-labelledby", tab.id);
         renderPanel(panel);
-        setup.append(panel);
+        templateParts.append(panel);
         return { tab, panel };
     });
 
@@ -909,10 +957,9 @@ examples.forEach(example => {
         });
     });
     selectTab(0);
-    example.append(setup);
 });
 document.querySelectorAll(".multiple-choice-js-example").forEach(resetMultipleChoicePreview);
-updateMultipleChoice2Preview(showAnswer);
-updateMultipleChoice2Fields();
+setAnswerVisible(showAnswer);
+updateMultipleChoiceFields();
 updateTemplatePreviews();
 })();

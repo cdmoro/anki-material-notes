@@ -8,7 +8,7 @@ GUIDE = ROOT / "docs" / "using-style-tags.md"
 CATALOG_START = "<!-- BEGIN STYLE TAG CATALOG -->"
 CATALOG_END = "<!-- END STYLE TAG CATALOG -->"
 TAG_SELECTOR = re.compile(r"\.note:is\(\.(note-[a-z0-9-]+), \.Material\\:\\:\1\)")
-CARD_SETUP_TEMPLATES = "multiple-choice-2"
+CARD_SETUP_TEMPLATES = "multiple-choice"
 
 
 def style_tags(css):

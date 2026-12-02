@@ -49,9 +49,9 @@ The Multiple Choice note type uses the same Material Notes styles as Basic cards
 
 After creating a Multiple Choice note type, edit its defaults from **Cards… → Front Template**. The settings are stored in the card template, so you can adjust them in Anki without relying on the add-on. Per-note tags remain available as overrides.
 
-The [interactive web demo](https://anki-material-notes.netlify.app/demos) lets you preview cards and copy the front template, back template, and styling into Anki. Its **Card setup** controls let you configure Multiple Choice defaults before copying. Templates copied from the demo work independently of the add-on; tags can still customize settings on individual notes.
+The [interactive web demo](https://anki-material-notes.netlify.app/demos) lets you preview cards and copy the front template, back template, and styling into Anki. Its **Multiple choice settings** panel let you configure Multiple Choice defaults before copying. Templates copied from the demo work independently of the add-on; tags can still customize settings on individual notes.
 
-**[Image: Web demo — show the Multiple Choice Card setup controls and copy buttons]**
+**[Image: Web demo — show the Multiple choice settings and copy buttons]**
 
 ### Also included: Basic cards and more examples
 

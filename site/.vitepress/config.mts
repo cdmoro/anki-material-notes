@@ -38,8 +38,7 @@ export default defineConfig({
           '/es/': [
             { text: 'Empezar', items: [{ text: 'Resumen', link: '/es/' }] },
             demoSidebar('/es', 'Demos interactivas', 'Todas las demos', [
-              ['multiple-choice-single', 'Opción múltiple — Una respuesta'],
-              ['multiple-choice-multiple', 'Opción múltiple — Varias respuestas'],
+              ['multiple-choice', 'Opción múltiple'],
               ['basic', 'Pregunta y respuesta'],
               ['vocabulary-with-hints', 'Vocabulario con pistas'],
               ['emoji-and-pills', 'Emojis y etiquetas'],
@@ -74,8 +73,7 @@ export default defineConfig({
           '/pt/': [
             { text: 'Começar', items: [{ text: 'Visão geral', link: '/pt/' }] },
             demoSidebar('/pt', 'Demonstrações interativas', 'Todas as demonstrações', [
-              ['multiple-choice-single', 'Múltipla escolha — Uma resposta'],
-              ['multiple-choice-multiple', 'Múltipla escolha — Várias respostas'],
+              ['multiple-choice', 'Múltipla escolha'],
               ['basic', 'Pergunta e resposta'],
               ['vocabulary-with-hints', 'Vocabulário com dicas'],
               ['emoji-and-pills', 'Emojis e etiquetas'],
@@ -110,8 +108,7 @@ export default defineConfig({
           '/fr/': [
             { text: 'Découvrir', items: [{ text: 'Présentation', link: '/fr/' }] },
             demoSidebar('/fr', 'Démos interactives', 'Toutes les démos', [
-              ['multiple-choice-single', 'Choix multiple — Une réponse'],
-              ['multiple-choice-multiple', 'Choix multiple — Plusieurs réponses'],
+              ['multiple-choice', 'Choix multiple'],
               ['basic', 'Question et réponse'],
               ['vocabulary-with-hints', 'Vocabulaire avec indices'],
               ['emoji-and-pills', 'Émojis et pastilles'],
@@ -153,8 +150,7 @@ export default defineConfig({
           ],
         },
         demoSidebar('', 'Interactive demos', 'All demos', [
-          ['multiple-choice-single', 'Multiple Choice — Single'],
-          ['multiple-choice-multiple', 'Multiple Choice — Multiple'],
+          ['multiple-choice', 'Multiple Choice'],
           ['basic', 'Basic question and answer'],
           ['vocabulary-with-hints', 'Vocabulary with hints'],
           ['emoji-and-pills', 'Emoji and pills'],

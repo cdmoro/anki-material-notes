@@ -10,7 +10,7 @@ body.card {
   --feedback-correct-foreground: #1b5e20;
   --feedback-incorrect-background: #ef9a9a;
   --feedback-incorrect-foreground: #b71c1c;
-  --border-radius: 8px;
+  --border-radius: 12px;
   --note-font-size: 19px;
   --front-font-size: 21px;
   --note-width: 500px;

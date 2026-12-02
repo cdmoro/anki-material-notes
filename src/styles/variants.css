@@ -54,8 +54,8 @@
 .note:is(.note-pink-base, .Material\:\:note-pink-base),
 .note:is(.note-pink-filled, .Material\:\:note-pink-filled),
 .note:is(.note-pink-outlined, .Material\:\:note-pink-outlined) {
-  --palette-light: #e91e63;
-  --palette-dark: #f06292;
+  --palette-light: #ec407a;
+  --palette-dark: #f48fb1;
   --fill-light: #f9e1ed;
   --fill-dark: #4a2b3e;
   --front-light: #d81b60;

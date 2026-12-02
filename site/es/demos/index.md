@@ -5,8 +5,7 @@ Abre un ejemplo para probar la tarjeta, cambiar sus ajustes y copiar sus plantil
 ## Opción múltiple
 
 <div class="demo-directory-grid">
-<a class="demo-directory-card" href="/es/demos/multiple-choice-single"><strong>Opción múltiple — Una respuesta</strong><span>Selecciona una respuesta y descubre cuáles eran correctas.</span></a>
-<a class="demo-directory-card" href="/es/demos/multiple-choice-multiple"><strong>Opción múltiple — Varias respuestas</strong><span>Selecciona varias respuestas y revisa aciertos y errores.</span></a>
+<a class="demo-directory-card" href="/es/demos/multiple-choice"><strong>Opción múltiple</strong><span>Prueba preguntas con una o varias respuestas correctas en la misma plantilla de Anki.</span></a>
 </div>
 
 ## Tarjeta básica
