@@ -23,7 +23,8 @@ Material Notes brings interactive multiple-choice cards to Anki, with Material D
 - **One or several correct answers.** The same note type shows radio buttons when one answer is correct and checkboxes when several are correct.
 - **Different numbers of choices in the same deck.** The add-on can set up 2–10 option fields. Fill in at least two per question and leave the rest blank. A two-choice question and a five-choice question can use the same note type, with no empty rows. Need more than ten? You can add fields and extend the template by hand.
 - **Shuffle the answer choices.** Randomize their order each time the question is shown, so you practice recalling the answer even when it moves. The choices stay in the same order when you reveal the answer.
-- **One- or two-column layouts.** Give long answers a full row or lay out short choices side by side. Label choices with letters or numerals from several writing systems, or leave them unlabeled.
+- **One- or two-column layouts.** Give long answers a full row or lay out short choices side by side.
+- **Option labels.** Show letters (A–D), numbers (1–4), Roman numerals (i–iv), or labels from other writing systems such as Greek, Arabic-Indic, or Japanese. You can also hide labels.
 - **See how you answered.** Your selections stay visible when you reveal the answer. Choose from three feedback modes, including one that focuses on missed answers and incorrect selections. Add an explanation and a source when a question needs more context.
 - **Three feedback palettes.** Choose green/red, blue/orange for learners who have trouble telling red from green, or monochrome, which uses solid and dashed outlines to convey the result without color.
 - **Feedback you can recognize at a glance.** Add ✓ and ✕ as cues alongside color, or use 🥳 and 🤔.
@@ -32,6 +33,10 @@ Material Notes brings interactive multiple-choice cards to Anki, with Material D
 | One correct answer | Several correct answers |
 | --- | --- |
 | ![Radio buttons with one selected option](screenshots/mc-selection-single.png) | ![Checkboxes with two selected options](screenshots/mc-theme-pink-outlined.png) |
+
+| Letters (A–D) | Numbers (1–4) |
+| --- | --- |
+| ![The same question with the options labeled A through D](screenshots/mc-labels-letters.jpg) | ![The same question with the options numbered 1 through 4](screenshots/mc-labels-numbers.jpg) |
 
 | Green / red | Blue / orange | Monochrome |
 | --- | --- | --- |
@@ -66,6 +71,9 @@ To change the default for a whole note type, select it in **Tools → Material N
 | Monochrome feedback | **Feedback palette** → Monochrome | `"feedbackPalette": "monochrome"` | `note-feedback-palette-monochrome` |
 | ✓ and ✕ | **Feedback symbols** → ✓ and ✕ | `"feedbackSymbols": "symbols"` | `note-feedback-symbols-2` |
 | Two columns | **Default option layout** → 2 columns | `"optionLayout": 2` | `note-layout-2` |
+| Letters (A–D) | **Option labels** → Letters | `"optionLabels": "upper-alpha"` | `note-label-option-upper-alpha` |
+| Numbers (1–4) | **Option labels** → Numbers | `"optionLabels": "decimal"` | `note-label-option-decimal` |
+| Hidden labels | **Option labels** → None | `"optionLabels": "none"` | `note-label-option-none` |
 | 🥳 and 🤔 | **Feedback symbols** → Emoji 🥳 and 🤔 | `"feedbackSymbols": "emoji"` | `note-feedback-symbols-3` |
 | Shuffled choices | Turn on **Default shuffle** | `"shuffleOptions": true` | `note-shuffle-options-2` |
 | Feedback sounds | **Sound feedback** → Enabled | `"soundFeedback": 1` | `note-sound-feedback-2` |

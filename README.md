@@ -10,6 +10,7 @@ Create Basic cards and interactive Multiple Choice cards for Anki Desktop. Use t
 
 - **Build quizzes with one or several correct answers.** Set up 2–10 option fields with the add-on. Leave unused fields blank to show a different number of choices on each card.
 - **Change the order and layout.** Shuffle the choices on each review and arrange them in one or two columns.
+- **Choose option labels.** Use letters (A–D), numbers (1–4), Roman numerals, or another supported writing system. You can also hide labels.
 - **Make feedback easy to distinguish.** Use green/red, blue/orange, or monochrome outlines. Show ✓ and ✕ or emojis, and optionally play a sound when the answer is revealed.
 - **Choose from 24 appearances.** Pick a Material palette, including 11 country-flag palettes, or use Anki’s native look.
 - **Mix settings within one note type.** Set defaults in the add-on or the front template, then override any Multiple Choice behavior setting on an individual note with tags.
@@ -22,6 +23,12 @@ Create Basic cards and interactive Multiple Choice cards for Anki Desktop. Use t
 | One correct answer | Several correct answers |
 | --- | --- |
 | ![Question with radio buttons and one selected option](docs/screenshots/mc-selection-single.png) | ![Question with checkboxes and two selected options](docs/screenshots/mc-theme-pink-outlined.png) |
+
+### Option labels
+
+| Letters (A–D) | Numbers (1–4) |
+| --- | --- |
+| ![The same question with the options labeled A through D](docs/screenshots/mc-labels-letters.jpg) | ![The same question with the options numbered 1 through 4](docs/screenshots/mc-labels-numbers.jpg) |
 
 ### Feedback palettes
 
