@@ -1,7 +1,7 @@
 {
   "name": "Material Multiple Choice Cards for Anki — Flexible Feedback & Themes",
   "package": "material_notes",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "min_point_version": 45,
   "author": "Carlos Bonadeo",
   "homepage": "https://github.com/cdmoro/anki-material-notes",
