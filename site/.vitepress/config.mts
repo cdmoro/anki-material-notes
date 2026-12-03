@@ -18,16 +18,41 @@ export default defineConfig({
   title: 'Material Notes for Anki',
   description: 'Flexible multiple-choice cards with Material themes and accessible feedback.',
   cleanUrls: true,
+  markdown: {
+    config(markdown) {
+      const copyTitles = new Map([
+        ['es', 'Copiar código'],
+        ['pt', 'Copiar código'],
+        ['fr', 'Copier le code'],
+      ])
+      const renderFence = markdown.renderer.rules.fence!
+      markdown.renderer.rules.fence = (tokens, index, options, env, renderer) => {
+        const html = renderFence(tokens, index, options, env, renderer)
+        const title = copyTitles.get(env.localeIndex)
+        return title
+          ? html.replace('<button title="Copy Code" class="copy">', `<button title="${title}" class="copy">`)
+          : html
+      }
+    },
+  },
   locales: {
     root: {
       label: 'English',
       lang: 'en',
-      markdown: { codeCopyButton: { tooltipText: 'Copy code', copiedText: 'Copied' } },
     },
     es: {
       label: 'Español', lang: 'es', link: '/es/',
-      markdown: { codeCopyButton: { tooltipText: 'Copiar código', copiedText: 'Copiado' } },
+      description: 'Tarjetas de opción múltiple flexibles con estilos Material y corrección accesible.',
       themeConfig: {
+        outline: { label: 'En esta página' },
+        docFooter: { prev: 'Página anterior', next: 'Página siguiente' },
+        darkModeSwitchLabel: 'Apariencia',
+        lightModeSwitchTitle: 'Cambiar al tema claro',
+        darkModeSwitchTitle: 'Cambiar al tema oscuro',
+        sidebarMenuLabel: 'Menú',
+        returnToTopLabel: 'Volver arriba',
+        langMenuLabel: 'Cambiar de idioma',
+        skipToContentLabel: 'Saltar al contenido',
         nav: [
           { text: 'Inicio', link: '/es/' },
           { text: 'Demos', link: '/es/demos/' },
@@ -61,8 +86,17 @@ export default defineConfig({
     },
     pt: {
       label: 'Português', lang: 'pt', link: '/pt/',
-      markdown: { codeCopyButton: { tooltipText: 'Copiar código', copiedText: 'Copiado' } },
+      description: 'Cartões de múltipla escolha flexíveis com estilos Material e feedback acessível.',
       themeConfig: {
+        outline: { label: 'Nesta página' },
+        docFooter: { prev: 'Página anterior', next: 'Próxima página' },
+        darkModeSwitchLabel: 'Aparência',
+        lightModeSwitchTitle: 'Mudar para o tema claro',
+        darkModeSwitchTitle: 'Mudar para o tema escuro',
+        sidebarMenuLabel: 'Menu',
+        returnToTopLabel: 'Voltar ao topo',
+        langMenuLabel: 'Mudar de idioma',
+        skipToContentLabel: 'Pular para o conteúdo',
         nav: [
           { text: 'Início', link: '/pt/' },
           { text: 'Demonstrações', link: '/pt/demos/' },
@@ -96,8 +130,17 @@ export default defineConfig({
     },
     fr: {
       label: 'Français', lang: 'fr', link: '/fr/',
-      markdown: { codeCopyButton: { tooltipText: 'Copier le code', copiedText: 'Copié' } },
+      description: 'Des cartes à choix multiple flexibles, avec des styles Material et un retour accessible.',
       themeConfig: {
+        outline: { label: 'Sur cette page' },
+        docFooter: { prev: 'Page précédente', next: 'Page suivante' },
+        darkModeSwitchLabel: 'Apparence',
+        lightModeSwitchTitle: 'Passer au thème clair',
+        darkModeSwitchTitle: 'Passer au thème sombre',
+        sidebarMenuLabel: 'Menu',
+        returnToTopLabel: 'Retour en haut',
+        langMenuLabel: 'Changer de langue',
+        skipToContentLabel: 'Aller au contenu',
         nav: [
           { text: 'Accueil', link: '/fr/' },
           { text: 'Démos', link: '/fr/demos/' },

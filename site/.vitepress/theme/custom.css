@@ -543,3 +543,11 @@
 .vp-doc .guide-example {
   margin: 1rem 0;
 }
+
+html:lang(pt) {
+  --vp-code-copy-copied-text-content: 'Copiado';
+}
+
+html:lang(fr) {
+  --vp-code-copy-copied-text-content: 'Copié';
+}

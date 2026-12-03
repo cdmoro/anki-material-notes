@@ -1,23 +1,163 @@
-# Ajustes de opción múltiple
+# Ajustes de opción múltiple con etiquetas
 
-Configura las tarjetas con etiquetas de Anki, sin añadir campos a tus notas. Añade o quita estas etiquetas en el campo **Tags** de Anki. Cada familia de ajustes admite una etiqueta válida por nota.
+Usá las etiquetas de Anki para definir el orden, la distribución, los rótulos y la corrección de las respuestas por nota. Agregalas o quitalas en el campo **Etiquetas**. Se aplican a todas las tarjetas de la nota.
 
-| Ajuste | Etiquetas | Resultado |
+Al crear o editar un tipo de nota de opción múltiple, elegí **Anki** para usar su tipografía, fondo, botones de opción y casillas nativos. El tema conserva la selección de una o varias respuestas, la mezcla, los rótulos, la explicación, la fuente, las paletas y los símbolos de corrección, y la distribución en una o dos columnas. El separador ocupa todo el ancho de la tarjeta. Las opciones y el contenido que les sigue se centran dentro de un ancho máximo de 500 px.
+
+Las plantillas leen <code v-pre>{{Tags}}</code> por separado de la clase `.note`. Los ajustes por etiqueta funcionan también cuando copiás de la demo una plantilla con estilo fijo. Si la lista de clases incluye <code v-pre>{{Tags}}</code>, el script elimina los duplicados antes de interpretar las etiquetas.
+
+## Etiquetas disponibles
+
+Usá como máximo una etiqueta válida por ajuste en cada nota.
+
+### Orden de las opciones
+
+| Etiqueta | Descripción | Resultado |
 | --- | --- | --- |
-| Mezcla | `note-shuffle-options-1`, `note-shuffle-options-2` | Mantener el orden o mezclar las opciones. |
-| Columnas | `note-layout-1`, `note-layout-2` | Una o dos columnas. |
-| Rótulos | `note-label-option-upper-alpha`, `note-label-option-decimal`, `note-label-option-none` | Letras, números o sin rótulos. |
-| Rótulos georgianos | `note-label-option-georgian` | ა, ბ, გ… |
-| Rótulos armenios | `note-label-option-armenian` | Ա, Բ, Գ… |
-| Rótulos hebreos | `note-label-option-hebrew` | <bdi dir="rtl">א, ב, ג…</bdi> |
-| Rótulos japoneses | `note-label-option-japanese-informal` | 一、二、三… |
-| Comentarios | `note-answer-feedback-1`, `-2`, `-3` | Aciertos/errores, todas las opciones o respuestas omitidas. |
-| Paleta | `note-feedback-palette-green-red`, `-blue-orange`, `-monochrome` | Colores de respuesta. |
-| Símbolos | `note-feedback-symbols-1`, `-2`, `-3` | Ninguno, ✓/✕ o 🥳/🤔. |
-| Sonido | `note-sound-feedback-1`, `-2` | Desactivado (predeterminado) o feedback sonoro sintetizado al mostrar el reverso. <FeedbackSoundPreview correct-label="Oír acierto" incorrect-label="Oír error" /> |
+| `note-shuffle-options-1` | Mantiene el orden original de las opciones. | A-B-C-D |
+| `note-shuffle-options-2` | Mezcla el orden en cada presentación. Si la tarjeta se repite enseguida, evita el orden anterior. El reverso conserva el orden del anverso. | C-D-B-A |
 
-Las etiquetas deben escribirse exactamente. Si hay más de una etiqueta válida para el mismo ajuste, se usan los valores predeterminados del tipo de nota. Las etiquetas de apariencia, como `note-pink-outlined`, pueden combinarse con las de configuración.
+### Distribución de opciones
 
-El sonido se reproduce una vez si hay alguna opción seleccionada. La respuesta solo es correcta si la selección coincide exactamente con todas las opciones correctas; sin selección no hay sonido. Usa Web Audio API y puede estar bloqueado por AnkiMobile, AnkiDroid o el navegador; esos errores no afectan la revisión. En nuestras pruebas con AnkiMobile, el tono solo se confirmó con el interruptor de silencio del iPhone apagado. **Autoplay in Silent Mode** y **Always Duck Background** podrían no aplicarse a tonos Web Audio; activarlos no hizo que sonara en nuestras pruebas. Consulta las [preferencias de AnkiMobile](https://docs.ankimobile.net/preferences.html).
+| Etiqueta | Descripción | Resultado |
+| --- | --- | --- |
+| `note-layout-1` | Muestra las opciones en una columna. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-layout-2` | Muestra las opciones en dos columnas. | <span class="feedback-preview feedback-preview-layout-2" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
 
-En [Opción múltiple](/es/multiple-choice) encontrarás más información sobre los campos y las demos.
+### Rótulos de opciones
+
+| Etiqueta | Descripción |
+| --- | --- |
+| `note-label-option-upper-alpha` | Letras mayúsculas (A, B, C…). |
+| `note-label-option-decimal` | Números decimales (1, 2, 3…). |
+| `note-label-option-arabic-indic` | Números arábigo-índicos (١، ٢، ٣…). |
+| `note-label-option-lower-roman` | Números romanos en minúscula (i, ii, iii…). |
+| `note-label-option-lower-greek` | Letras griegas minúsculas (α, β, γ…). |
+| `note-label-option-georgian` | Números georgianos (ა, ბ, გ…). |
+| `note-label-option-armenian` | Números armenios (Ա, Բ, Գ…). |
+| `note-label-option-cjk-ideographic` | Números chinos tradicionales informales (一、二、三…). |
+| `note-label-option-hebrew` | Números hebreos (<bdi dir="rtl">א, ב, ג…</bdi>). |
+| `note-label-option-japanese-informal` | Números japoneses (一、二、三…). |
+| `note-label-option-none` | Sin rótulos. |
+
+Los tipos de nota nuevos ocultan los rótulos por defecto. Agregá `note-label-option-upper-alpha` u otra etiqueta de rótulo para mostrarlos, o cambiá **Option labels** en el complemento. Los tipos existentes conservan el valor guardado. Elegí **None** en **Edit settings…** para ocultar sus rótulos.
+
+### Corrección de las respuestas
+
+Las vistas previas muestran cuatro opciones. **A** y **B** son correctas, y **C** y **D** son incorrectas. Marcaste **A** y **C**. Los círculos llenos representan las opciones marcadas y los vacíos, las que dejaste sin marcar.
+
+| Etiqueta | Descripción | Resultado |
+| --- | --- | --- |
+| `note-answer-feedback-1` | Resalta todas las respuestas correctas en verde y los errores que marcaste en rojo. **A** queda en verde porque es correcta. Es el modo predeterminado para tipos de nota nuevos. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-answer-feedback-2` | Resalta todas las correctas en verde y todas las incorrectas en rojo, con independencia de tu selección. | <span class="feedback-preview" data-mode="2" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-answer-feedback-3` | Resalta las correctas que omitiste en verde y los errores que marcaste en rojo. **A** queda neutra porque la marcaste correctamente. | <span class="feedback-preview" data-mode="3" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+
+### Paleta de corrección
+
+Las vistas previas usan el modo predeterminado y la misma selección de arriba.
+
+| Etiqueta | Descripción | Resultado |
+| --- | --- | --- |
+| `note-feedback-palette-green-red` | Verde para las opciones correctas y rojo para las incorrectas. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-feedback-palette-blue-orange` | Azul para las opciones correctas y naranja para las incorrectas. | <span class="feedback-preview" data-mode="1" data-palette="blue-orange" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-feedback-palette-monochrome` | Contorno continuo para las opciones correctas y discontinuo para las incorrectas. | <span class="feedback-preview" data-mode="1" data-palette="monochrome" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+
+### Símbolos de corrección
+
+| Etiqueta | Descripción |
+| --- | --- |
+| `note-feedback-symbols-1` | Oculta los símbolos (predeterminado). |
+| `note-feedback-symbols-2` | Muestra ✓ y ✕ en las opciones resaltadas. |
+| `note-feedback-symbols-3` | Muestra 🥳 en las correctas resaltadas y 🤔 en las incorrectas resaltadas. |
+
+### Sonido de respuesta
+
+| Etiqueta | Descripción | Ejemplo |
+| --- | --- | --- |
+| `note-sound-feedback-1` | Desactiva el sonido (predeterminado). | Silencio |
+| `note-sound-feedback-2` | Reproduce un tono sintetizado suave al revelar una tarjeta respondida. | <FeedbackSoundPreview correct-label="Oír acierto" incorrect-label="Oír error" /> |
+
+Las etiquetas terminadas en `-1` eligen explícitamente el primer comportamiento para el orden, la distribución, la corrección, los símbolos y el sonido. Por ejemplo, `note-layout-1` fuerza una columna en un tipo de nota configurado con dos. Las etiquetas de rótulo usan nombres descriptivos.
+
+## Cómo se corrigen las respuestas
+
+El reverso mantiene visibles tus selecciones con botones de opción o casillas. El modo de corrección determina qué opciones se resaltan. La tabla usa la paleta predeterminada verde y roja.
+
+| Opción en el reverso | Respuestas correctas y selecciones incorrectas | Todas las opciones correctas e incorrectas | Aciertos omitidos y selecciones incorrectas |
+| --- | --- | --- | --- |
+| Correcta y marcada | Verde | Verde | Neutra |
+| Correcta sin marcar | Verde | Verde | Verde |
+| Incorrecta y marcada | Rojo | Rojo | Rojo |
+| Incorrecta sin marcar | Neutra | Rojo | Neutra |
+
+Si **A** y **C** son correctas y marcás **A** y **B**, el modo predeterminado muestra **A** en verde y **B** en rojo, ambas con la casilla marcada. **C** queda en verde con la casilla vacía y **D** queda sin resaltar. Las mismas reglas se aplican a las tarjetas de respuesta única.
+
+El complemento usa este modo para los tipos de nota nuevos, salvo que hayas guardado otra preferencia de creación. Los tipos existentes conservan el ajuste al actualizar las plantillas. Podés cambiarlo en **Edit settings…** o usar una etiqueta para una nota individual.
+
+## Cómo funcionan las paletas y los símbolos
+
+La paleta de corrección cambia el resaltado en los modos claro y oscuro. Funciona con los tres modos de corrección y con ambas distribuciones.
+
+| Paleta | Opción correcta resaltada | Opción incorrecta resaltada |
+| --- | --- | --- |
+| **Verde y rojo** (predeterminada) | Fondo verde | Fondo rojo |
+| **Azul y naranja** | Fondo azul | Fondo naranja |
+| **Monocromática** | Fondo gris con contorno continuo | Fondo gris con contorno discontinuo |
+
+El azul y el naranja pueden ser más fáciles de distinguir para personas con daltonismo rojo-verde. Los contornos de la paleta monocromática comunican el resultado en escala de grises, incluso con los símbolos desactivados. Las opciones neutras quedan sin contorno de corrección.
+
+**Feedback symbols** usa **None** por defecto y funciona con cualquier paleta. Elegí **✓ y ✕** o los emojis **🥳 y 🤔** para marcar las opciones resaltadas. El botón de opción o la casilla sigue indicando qué seleccionaste. En una columna, el símbolo se ubica al final de la primera línea y se reserva espacio en ambas caras para mantener los saltos de línea. En dos columnas, va en la esquina superior opuesta al control de selección, con el contenido centrado.
+
+Configurá estos valores al crear el tipo de nota o desde **Herramientas → Material Notes… → Edit settings…**. El diálogo de creación recuerda tu última selección. Para usar etiquetas de configuración en tipos gestionados antiguos, actualizá primero sus plantillas y estilos desde el complemento. Si los instalaste manualmente, copiá ambas caras y la hoja de estilos desde la demo. Los ajustes funcionan con estilo fijo o por etiquetas.
+
+## Valores predeterminados y etiquetas no válidas
+
+Abrí **Tarjetas… → Plantilla del anverso** para editar los ajustes del tipo de nota. El objeto JSON del principio se aplica a ambas caras. Escribí las propiedades y los valores de texto entre comillas dobles y omití la coma después de la última propiedad. También podés cambiar estos valores en **Herramientas → Material Notes… → Edit settings…**.
+
+| Propiedad | Valor predeterminado | Valores admitidos |
+| --- | --- | --- |
+| `shuffleOptions` | `false` | `true` mezcla las opciones y `false` mantiene su orden. |
+| `optionLabels` | `"none"` | Usá el sufijo de una etiqueta `note-label-option-…`, como `"upper-alpha"` para letras o `"decimal"` para números. |
+| `optionLayout` | `1` | `1` o `2` columnas. |
+| `answerFeedback` | `"correct-and-errors"` | `1`, `2` o `3` (o `"correct-and-errors"`, `"all"` o `"mistakes"`), según las etiquetas de corrección 1, 2 y 3. |
+| `feedbackPalette` | `"green-red"` | `1`, `2` o `3` (o `"green-red"`, `"blue-orange"` o `"monochrome"`), según la paleta. |
+| `feedbackSymbols` | `"none"` | `"none"`, `"symbols"` o `"emoji"`. Las plantillas existentes también admiten el valor booleano anterior `showFeedbackSymbols`. |
+| `soundFeedback` | `0` | `0` (desactivado) o `1` (activado). |
+
+Cuando copiás la plantilla del anverso, la demo rellena este objeto según su panel **Ajustes de opción múltiple**. Cada etiqueta válida reemplaza por separado el valor predeterminado del ajuste correspondiente.
+
+El sonido usa la API Web Audio y se reproduce una vez al mostrar el reverso si marcaste al menos una opción. La selección debe coincidir exactamente con todas las respuestas correctas. Las coincidencias parciales cuentan como error y, si no marcaste ninguna opción, la tarjeta queda en silencio. Si el cliente bloquea el audio sintetizado, podés seguir repasando.
+
+En nuestras pruebas con AnkiMobile, el tono solo se confirmó con el interruptor de silencio del iPhone apagado. **Autoplay in Silent Mode** y **Always Duck Background** podrían no aplicarse a tonos Web Audio; activarlos no hizo que sonara en nuestras pruebas. Consulta las [preferencias de AnkiMobile](https://docs.ankimobile.net/preferences.html).
+
+Si falta un valor o es incompatible, se usa el predeterminado de la tabla para ese ajuste. Por ejemplo, `"optionLayout": 3` vuelve a una columna. Si el objeto JSON tiene un error de sintaxis, se usan todos los valores de la tabla. Las etiquetas válidas siguen teniendo prioridad.
+
+Escribí las etiquetas exactamente como aparecen arriba. Las etiquetas con valores no admitidos, como `note-layout-3` y `note-answer-feedback-234523`, se ignoran. Si hay varias etiquetas válidas para un mismo ajuste, se usa el valor del tipo de nota. El orden de las etiquetas no influye y los ajustes de otras familias se aplican normalmente.
+
+Las tarjetas reservan los prefijos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-` y `note-sound-feedback-`. La plantilla excluye estas etiquetas de las clases CSS incluso si su valor es incorrecto. Podés combinarlas con etiquetas de estilo como `note-pink-outlined` y `note-centered` y agregarles el prefijo opcional `Material::`.
+
+## Ejemplos
+
+| Etiquetas de la nota | Resultado |
+| --- | --- |
+| *(sin etiquetas de configuración)* | Usa los ajustes del tipo de nota. |
+| `note-shuffle-options-2 note-layout-2` | Mezcla las opciones en dos columnas. Los rótulos y la corrección siguen los ajustes del tipo de nota. |
+| `note-label-option-none note-answer-feedback-3` | Oculta los rótulos y resalta los aciertos omitidos y las selecciones incorrectas. |
+| `note-pink-outlined note-centered note-layout-1` | Aplica el contorno rosa, centra el contenido y muestra una columna. |
+| `note-feedback-palette-blue-orange note-feedback-symbols-2` | Resalta en azul y naranja y muestra símbolos en el reverso. |
+| `note-sound-feedback-2` | Reproduce el sonido sintetizado al revelar la respuesta. |
+| `Material::note-feedback-palette-monochrome note-feedback-symbols-1` | Muestra contornos continuos y discontinuos con los símbolos ocultos. |
+| `note-layout-1 note-layout-2` | Usa la distribución del tipo de nota porque hay dos etiquetas válidas para ese ajuste. |
+
+Las etiquetas pertenecen a la nota y se aplican a todas sus tarjetas, incluidas las directas e inversas. Para configurar las tarjetas por separado, usá notas o plantillas distintas.
+
+## Campos de opción múltiple
+
+Las etiquetas sustituyen los antiguos campos `Shuffle Options` y `Option Layout`. El contenido usa estos campos.
+
+- `Question`
+- `Option A` y `Option B` (obligatorios), con opciones adicionales hasta `Option J`.
+- `Correct Answers` (necesario para corregir las respuestas).
+- `Explanation` y `Source` (opcionales).
+
+En **Correct Answers**, ingresá letras (`A C` o `A,C`) o números de opción (`1 3`), separados por espacios, comas o ambos. El número 1 corresponde a Option A. Al mezclar las opciones, se conserva la correspondencia con los campos originales aunque hayas dejado campos opcionales vacíos.
