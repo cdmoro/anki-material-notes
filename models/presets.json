@@ -62,7 +62,7 @@
     "front": "grammar/front.html",
     "back": "grammar/back.html"
   },
-  "multiple-choice": {
+  "multiple-choice-legacy": {
     "label": "Multiple Choice (HTML)",
     "description": "Use two HTML lists to show the choices and mark incorrect answers on the back.",
     "deprecated": true,
@@ -72,11 +72,11 @@
       "Correct Options": "Enter the correct option letters, e.g. A or A,C.",
       "Explanation": "Optional explanation shown on the answer side."
     },
-    "front": "multiple-choice/front.html",
-    "back": "multiple-choice/back.html"
+    "front": "multiple-choice-legacy/front.html",
+    "back": "multiple-choice-legacy/back.html"
   },
-  "multiple-choice-2": {
-    "label": "Multiple Choice (JS)",
+  "multiple-choice": {
+    "label": "Multiple Choice",
     "description": "Choose from 2 to 10 interactive answers, then use Show Answer to see correct, incorrect and missed choices.",
     "fields": ["Question", "Option A", "Option B", "Correct Answers", "Explanation", "Source"],
     "option_count_default": 4,
@@ -85,7 +85,7 @@
       "Explanation": "Optional explanation shown on the answer side.",
       "Source": "Optional source or reference for this question."
     },
-    "front": "multiple-choice-2/front.html",
-    "back": "multiple-choice-2/back.html"
+    "front": "multiple-choice/front.html",
+    "back": "multiple-choice/back.html"
   }
 }

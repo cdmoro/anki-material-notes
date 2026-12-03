@@ -23,6 +23,16 @@ class StyleCatalogTests(unittest.TestCase):
         self.assertIn("note-flag-uk-filled", style_tags(css))
         self.assertNotIn("note-white-base", style_tags(css))
 
+    def test_anki_theme_contract_is_exposed_in_addon_and_demo(self):
+        addon = (ROOT / "__init__.py").read_text(encoding="utf-8")
+        front = (ROOT / "models" / "multiple-choice" / "front.html").read_text(encoding="utf-8")
+        demo = (ROOT / "site" / "components" / "DemoApp.vue").read_text(encoding="utf-8")
+        self.assertIn('"anki": "Anki"', addon)
+        self.assertIn('if palette == "anki"', addon)
+        self.assertIn('<option value="anki">Anki</option>', demo)
+        self.assertNotIn('id="mc-theme"', demo)
+        self.assertNotIn('"theme"', front)
+
     def test_inverted_palette_parity_across_addon_demo_and_css(self):
         addon_path = ROOT / "__init__.py"
         addon_tree = ast.parse(addon_path.read_text(encoding="utf-8"))
@@ -44,7 +54,7 @@ class StyleCatalogTests(unittest.TestCase):
         namespace = {"FINISHES": finishes}
         exec(compile(ast.Module(body=[finish_function, normalize_function], type_ignores=[]), str(addon_path), "exec"), namespace)
 
-        html = (ROOT / "index.html").read_text(encoding="utf-8")
+        html = (ROOT / "site" / "components" / "DemoApp.vue").read_text(encoding="utf-8")
         palette_select = re.search(r'<select id="color"[\s\S]*?</select>', html).group(0)
         demo_palettes = dict(re.findall(r'<option value="([^"]+)">([^<]+)</option>', palette_select))
         main_js = (ROOT / "src" / "js" / "main.js").read_text(encoding="utf-8")
@@ -66,8 +76,16 @@ class StyleCatalogTests(unittest.TestCase):
             "note-inverted-filled", "note-inverted-outlined",
         ):
             self.assertIn(style_tag, tags)
+        self.assertIn("note-anki", tags)
         self.assertNotIn("note-white-base", tags)
         elements_css = (ROOT / "src" / "styles" / "elements.css").read_text(encoding="utf-8")
+        self.assertIn("[data-choice][hidden] {\n  display: none;", elements_css)
+        self.assertIn("min-height: 2.4em;", elements_css)
+        self.assertIn("width: min(100%, 500px);\n  max-width: 500px;", elements_css)
+        self.assertIn("counter(mc-choice, var(--mc-list-style, var(--mc2-list-style, upper-alpha)))", elements_css)
+        self.assertIn(":is(.mc-feedback-symbol, .mc2-feedback-symbol):is(.mc-feedback-emoji, .mc2-feedback-emoji)::before", elements_css)
+        self.assertIn(".card:has(.note:is(.note-anki, .Material\\:\\:note-anki))", elements_css)
+        self.assertIn(".note:is(.note-anki, .Material\\:\\:note-anki).front.question-card > .question", elements_css)
         for style_tag in (
             "note-inverted", "note-inverted-base",
             "note-inverted-filled", "note-inverted-outlined",
@@ -123,7 +141,7 @@ class AnkiStyleTests(unittest.TestCase):
                     templates = self.addon["template_content"](preset, appearance, mode)
                     for template in templates.values():
                         self.assertRegex(template, rf'<div class="[^"]* {re.escape(expected)}"(?:\s|>)')
-                        config_tags = int(kind == "multiple-choice-2")
+                        config_tags = int(kind == "multiple-choice")
                         self.assertEqual(template.count("{{Tags}}"), int(mode == "tags") + config_tags)
 
     def test_note_type_names(self):
@@ -131,7 +149,7 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(suggest(self.models, "basic", "fixed", "pink", "outlined"), "Basic - Pink Outlined")
         self.assertEqual(suggest(self.models, "basic", "fixed", "blue", "filled"), "Basic - Blue Filled")
         self.assertEqual(
-            suggest(self.models, "multiple-choice", "fixed", "green", "base"),
+            suggest(self.models, "multiple-choice-legacy", "fixed", "green", "base"),
             "Multiple Choice (HTML) - Green Base",
         )
         for expected in ("Basic - Tags", "Basic - Tags (2)", "Basic - Tags (3)"):
@@ -139,11 +157,37 @@ class AnkiStyleTests(unittest.TestCase):
             self.assertEqual(name, expected)
             self.addon["create_note_type"](self.models, "basic", name, style_application="tags")
 
+    def test_anki_appearance_keeps_the_shared_template(self):
+        templates = self.addon["template_content"](
+            self.addon["NOTE_TYPES"]["multiple-choice"],
+            {"palette": "pink", "finish": "outlined", "centered": True},
+            "fixed", option_count=4,
+        )
+        self.assertIn('class="note front question-card {{Tags}}"', templates["qfmt"])
+        self.assertIn('class="note back choice-answer-card {{Tags}}"', templates["afmt"])
+        self.assertNotIn('"theme"', templates["qfmt"])
+        self.assertIn('type = multiple', templates["qfmt"])
+        self.assertIn("Persistence.setItem", templates["qfmt"])
+        self.assertIn("correct-answer", templates["afmt"])
+        self.assertIn("{{Explanation}}", templates["afmt"])
+
+    def test_anki_is_a_css_appearance_with_native_layout(self):
+        self.addon["create_note_type"](
+            self.models, "multiple-choice", "Anki MC",
+        )
+        model = self.models.byName("Anki MC")
+        self.assertIn("note-anki", model["css"])
+        self.assertIn("max-width: 500px", model["css"])
+        self.assertIn("all: revert", model["css"])
+        self.assertEqual(self.addon["available_finishes"]("anki"), ("base",))
+        self.assertEqual(self.addon["appearance_classes"]("anki"), ["note-anki"])
+        self.assertEqual(self.addon["update_note_type"](self.models, model, model["css"], lambda _: True), "up to date")
+
     def test_multiple_choice_uses_tags_for_card_configuration(self):
         create = self.addon["create_note_type"]
         update = self.addon["update_note_type"]
         css = (ROOT / "models" / "styles.css").read_text(encoding="utf-8")
-        create(self.models, "multiple-choice-2", "Multiple Choice")
+        create(self.models, "multiple-choice", "Multiple Choice")
         model = self.models.byName("Multiple Choice")
         field_descriptions = {field["name"]: field.get("description", "") for field in model["flds"]}
         self.assertIn("A or A,C", field_descriptions["Correct Answers"])
@@ -156,11 +200,19 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertIn('const tagsRaw = "{{Tags}}";', model["tmpls"][0]["qfmt"])
         self.assertIn('const tagsRaw = "{{Tags}}";', model["tmpls"][0]["afmt"])
 
-        # A pre-existing managed note type gains help text on update.
+        # A pre-existing managed note type gains help text and the current templates.
         for field in model["flds"]:
             field["description"] = ""
+        legacy_template = model["tmpls"][0]
+        for side in ("qfmt", "afmt"):
+            legacy_template[side] = legacy_template[side].replace("data-mc-", "data-mc2-")
+        legacy_template["qfmt"] = legacy_template["qfmt"].replace('"optionLayout": 1', '"optionLayout": 2')
+        self.addon["record_installed_content"](model, "multiple-choice-2", css, legacy_template)
         self.models.save(model)
         model = self.models.byName("Multiple Choice")
+        self.assertEqual(model["mfc_kind"], "multiple-choice")
+        self.assertIn("data-mc-defaults", model["tmpls"][0]["qfmt"])
+        self.assertIn('"optionLayout": 2', model["tmpls"][0]["qfmt"])
         self.assertEqual(update(self.models, model, css, lambda _: True), "updated")
         model = self.models.byName("Multiple Choice")
         self.assertIn("A or A,C", next(f["description"] for f in model["flds"] if f["name"] == "Correct Answers"))
@@ -178,15 +230,15 @@ class AnkiStyleTests(unittest.TestCase):
 
     def test_multiple_choice_feedback_preferences_are_saved_in_front_defaults(self):
         name = "Multiple Choice"
-        self.addon["create_note_type"](self.models, "multiple-choice-2", name)
+        self.addon["create_note_type"](self.models, "multiple-choice", name)
         model = self.models.byName(name)
         self.assertEqual(model["mfc_feedback_palette"], "green-red")
-        self.assertIs(model["mfc_feedback_symbols"], False)
+        self.assertEqual(model["mfc_feedback_symbols"], "none")
         self.assertIn('"feedbackPalette": "green-red"', model["tmpls"][0]["qfmt"])
-        self.assertIn('"showFeedbackSymbols": false', model["tmpls"][0]["qfmt"])
+        self.assertIn('"feedbackSymbols": "none"', model["tmpls"][0]["qfmt"])
 
         model["css"] = "/* Previously installed stylesheet */"
-        self.addon["record_installed_content"](model, "multiple-choice-2", model["css"], model["tmpls"][0])
+        self.addon["record_installed_content"](model, "multiple-choice", model["css"], model["tmpls"][0])
         self.models.save(model)
         result = self.addon["edit_note_type_settings"](
             self.models, model, None, "fixed", False, 4, "correct-and-errors",
@@ -195,19 +247,19 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(result, "updated")
         model = self.models.byName(name)
         self.assertEqual(model["mfc_feedback_palette"], "blue-orange")
-        self.assertIs(model["mfc_feedback_symbols"], True)
-        self.assertIn(".mc2-show-feedback-symbols", model["css"])
+        self.assertEqual(model["mfc_feedback_symbols"], "symbols")
+        self.assertIn(".mc-show-feedback-symbols", model["css"])
 
         css = model["css"] + "\n/* Updated styling */"
         self.assertEqual(self.addon["update_note_type"](self.models, model, css, lambda _: False), "updated")
         template = self.models.byName(name)["tmpls"][0]
         self.assertIn('"feedbackPalette": "blue-orange"', template["qfmt"])
-        self.assertIn('"showFeedbackSymbols": true', template["qfmt"])
+        self.assertIn('"feedbackSymbols": "symbols"', template["qfmt"])
         self.assertIn("defaults.feedbackPalette", template["afmt"])
 
     def test_multiple_choice_manual_defaults_survive_an_addon_update(self):
         name = "Multiple Choice"
-        self.addon["create_note_type"](self.models, "multiple-choice-2", name)
+        self.addon["create_note_type"](self.models, "multiple-choice", name)
         model = self.models.byName(name)
         template = model["tmpls"][0]
         template["qfmt"] = template["qfmt"].replace('"optionLabels": "none"', '"optionLabels": "lower-roman"')
@@ -228,7 +280,7 @@ class AnkiStyleTests(unittest.TestCase):
 
     def test_multiple_choice_invalid_defaults_use_project_fallbacks(self):
         self.addon["create_note_type"](
-            self.models, "multiple-choice-2", "Multiple Choice", option_layout_default=2,
+            self.models, "multiple-choice", "Multiple Choice", option_layout_default=2,
             feedback_palette="blue-orange", feedback_symbols=True,
         )
         model = self.models.byName("Multiple Choice")
@@ -239,10 +291,35 @@ class AnkiStyleTests(unittest.TestCase):
         settings = read_settings(model)
         self.assertEqual(settings["mfc_option_layout_default"], 1)
         self.assertEqual(settings["mfc_feedback_palette"], "green-red")
-        self.assertIs(settings["mfc_feedback_symbols"], True)
+        self.assertEqual(settings["mfc_feedback_symbols"], "symbols")
 
-        template["qfmt"] = template["qfmt"].replace('"showFeedbackSymbols": true', '"showFeedbackSymbols": true,')
-        self.assertIs(read_settings(model)["mfc_feedback_symbols"], False)
+        template["qfmt"] = template["qfmt"].replace('"feedbackSymbols": "symbols"', '"feedbackSymbols": "symbols",')
+        self.assertEqual(read_settings(model)["mfc_feedback_symbols"], "none")
+
+    def test_multiple_choice_feedback_emoji_default_and_legacy_boolean(self):
+        self.addon["create_note_type"](
+            self.models, "multiple-choice", "Multiple Choice", feedback_symbols="emoji",
+        )
+        model = self.models.byName("Multiple Choice")
+        self.assertEqual(model["mfc_feedback_symbols"], "emoji")
+        self.assertIn('"feedbackSymbols": "emoji"', model["tmpls"][0]["qfmt"])
+        template = model["tmpls"][0]
+        template["qfmt"] = template["qfmt"].replace('"feedbackSymbols": "emoji"', '"showFeedbackSymbols": true')
+        settings = self.addon["multiple_choice_template_settings"](model)
+        self.assertEqual(settings["mfc_feedback_symbols"], "symbols")
+
+    def test_multiple_choice_emoji_mode_refreshes_older_css(self):
+        self.addon["create_note_type"](self.models, "multiple-choice", "Multiple Choice")
+        model = self.models.byName("Multiple Choice")
+        model["css"] = "/* Older stylesheet without feedback symbols */"
+        self.addon["record_installed_content"](model, "multiple-choice", model["css"], model["tmpls"][0])
+        self.models.save(model)
+        result = self.addon["edit_note_type_settings"](
+            self.models, self.models.byName("Multiple Choice"), None, "fixed", False, 4,
+            "correct-and-errors", "none", 1, lambda _: True, feedback_symbols="emoji",
+        )
+        self.assertEqual(result, "updated")
+        self.assertIn(".mc-feedback-emoji", self.models.byName("Multiple Choice")["css"])
 
     def test_anki_renders_and_updates_all_style_modes(self):
         appearance = {"palette": "pink", "finish": "outlined"}

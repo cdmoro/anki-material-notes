@@ -10,7 +10,7 @@ body.card {
   --feedback-correct-foreground: #1b5e20;
   --feedback-incorrect-background: #ef9a9a;
   --feedback-incorrect-foreground: #b71c1c;
-  --border-radius: 8px;
+  --border-radius: 12px;
   --note-font-size: 19px;
   --front-font-size: 21px;
   --note-width: 500px;
@@ -19,11 +19,12 @@ body.card {
   font: var(--note-font-size)/1.45 Arial, sans-serif;
   color: var(--font-color);
   background: var(--background);
-  padding: .5rem;
 }
 
 .card.nightMode,
 .card.night_mode,
+.nightMode,
+.night_mode,
 .nightMode .card,
 .night_mode .card {
   --font-color: var(--dark-font-color);
@@ -87,6 +88,10 @@ body.card {
 
 .note.front > .body.front-content {
   padding-inline: calc(var(--note-padding) + 8px);
+}
+
+.note:is(.note-anki, .Material\:\:note-anki).front.question-card > .body.front-content {
+  padding-block-start: 0;
 }
 
 .note :is(ol, ul) {
