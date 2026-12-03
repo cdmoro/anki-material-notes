@@ -1,6 +1,26 @@
 (function initializeDemoLocales() {
 const dictionaries = {
     es: {
+        "Argentina": "Argentina",
+        "China": "China",
+        "Replay": "Reproducir de nuevo",
+        "Android replay button": "Botón de reproducción de Android",
+        "Ankiweb replay button": "Botón de reproducción de AnkiWeb",
+        "Copy HTML for {field}": "Copiar el HTML de {field}",
+        "Greek nouns": "Sustantivos griegos",
+        "[PRESENT SIMPLE] + [WILL/WON'T + VERB]": "[PRESENTE SIMPLE] + [WILL/WON'T + VERBO]",
+        "Mercury": "Mercurio",
+        "Mars": "Marte",
+        "Jupiter": "Júpiter",
+        "Earth": "Tierra",
+        "Saturn": "Saturno",
+        "Uranus": "Urano",
+        "Neptune": "Neptuno",
+        "Equisetaceae, sometimes called the horsetail family, is the only extant family of the order": "Las equisetáceas, conocidas como la familia de las colas de caballo, son la única familia que se conserva del orden",
+        ", with one surviving genus, Equisetum, which comprises about twenty species.": ", con un único género vivo, Equisetum, que comprende unas veinte especies.",
+        "Equisetaceae is the only surviving family of the Equisetales, a group with many fossils of large tree-like plants that possessed ribbed stems similar to modern horsetails.": "Las equisetáceas son la única familia viva de las equisetales, un grupo con numerosos fósiles de plantas de gran porte y aspecto arbóreo, con tallos acanalados como los de las colas de caballo actuales.",
+        "is the oldest known relative of": "es el pariente más antiguo conocido de",
+        "; it grew in the late Devonian, about 375 million years ago and is assigned to its own order.": ". Vivió a finales del Devónico, hace unos 375 millones de años, y se clasifica en un orden propio.",
         Appearance: "Apariencia", "Card appearance": "Tema de la tarjeta", "Demo controls": "Controles de la demo", "Preview controls": "Controles de vista previa", Preview: "Vista previa", Example: "Ejemplo", "All demos": "Todas las demos", "All interactive demos": "Todas las demos", Light: "Claro", Dark: "Oscuro", "Show answer": "Mostrar respuesta",
         "Center answers": "Centrar respuestas", "Card palette": "Paleta de tarjetas", "Card finish": "Acabado de tarjeta", Default: "Predeterminada",
         Colors: "Colores", "Country palettes": "Paletas de países", Base: "Básico", Filled: "Relleno",
@@ -89,6 +109,28 @@ const dictionaries = {
         "Couldn’t load the stylesheet. Try Download CSS.": "No se pudo cargar la hoja de estilos. Probá con Descargar CSS.",
     },
     pt: {
+        "Argentina": "Argentina",
+        "China": "China",
+        "Replay": "Reproduzir novamente",
+        "Android replay button": "Botão de reprodução do Android",
+        "Ankiweb replay button": "Botão de reprodução do AnkiWeb",
+        "Copy HTML for {field}": "Copiar o HTML de {field}",
+        "Greek nouns": "Substantivos gregos",
+        "Copy and paste the HTML for this field into Anki.": "Copie e cole no Anki o HTML deste campo.",
+        "[PRESENT SIMPLE] + [WILL/WON'T + VERB]": "[PRESENTE SIMPLES] + [WILL/WON'T + VERBO]",
+        "Venus": "Vênus",
+        "Mercury": "Mercúrio",
+        "Mars": "Marte",
+        "Jupiter": "Júpiter",
+        "Earth": "Terra",
+        "Saturn": "Saturno",
+        "Uranus": "Urano",
+        "Neptune": "Netuno",
+        "Equisetaceae, sometimes called the horsetail family, is the only extant family of the order": "As equisetáceas, conhecidas como a família das cavalinhas, são a única família viva da ordem",
+        ", with one surviving genus, Equisetum, which comprises about twenty species.": ", com um único gênero vivo, Equisetum, que reúne cerca de vinte espécies.",
+        "Equisetaceae is the only surviving family of the Equisetales, a group with many fossils of large tree-like plants that possessed ribbed stems similar to modern horsetails.": "As equisetáceas são a única família viva das equisetales, um grupo com numerosos fósseis de plantas de grande porte, semelhantes a árvores, com caules estriados como os das cavalinhas atuais.",
+        "is the oldest known relative of": "é o parente mais antigo conhecido de",
+        "; it grew in the late Devonian, about 375 million years ago and is assigned to its own order.": ". Viveu no final do Devoniano, há cerca de 375 milhões de anos, e é classificada em uma ordem própria.",
         Appearance: "Aparência", "Card appearance": "Tema do cartão", "Demo controls": "Controles da demonstração", "Preview controls": "Controles de pré-visualização", Preview: "Pré-visualização", Example: "Exemplo", "All demos": "Todas as demonstrações", "All interactive demos": "Todas as demonstrações", Light: "Claro", Dark: "Escuro", "Show answer": "Mostrar resposta",
         "Center answers": "Centralizar respostas", "Card palette": "Paleta dos cartões", "Card finish": "Acabamento do cartão", Default: "Padrão",
         Colors: "Cores", "Country palettes": "Paletas de países", Base: "Base", Filled: "Preenchido",
@@ -176,6 +218,24 @@ const dictionaries = {
         "Couldn’t load the stylesheet. Try Download CSS.": "Não foi possível carregar a folha de estilos. Tente usar Baixar CSS.",
     },
     fr: {
+        "Argentina": "Argentine",
+        "China": "Chine",
+        "France": "France",
+        "Replay": "Réécouter",
+        "Android replay button": "Bouton de lecture sur Android",
+        "Ankiweb replay button": "Bouton de lecture sur AnkiWeb",
+        "Copy HTML for {field}": "Copier le HTML du champ {field}",
+        "Greek nouns": "Noms grecs",
+        "[PRESENT SIMPLE] + [WILL/WON'T + VERB]": "[PRÉSENT SIMPLE] + [WILL/WON'T + VERBE]",
+        "Venus": "Vénus",
+        "Mercury": "Mercure",
+        "Earth": "Terre",
+        "Saturn": "Saturne",
+        "Equisetaceae, sometimes called the horsetail family, is the only extant family of the order": "Les Équisétacées, aussi appelées la famille des prêles, sont la seule famille encore vivante de l’ordre des",
+        ", with one surviving genus, Equisetum, which comprises about twenty species.": ", avec un seul genre vivant, Equisetum, qui comprend une vingtaine d’espèces.",
+        "Equisetaceae is the only surviving family of the Equisetales, a group with many fossils of large tree-like plants that possessed ribbed stems similar to modern horsetails.": "Les Équisétacées sont la seule famille encore vivante des Équisétales, un groupe dont de nombreux fossiles montrent de grandes plantes arborescentes aux tiges côtelées semblables à celles des prêles actuelles.",
+        "is the oldest known relative of": "est le plus ancien parent connu de",
+        "; it grew in the late Devonian, about 375 million years ago and is assigned to its own order.": ". Il vivait à la fin du Dévonien, il y a environ 375 millions d’années, et il est classé dans un ordre à part.",
         Appearance: "Apparence", "Card appearance": "Thème de la carte", "Demo controls": "Commandes de la démo", "Preview controls": "Commandes de prévisualisation", Preview: "Aperçu", Example: "Exemple", "All demos": "Toutes les démos", "All interactive demos": "Toutes les démos", Light: "Clair", Dark: "Sombre", "Show answer": "Afficher la réponse",
         "Center answers": "Centrer les réponses", "Card palette": "Palette de cartes", "Card finish": "Finition de la carte", Default: "Par défaut",
         Colors: "Couleurs", "Country palettes": "Palettes de pays", Base: "Base", Filled: "Plein",
@@ -278,21 +338,28 @@ if (dictionary) {
         const translated = dictionary[source];
         if (translated && !reverse.has(source)) node.nodeValue = leading + translated + trailing;
     };
-    const translateAttributes = root => {
-        root.querySelectorAll("[aria-label], [title], [label], option").forEach(element => {
-            for (const attribute of ["aria-label", "title", "label"]) {
-                const value = element.getAttribute(attribute);
-                if (dictionary[value] && !reverse.has(value)) element.setAttribute(attribute, dictionary[value]);
+    const attributes = ["aria-label", "title", "label", "alt"];
+    const translateAttributes = element => {
+        if (element.closest("pre, code, script, style")) return;
+        for (const attribute of attributes) {
+            const value = element.getAttribute(attribute);
+            const field = attribute === "aria-label" && /^Copy HTML for (.+)$/.exec(value ?? "")?.[1];
+            const translated = field
+                ? dictionary["Copy HTML for {field}"].replace("{field}", field)
+                : dictionary[value];
+            if (translated && translated !== value && !reverse.has(value)) {
+                element.setAttribute(attribute, translated);
             }
-            if (element.tagName === "OPTION" && dictionary[element.textContent.trim()]) {
-                element.textContent = dictionary[element.textContent.trim()];
-            }
-        });
+        }
     };
     const translateTree = root => {
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) translateText(walker.currentNode);
         translateAttributes(root);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (node.nodeType === Node.TEXT_NODE) translateText(node);
+            else translateAttributes(node);
+        }
     };
     translateTree(page);
     page.translateDemoTree = translateTree;
