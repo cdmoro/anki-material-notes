@@ -1,11 +1,49 @@
 # Cartes à choix multiple
 
-Le type de note accepte les questions à une ou plusieurs réponses, avec retour, sources et réglages par note grâce aux tags.
+Le type de note à choix multiple accepte les questions à une ou plusieurs bonnes réponses et utilise les styles de Material Notes. Il comprend des champs pour la question, 2 à 10 options, les bonnes réponses, une explication facultative et une source facultative. Choisissez une palette de couleur ou de pays et une finition de base, remplie ou avec contour. Prévisualisez ensuite votre carte en mode clair ou sombre.
 
-## Réglages disponibles
+Choisissez l’apparence **Anki** pour utiliser le thème natif. Elle conserve les boutons radio et les cases à cocher d’Anki, centre la question et le retour, utilise un séparateur sur toute la largeur et limite le contenu des réponses à 500 px. Le mélange, les libellés, les couleurs, les symboles et les dispositions sur une ou deux colonnes restent disponibles.
 
-Définissez de 2 à 10 options, mélangez leur ordre, choisissez des libellés et affichez-les sur une ou deux colonnes. Le verso indique les bonnes réponses, les erreurs et les bonnes réponses oubliées.
+## Fonctionnement de la carte
 
-La palette peut être vert/rouge, bleu/orange ou monochrome. Les symboles peuvent être masqués, afficher ✓ et ✕, ou utiliser les émojis 🥳 et 🤔. Les tags permettent de modifier chaque réglage pour une note.
+Anki affiche des boutons radio lorsqu’il y a une seule bonne réponse et des cases à cocher lorsqu’il y en a plusieurs. Vos choix restent visibles au verso. Le mode de retour détermine quels choix corrects, oubliés ou incorrects sont mis en évidence.
 
-Consultez la [référence des tags](/fr/multiple-choice-settings) ou essayez les [démos interactives](/fr/demos/).
+## Ajouter des options de réponse
+
+**Un même type de note peut servir à des questions comportant un nombre différent d’options.** Renseignez toujours **Option A** et **Option B**. Laissez vides les champs d’option inutilisés. Anki affiche un bloc conditionnel comme <code v-pre>{{#Option E}}…{{/Option E}}</code> seulement si le champ contient du texte. Une note à deux options affiche donc deux lignes, même si son type comporte dix champs d’option.
+
+**Avec l’extension**, ouvrez **Outils → Material Notes…**, sélectionnez le type de note, puis cliquez sur **Edit settings…**. Augmentez **Number of options** et enregistrez. L’extension ajoute les champs et met à jour le modèle, jusqu’à dix options.
+
+**Pour ajouter une option manuellement**, suivez ces étapes. L’exemple ajoute **Option E** à un type de note à quatre options.
+
+1. Dans Anki Desktop, ouvrez une note de ce type, puis choisissez **Champs… → Ajouter**. Nommez le champ `Option E`.
+2. Ouvrez **Cartes… → Modèle du recto** et ajoutez le bloc suivant après la dernière option, à l’intérieur de la liste `<ol>`.
+
+   ```html
+   {{#Option E}}<li data-choice="E">{{Option E}}</li>{{/Option E}}
+   ```
+
+3. Enregistrez le modèle. Renseignez **Option E** sur les notes qui en ont besoin. Pour en faire une bonne réponse, ajoutez `E` à **Correct Answers**, par exemple `A,E`. Prévisualisez une note à cinq options et une note à deux options.
+
+Répétez ce bloc pour chaque nouveau champ. Utilisez une lettre unique et reportez-la dans `data-choice`. Au-delà de dix options, utilisez les lettres **K** à **Z** et saisissez-les dans **Correct Answers**. Les réponses numériques vont de **1 à 10**. Au-delà de **Z**, il faut modifier les scripts du recto et du verso.
+
+Si vous ajoutez des options à un type de note géré par l’extension, gardez une copie de votre modèle personnalisé. Si vous acceptez le remplacement du modèle depuis l’extension, vous risquez de perdre les lignes ajoutées.
+
+## Choisir les réglages par défaut
+
+Lors de la création ou de la modification d’un type de note, vous pouvez définir les réglages suivants.
+
+- Ordre fixe ou mélange des options.
+- Disposition sur une ou deux colonnes.
+- Libellés avec des lettres, des chiffres ou d’autres systèmes de numération.
+- Mode de retour sur les réponses.
+- Palette vert et rouge, bleu et orange ou monochrome.
+- Symboles facultatifs ✓ et ✕ ou émojis 🥳 et 🤔.
+- Son facultatif à l’affichage de la réponse.
+La palette monochrome distingue les bonnes réponses des erreurs par des contours continus et pointillés. Vous pouvez également choisir le bleu et l’orange. Les tags Anki permettent de modifier chacun de ces réglages pour une note donnée.
+
+Consultez la [référence des tags du choix multiple](./multiple-choice-settings) pour connaître les valeurs acceptées, les réglages par défaut et des exemples. Les réglages sont enregistrés dans le modèle. Vous pouvez les modifier dans **Cartes… → Modèle du recto** sans l’extension.
+
+## Utiliser la démo web sans l’extension
+
+La [démo du choix multiple](./demos/multiple-choice) permet de choisir les réglages par défaut et de copier les modèles et la feuille de style dans Anki. Les cartes copiées fonctionnent sans l’extension et acceptent toujours les réglages par note au moyen de tags.
