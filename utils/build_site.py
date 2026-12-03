@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def copy_demo_assets():
     output = ROOT / "site" / "public"
     output.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / "src" / "assets" / "favicon.ico", output / "favicon.ico")
     shutil.copy2(ROOT / "docs" / "multiple-choice-settings.md", ROOT / "site" / "multiple-choice-settings.md")
     for name in ("src", "models"):
         shutil.rmtree(output / name, ignore_errors=True)

@@ -1,15 +1,12 @@
 PYTHON ?= python3
 
-.PHONY: build-css build-card build-addon test
+.PHONY: build-css build-addon test
 
 build-css:
 	$(PYTHON) utils/build_css.py
 
-build-card: build-css
-	$(PYTHON) utils/package.py card
-
 build-addon: build-css
-	$(PYTHON) utils/package.py addon
+	$(PYTHON) utils/package.py
 
 test:
 	$(PYTHON) -m unittest discover -s tests
