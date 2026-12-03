@@ -1,4 +1,4 @@
-name: Build Material Notes
+name: Build and release the add-on
 
 on:
   pull_request:
@@ -16,12 +16,15 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.release_version.outputs.version }}
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
 
       - name: Check the release version
+        id: release_version
         if: github.ref_type == 'tag' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         run: |
           version=$(python3 -c 'import json; print(json.load(open("manifest.json"))["version"])')
@@ -29,25 +32,21 @@ jobs:
             echo "::error::Tag $GITHUB_REF_NAME must match manifest.json version $version"
             exit 1
           fi
-          if [[ "$GITHUB_REF_TYPE" == "branch" && "$GITHUB_REF_NAME" == "main" ]]; then
-            echo "version=$version" >> "$GITHUB_OUTPUT"
-          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Run tests
         run: make test
 
-      - name: Build the card and add-on packages
-        run: make build-card build-addon
+      - name: Build the add-on
+        run: make build-addon
 
-      - name: Upload build files
+      - name: Upload the add-on
         uses: actions/upload-artifact@v4
         with:
-          name: material-notes-packages
+          name: material-notes-addon
           if-no-files-found: error
           overwrite: true
-          path: |
-            dist/material-notes-card.zip
-            dist/material-notes.ankiaddon
+          path: dist/material-notes.ankiaddon
 
   release:
     if: github.ref_type == 'tag' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
@@ -56,20 +55,19 @@ jobs:
     permissions:
       contents: write
     steps:
-      - name: Download build files
+      - name: Download the add-on
         uses: actions/download-artifact@v4
         with:
-          name: material-notes-packages
+          name: material-notes-addon
+          path: dist
 
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
         run: |
-          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
-            tag="$GITHUB_REF_NAME"
-          else
-            version=$(python3 -c 'import json; print(json.load(open("manifest.json"))["version"])')
-            tag="v$version"
+          tag="v$RELEASE_VERSION"
+          if [[ "$GITHUB_REF_TYPE" != "tag" ]]; then
             if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
               echo "Release $tag already exists; skipping duplicate publication."
               exit 0
@@ -79,7 +77,5 @@ jobs:
                 -f "ref=refs/tags/$tag" -f "sha=$GITHUB_SHA"
             fi
           fi
-          package="dist/material-notes-card-${tag}.zip"
-          mv dist/material-notes-card.zip "$package"
           gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes \
-            "$package" dist/material-notes.ankiaddon
+            dist/material-notes.ankiaddon
