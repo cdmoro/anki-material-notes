@@ -171,8 +171,8 @@ body.card {
 .note:is(.note-pink-base, .Material\:\:note-pink-base),
 .note:is(.note-pink-filled, .Material\:\:note-pink-filled),
 .note:is(.note-pink-outlined, .Material\:\:note-pink-outlined) {
-  --palette-light: #e91e63;
-  --palette-dark: #f06292;
+  --palette-light: #ec407a;
+  --palette-dark: #f48fb1;
   --fill-light: #f9e1ed;
   --fill-dark: #4a2b3e;
   --front-light: #d81b60;
@@ -1410,6 +1410,8 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
 }
 
 .note:is(.note-anki, .Material\:\:note-anki) :is(.mc-feedback-symbol, .mc2-feedback-symbol) {
+  --mc-feedback-cross-shape: polygon(0 9%, 9% 0, 50% 41%, 91% 0, 100% 9%, 59% 50%, 100% 91%, 91% 100%, 50% 59%, 9% 100%, 0 91%, 41% 50%);
+  --mc-feedback-check-shape: polygon(3% 44%, 11% 34%, 37% 72%, 90% 3%, 98% 14%, 37% 93%);
   inset-inline-end: .3em;
 }
 
@@ -1460,7 +1462,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   width: .7em;
   height: .7em;
   background: currentColor;
-  clip-path: polygon(0 15%, 15% 0, 50% 35%, 85% 0, 100% 15%, 65% 50%, 100% 85%, 85% 100%, 50% 65%, 15% 100%, 0 85%, 35% 50%);
+  clip-path: var(--mc-feedback-cross-shape, polygon(0 15%, 15% 0, 50% 35%, 85% 0, 100% 15%, 65% 50%, 100% 85%, 85% 100%, 50% 65%, 15% 100%, 0 85%, 35% 50%));
   content: "";
 }
 
@@ -1472,7 +1474,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   width: .85em;
   height: .65em;
   background: currentColor;
-  clip-path: polygon(0 47%, 13% 31%, 37% 65%, 87% 0, 100% 17%, 37% 100%);
+  clip-path: var(--mc-feedback-check-shape, polygon(0 47%, 13% 31%, 37% 65%, 87% 0, 100% 17%, 37% 100%));
   content: "";
 }
 

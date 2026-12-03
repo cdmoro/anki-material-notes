@@ -3,6 +3,7 @@ __pycache__/
 /dist/
 /node_modules/
 /site/public/
+/site/.vitepress/cache/
 /site/.vitepress/dist/
 /site/multiple-choice-settings.md
 /public/
