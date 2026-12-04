@@ -1,8 +1,62 @@
 # Material Notes for Anki
 
-An Anki add-on and a set of copyable templates for Basic and interactive Multiple Choice cards. Create single- or multiple-answer questions with configurable shuffling and feedback, and choose from Material palettes or an Anki appearance for Multiple Choice.
+Create Basic cards and interactive Multiple Choice cards for Anki Desktop. Use the add-on to create and edit note types, or copy the templates from the web demo and use them on their own.
 
-[Documentation](https://anki-material-notes.netlify.app/) · [Interactive demos](https://anki-material-notes.netlify.app/demos/) · [Downloads](https://github.com/cdmoro/anki-material-notes/releases)
+[Try Multiple Choice](https://anki-material-notes.netlify.app/demos/multiple-choice) · [Documentation](https://anki-material-notes.netlify.app/) · [Downloads](https://github.com/cdmoro/anki-material-notes/releases)
+
+![Multiple Choice answer card in two columns with green and red feedback in light and dark mode](docs/screenshots/mc-cover-light-dark.png)
+
+## Multiple Choice
+
+- **Build quizzes with one or several correct answers.** Set up 2–10 option fields with the add-on. Leave unused fields blank to show a different number of choices on each card.
+- **Change the order and layout.** Shuffle the choices on each review and arrange them in one or two columns.
+- **Choose option labels.** Use letters (A–D), numbers (1–4), Roman numerals, or another supported writing system. You can also hide labels.
+- **Make feedback easy to distinguish.** Use green/red, blue/orange, or monochrome outlines. Show ✓ and ✕ or emojis, and optionally play a sound when the answer is revealed.
+- **Choose from 30 appearances.** Pick a Material palette, a country flag, one of six Ribbon patterns, or Anki’s native look.
+- **Mix settings within one note type.** Set defaults in the add-on or the front template, then override any Multiple Choice behavior setting on an individual note with tags.
+
+<details>
+<summary>See more screenshots</summary>
+
+### Single and multiple answers
+
+| One correct answer | Several correct answers |
+| --- | --- |
+| ![Question with radio buttons and one selected option](docs/screenshots/mc-selection-single.png) | ![Question with checkboxes and two selected options](docs/screenshots/mc-theme-pink-outlined.png) |
+
+### Option labels
+
+| Letters (A–D) | Numbers (1–4) |
+| --- | --- |
+| ![The same question with the options labeled A through D](docs/screenshots/mc-labels-letters.jpg) | ![The same question with the options numbered 1 through 4](docs/screenshots/mc-labels-numbers.jpg) |
+
+### Feedback palettes
+
+| Green / red | Blue / orange | Monochrome |
+| --- | --- | --- |
+| ![Correct answer in green and wrong selection in red](docs/screenshots/mc-feedback-green-red.png) | ![Correct answer in blue and wrong selection in orange](docs/screenshots/mc-feedback-blue-orange.png) | ![Correct answer with a solid outline and wrong selection with a dashed outline](docs/screenshots/mc-feedback-monochrome.png) |
+
+### Emoji feedback
+
+![Answer card in dark mode with emojis marking the correct answer and the wrong selection](docs/screenshots/mc-feedback-emoji.png)
+
+### Material finishes
+
+Try Base, Filled, Outlined, and Ribbon in the [interactive demo](https://anki-material-notes.netlify.app/demos/multiple-choice).
+
+| Pink · Base | Pink · Filled | Pink · Outlined |
+| --- | --- | --- |
+| ![Question with the Pink Base finish](docs/screenshots/mc-theme-pink-base.png) | ![Question with the Pink Filled finish](docs/screenshots/mc-theme-pink-filled.png) | ![Question with the Pink Outlined finish](docs/screenshots/mc-theme-pink-outlined.png) |
+
+### More appearances
+
+| United Kingdom | Anki |
+| --- | --- |
+| ![Question with the United Kingdom flag palette](docs/screenshots/mc-theme-uk.png) | ![Question with the Anki appearance](docs/screenshots/mc-theme-anki.png) |
+
+Open the two-column example in [light mode](docs/screenshots/mc-layout-two-columns.png) or [dark mode](docs/screenshots/mc-layout-two-columns-dark.png).
+
+</details>
 
 ## Get started
 

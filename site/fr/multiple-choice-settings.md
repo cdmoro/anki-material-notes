@@ -1,23 +1,163 @@
 # Réglages du choix multiple avec des tags
 
-Configurez les cartes avec les tags Anki habituels, sans ajouter de champs aux notes. Ajoutez ou retirez les tags dans le champ **Tags**. Chaque famille accepte un tag valide par note.
+Les tags Anki permettent de régler le mélange, la disposition, les libellés et le retour sur les réponses pour chaque note. Ajoutez-les ou retirez-les dans le champ **Tags**. Ils s’appliquent à toutes les cartes de la note.
 
-| Réglage | Tags | Résultat |
+Lors de la création ou de la modification d’un type de note à choix multiple, choisissez **Anki** pour utiliser la typographie, le fond, les boutons radio et les cases à cocher natifs. Ce thème conserve la sélection d’une ou plusieurs réponses, le mélange, les libellés, l’explication, la source, les palettes et symboles de retour, ainsi que la disposition sur une ou deux colonnes. Le séparateur occupe toute la largeur de la carte. Les options et le contenu qui les suit sont centrés sur 500 px au maximum.
+
+Les modèles lisent <code v-pre>{{Tags}}</code> indépendamment de la classe `.note`. Les tags de réglage fonctionnent même lorsque vous copiez un modèle à style fixe depuis la démo. Si <code v-pre>{{Tags}}</code> figure aussi dans la liste de classes, le script retire les doublons avant de traiter les tags.
+
+## Tags disponibles
+
+Utilisez au maximum un tag valide par catégorie pour chaque note.
+
+### Mélange des options
+
+| Tag | Description | Résultat |
 | --- | --- | --- |
-| Mélange | `note-shuffle-options-1`, `note-shuffle-options-2` | Conserver l’ordre ou mélanger les options. |
-| Colonnes | `note-layout-1`, `note-layout-2` | Afficher une ou deux colonnes. |
-| Libellés | `note-label-option-upper-alpha`, `note-label-option-decimal`, `note-label-option-none` | Lettres, nombres ou aucun libellé. |
-| Numération géorgienne | `note-label-option-georgian` | ა, ბ, გ… |
-| Numération arménienne | `note-label-option-armenian` | Ա, Բ, Գ… |
-| Numération hébraïque | `note-label-option-hebrew` | <bdi dir="rtl">א, ב, ג…</bdi> |
-| Numération japonaise | `note-label-option-japanese-informal` | 一、二、三… |
-| Retour | `note-answer-feedback-1`, `-2`, `-3` | Réponses justes et erreurs, toutes les options ou bonnes réponses oubliées. |
-| Palette | `note-feedback-palette-green-red`, `-blue-orange`, `-monochrome` | Couleurs des réponses. |
-| Symboles | `note-feedback-symbols-1`, `-2`, `-3` | Aucun, ✓/✕ ou 🥳/🤔. |
-| Son | `note-sound-feedback-1`, `-2` | Désactivé (par défaut) ou son synthétisé à l’affichage du verso. <FeedbackSoundPreview correct-label="Écouter le son de réussite" incorrect-label="Écouter le son d’erreur" /> |
+| `note-shuffle-options-1` | Conserve l’ordre d’origine des options. | A-B-C-D |
+| `note-shuffle-options-2` | Mélange les options à chaque présentation. Si la carte revient immédiatement, l’ordre précédent est évité. Le verso reprend l’ordre du recto. | C-D-B-A |
 
-Respectez l’orthographe exacte des tags. Plusieurs tags valides pour le même réglage rétablissent la valeur par défaut du type de note. Les tags d’apparence, comme `note-pink-outlined`, peuvent être combinés aux tags de configuration.
+### Disposition des options
 
-Le son est joué une fois si au moins une option est sélectionnée. La réponse est correcte uniquement si la sélection correspond exactement à toutes les bonnes réponses ; sans sélection, aucun son n’est joué. Web Audio API est utilisé et la lecture peut être bloquée par AnkiMobile, AnkiDroid ou le navigateur ; ces erreurs n’affectent pas la révision. Dans nos essais avec AnkiMobile, le son n’a été confirmé qu’avec le bouton de silencieux de l’iPhone désactivé. **Autoplay in Silent Mode** et **Always Duck Background** peuvent ne pas s’appliquer aux sons Web Audio ; leur activation n’a pas rétabli le son lors de nos essais. Consultez les [préférences d’AnkiMobile](https://docs.ankimobile.net/preferences.html).
+| Tag | Description | Résultat |
+| --- | --- | --- |
+| `note-layout-1` | Affiche les options sur une colonne. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-layout-2` | Affiche les options sur deux colonnes. | <span class="feedback-preview feedback-preview-layout-2" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
 
-Dans **Correct Answers**, saisissez des lettres (`A C` ou `A,C`) ou des nombres (`1 3`) ; le nombre 1 correspond à Option A. Consultez le guide des [choix multiples](/fr/multiple-choice) et les [démos](/fr/demos/).
+### Libellés des options
+
+| Tag | Description |
+| --- | --- |
+| `note-label-option-upper-alpha` | Lettres majuscules (A, B, C…). |
+| `note-label-option-decimal` | Nombres décimaux (1, 2, 3…). |
+| `note-label-option-arabic-indic` | Chiffres arabo-indiens (١، ٢، ٣…). |
+| `note-label-option-lower-roman` | Chiffres romains en minuscules (i, ii, iii…). |
+| `note-label-option-lower-greek` | Lettres grecques minuscules (α, β, γ…). |
+| `note-label-option-georgian` | Chiffres géorgiens (ა, ბ, გ…). |
+| `note-label-option-armenian` | Chiffres arméniens (Ա, Բ, Գ…). |
+| `note-label-option-cjk-ideographic` | Chiffres chinois traditionnels informels (一、二、三…). |
+| `note-label-option-hebrew` | Chiffres hébraïques (<bdi dir="rtl">א, ב, ג…</bdi>). |
+| `note-label-option-japanese-informal` | Chiffres japonais (一、二、三…). |
+| `note-label-option-none` | Aucun libellé. |
+
+Les nouveaux types de notes masquent les libellés par défaut. Ajoutez `note-label-option-upper-alpha` ou un autre tag de libellé pour les afficher, ou modifiez **Option labels** dans l’extension. Les types existants conservent le réglage enregistré. Choisissez **None** dans **Edit settings…** pour masquer leurs libellés.
+
+### Retour sur les réponses
+
+Chaque aperçu montre quatre options. **A** et **B** sont correctes, et **C** et **D** sont incorrectes. Vous avez sélectionné **A** et **C**. Les cercles pleins indiquent les options sélectionnées et les cercles vides, les options laissées de côté.
+
+| Tag | Description | Résultat |
+| --- | --- | --- |
+| `note-answer-feedback-1` | Met toutes les bonnes réponses en vert et les erreurs sélectionnées en rouge. **A** est en vert, car c’est une bonne réponse. Ce mode s’applique par défaut aux nouveaux types de notes. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-answer-feedback-2` | Met toutes les bonnes réponses en vert et toutes les mauvaises réponses en rouge, quelle que soit la sélection. | <span class="feedback-preview" data-mode="2" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-answer-feedback-3` | Met les bonnes réponses oubliées en vert et les erreurs sélectionnées en rouge. **A** reste neutre, car vous l’avez sélectionnée à juste titre. | <span class="feedback-preview" data-mode="3" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+
+### Palette de retour
+
+Les aperçus reprennent le mode par défaut et les mêmes options et sélections que ci-dessus.
+
+| Tag | Description | Résultat |
+| --- | --- | --- |
+| `note-feedback-palette-green-red` | Vert pour les bonnes réponses et rouge pour les mauvaises. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-feedback-palette-blue-orange` | Bleu pour les bonnes réponses et orange pour les mauvaises. | <span class="feedback-preview" data-mode="1" data-palette="blue-orange" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-feedback-palette-monochrome` | Contour continu pour les bonnes réponses et discontinu pour les mauvaises. | <span class="feedback-preview" data-mode="1" data-palette="monochrome" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+
+### Symboles de retour
+
+| Tag | Description |
+| --- | --- |
+| `note-feedback-symbols-1` | Masque les symboles (par défaut). |
+| `note-feedback-symbols-2` | Affiche ✓ et ✕ sur les options mises en évidence. |
+| `note-feedback-symbols-3` | Affiche 🥳 sur les bonnes réponses mises en évidence et 🤔 sur les mauvaises mises en évidence. |
+
+### Son de réponse
+
+| Tag | Description | Exemple |
+| --- | --- | --- |
+| `note-sound-feedback-1` | Désactive le son de réponse (par défaut). | Silence |
+| `note-sound-feedback-2` | Joue un bref son de synthèse à l’affichage du verso d’une carte à laquelle vous avez répondu. | <FeedbackSoundPreview correct-label="Écouter le son de réussite" incorrect-label="Écouter le son d’erreur" /> |
+
+Les tags qui se terminent par `-1` sélectionnent explicitement le premier comportement pour le mélange, la disposition, le retour, les symboles et le son. Par exemple, `note-layout-1` impose une colonne à un type de note réglé sur deux colonnes. Les tags de libellé portent des noms descriptifs.
+
+## Fonctionnement du retour sur les réponses
+
+Vos choix restent visibles au verso grâce aux boutons radio ou aux cases à cocher. Le mode de retour détermine les options mises en évidence. Le tableau utilise la palette vert et rouge par défaut.
+
+| Option au verso | Bonnes réponses et choix incorrects | Toutes les options correctes et incorrectes | Bonnes réponses oubliées et choix incorrects |
+| --- | --- | --- | --- |
+| Correcte et sélectionnée | Vert | Vert | Neutre |
+| Correcte et non sélectionnée | Vert | Vert | Vert |
+| Incorrecte et sélectionnée | Rouge | Rouge | Rouge |
+| Incorrecte et non sélectionnée | Neutre | Rouge | Neutre |
+
+Si **A** et **C** sont correctes et que vous sélectionnez **A** et **B**, le mode par défaut affiche **A** en vert et **B** en rouge, toutes deux cochées. **C** s’affiche en vert avec la case vide et **D** reste neutre. Les mêmes règles s’appliquent aux cartes à réponse unique.
+
+L’extension utilise ce mode pour les nouveaux types de notes, sauf si vous avez enregistré une autre préférence de création. Les types existants conservent leur réglage lors de la mise à jour des modèles. Vous pouvez le modifier via **Edit settings…** ou le remplacer sur une note précise avec un tag.
+
+## Fonctionnement des palettes et des symboles
+
+La palette modifie la mise en évidence en mode clair et sombre. Elle fonctionne avec les trois modes de retour et les deux dispositions.
+
+| Palette | Mise en évidence d’une bonne réponse | Mise en évidence d’une mauvaise réponse |
+| --- | --- | --- |
+| **Vert et rouge** (par défaut) | Fond vert | Fond rouge |
+| **Bleu et orange** | Fond bleu | Fond orange |
+| **Monochrome** | Fond gris à contour continu | Fond gris à contour discontinu |
+
+Le bleu et l’orange peuvent être plus faciles à distinguer en cas de daltonisme rouge-vert. Les contours de la palette monochrome indiquent le résultat en niveaux de gris, même lorsque les symboles sont désactivés. Les options neutres n’ont pas de contour de retour.
+
+**Feedback symbols** est réglé sur **None** par défaut et fonctionne avec toutes les palettes. Choisissez **✓ et ✕** ou les émojis **🥳 et 🤔** pour marquer les options mises en évidence. Le bouton radio ou la case à cocher indique toujours votre sélection. Sur une colonne, le symbole se place en fin de première ligne et les deux faces lui réservent de la place pour conserver les retours à la ligne. Sur deux colonnes, il apparaît dans le coin supérieur opposé au contrôle de sélection, avec le contenu centré.
+
+Définissez ces réglages à la création d’un type de note ou via **Outils → Material Notes… → Edit settings…**. La fenêtre de création mémorise vos derniers choix. Pour utiliser les tags de réglage sur un ancien type géré par l’extension, mettez d’abord à jour ses modèles et sa feuille de style depuis l’extension. Si vous les avez installés manuellement, copiez les deux faces et la feuille de style depuis la démo. Les réglages fonctionnent avec un style fixe ou un style par tags.
+
+## Réglages par défaut et tags invalides
+
+Ouvrez **Cartes… → Modèle du recto** pour modifier les réglages du type de note. L’objet JSON placé en haut s’applique aux deux faces. Placez les noms de propriétés et les valeurs textuelles entre guillemets doubles et omettez la virgule après la dernière propriété. Vous pouvez aussi passer par **Outils → Material Notes… → Edit settings…**.
+
+| Propriété | Valeur par défaut | Valeurs acceptées |
+| --- | --- | --- |
+| `shuffleOptions` | `false` | `true` mélange les options et `false` conserve leur ordre. |
+| `optionLabels` | `"none"` | Utilisez le suffixe d’un tag `note-label-option-…`, par exemple `"upper-alpha"` pour les lettres ou `"decimal"` pour les chiffres. |
+| `optionLayout` | `1` | `1` ou `2` colonnes. |
+| `answerFeedback` | `"correct-and-errors"` | `1`, `2` ou `3` (ou `"correct-and-errors"`, `"all"` ou `"mistakes"`), selon les tags de retour 1, 2 et 3. |
+| `feedbackPalette` | `"green-red"` | `1`, `2` ou `3` (ou `"green-red"`, `"blue-orange"` ou `"monochrome"`), selon la palette. |
+| `feedbackSymbols` | `"none"` | `"none"`, `"symbols"` ou `"emoji"`. L’ancienne valeur booléenne `showFeedbackSymbols` reste prise en charge sur les modèles existants. |
+| `soundFeedback` | `0` | `0` (désactivé) ou `1` (activé). |
+
+Lorsque vous copiez le modèle du recto, la démo remplit cet objet à partir du panneau **Réglages du choix multiple**. Chaque tag valide remplace indépendamment la valeur par défaut du réglage correspondant.
+
+Le son utilise l’API Web Audio et se joue une fois à l’affichage du verso quand au moins une option est sélectionnée. Votre sélection doit correspondre exactement aux bonnes réponses. Une réponse partielle compte comme une erreur. Sans sélection, la carte reste silencieuse. Si le client bloque le son de synthèse, la révision peut se poursuivre.
+
+Dans nos essais avec AnkiMobile, le son n’a été confirmé qu’avec le bouton de silencieux de l’iPhone désactivé. **Autoplay in Silent Mode** et **Always Duck Background** peuvent ne pas s’appliquer aux sons Web Audio ; leur activation n’a pas rétabli le son lors de nos essais. Consultez les [préférences d’AnkiMobile](https://docs.ankimobile.net/preferences.html).
+
+Si une valeur est manquante ou non prise en charge, la carte utilise la valeur par défaut du tableau pour ce réglage. Par exemple, `"optionLayout": 3` rétablit une colonne. Si l’objet JSON contient une erreur de syntaxe, toutes les valeurs du tableau s’appliquent. Les tags valides gardent la priorité.
+
+Respectez l’orthographe exacte des tags ci-dessus. Les valeurs non prises en charge, comme `note-layout-3` et `note-answer-feedback-234523`, sont ignorées. Plusieurs tags valides pour un même réglage rétablissent la valeur du type de note. L’ordre des tags n’a pas d’effet et les tags valides des autres catégories restent actifs.
+
+Les cartes réservent les préfixes `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-` et `note-sound-feedback-`. Le modèle exclut ces tags des classes CSS, même si la valeur est incorrecte. Vous pouvez les associer à des tags de style comme `note-pink-outlined` et `note-centered` et utiliser le préfixe facultatif `Material::`.
+
+## Exemples
+
+| Tags de la note | Résultat |
+| --- | --- |
+| *(aucun tag de réglage)* | Utilise les réglages du type de note. |
+| `note-shuffle-options-2 note-layout-2` | Mélange les options et les affiche sur deux colonnes. Les libellés et le retour suivent les réglages du type de note. |
+| `note-label-option-none note-answer-feedback-3` | Masque les libellés et met en évidence les bonnes réponses oubliées et les choix incorrects. |
+| `note-pink-outlined note-centered note-layout-1` | Applique un contour rose, centre le contenu et affiche une colonne. |
+| `note-feedback-palette-blue-orange note-feedback-symbols-2` | Utilise les couleurs bleu et orange avec des symboles au verso. |
+| `note-sound-feedback-2` | Joue un son de synthèse à l’affichage de la réponse. |
+| `Material::note-feedback-palette-monochrome note-feedback-symbols-1` | Affiche des contours continus et discontinus avec les symboles masqués. |
+| `note-layout-1 note-layout-2` | Utilise la disposition par défaut, car deux tags de disposition sont valides. |
+
+Les tags appartiennent à la note et s’appliquent à toutes ses cartes, y compris les cartes directes et inversées. Pour régler ces cartes séparément, utilisez des notes ou des modèles distincts.
+
+## Champs du choix multiple
+
+Les tags remplacent les anciens champs `Shuffle Options` et `Option Layout`. Les champs ci-dessous contiennent les données de la carte.
+
+- `Question`
+- `Option A` et `Option B` (obligatoires), avec des options supplémentaires jusqu’à `Option J`.
+- `Correct Answers` (nécessaire pour corriger les réponses).
+- `Explanation` et `Source` (facultatifs).
+
+Dans **Correct Answers**, saisissez des lettres (`A C` ou `A,C`) ou des numéros d’option (`1 3`), séparés par des espaces, des virgules ou les deux. Le numéro 1 correspond à Option A. Le mélange conserve la correspondance avec les champs d’origine, même si des champs facultatifs sont vides.

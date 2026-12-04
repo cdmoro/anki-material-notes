@@ -2,6 +2,8 @@
 
 Style tags are ordinary Anki tags that Material Notes uses to set a note’s color and finish. A single note type can have a pink outlined note and a blue filled note. The finish controls how the color is used. **Base** uses the palette as an accent, **Filled** tints the card, and **Outlined** gives the card a border.
 
+**Ribbon** moves the Base header color to a thin stripe at the top and uses a neutral card background in light and dark mode. Country palettes keep their flag stripe. Ribbon uses the default palette’s text color in each mode and keeps the selected palette’s accents. The default palette offers Base, Filled, and Outlined. For example, use `Material::note-blue-ribbon`.
+
 ## Choose how to apply styles
 
 | Style application | Where to set the appearance | What it applies to |
@@ -50,34 +52,47 @@ Tags belong to the note, so style tags affect all cards generated from it, inclu
 
 ## Available palette tags
 
-The Base aliases produce the same result as the corresponding Base tags. A dash indicates an unavailable tag. The default Base appearance applies with no palette tag. Country palettes add a flag-inspired stripe to the front. Inverted uses a black question header in light mode and a white question header in dark mode; all three finishes are available.
+The Base aliases produce the same result as the corresponding Base tags. A dash indicates an unavailable tag. The default Base appearance applies with no palette tag. Country palettes add a flag-inspired stripe to the front. Inverted uses black in light mode and white in dark mode for the Base header and the Ribbon stripe.
 
 <!-- BEGIN STYLE TAG CATALOG -->
 
-| Palette | Base | Filled | Outlined | Base alias |
-| --- | --- | --- | --- | --- |
-| Default | — | `note-base-filled` | `note-base-outlined` | — |
-| Blue | `note-blue-base` | `note-blue-filled` | `note-blue-outlined` | `note-blue` |
-| Brown | `note-brown-base` | `note-brown-filled` | `note-brown-outlined` | `note-brown` |
-| Green | `note-green-base` | `note-green-filled` | `note-green-outlined` | `note-green` |
-| Indigo | `note-indigo-base` | `note-indigo-filled` | `note-indigo-outlined` | `note-indigo` |
-| Inverted | `note-inverted-base` | `note-inverted-filled` | `note-inverted-outlined` | `note-inverted` |
-| Lime | `note-lime-base` | `note-lime-filled` | `note-lime-outlined` | `note-lime` |
-| Orange | `note-orange-base` | `note-orange-filled` | `note-orange-outlined` | `note-orange` |
-| Pink | `note-pink-base` | `note-pink-filled` | `note-pink-outlined` | `note-pink` |
-| Purple | `note-purple-base` | `note-purple-filled` | `note-purple-outlined` | `note-purple` |
-| Red | `note-red-base` | `note-red-filled` | `note-red-outlined` | `note-red` |
-| Teal | `note-teal-base` | `note-teal-filled` | `note-teal-outlined` | `note-teal` |
-| Argentina | `note-flag-argentina-base` | `note-flag-argentina-filled` | `note-flag-argentina-outlined` | `note-flag-argentina` |
-| Brazil | `note-flag-brazil-base` | `note-flag-brazil-filled` | `note-flag-brazil-outlined` | `note-flag-brazil` |
-| China | `note-flag-china-base` | `note-flag-china-filled` | `note-flag-china-outlined` | `note-flag-china` |
-| France | `note-flag-france-base` | `note-flag-france-filled` | `note-flag-france-outlined` | `note-flag-france` |
-| Germany | `note-flag-germany-base` | `note-flag-germany-filled` | `note-flag-germany-outlined` | `note-flag-germany` |
-| Greece | `note-flag-greece-base` | `note-flag-greece-filled` | `note-flag-greece-outlined` | `note-flag-greece` |
-| Italy | `note-flag-italy-base` | `note-flag-italy-filled` | `note-flag-italy-outlined` | `note-flag-italy` |
-| Japan | `note-flag-japan-base` | `note-flag-japan-filled` | `note-flag-japan-outlined` | `note-flag-japan` |
-| Mexico | `note-flag-mexico-base` | `note-flag-mexico-filled` | `note-flag-mexico-outlined` | `note-flag-mexico` |
-| United Kingdom | `note-flag-uk-base` | `note-flag-uk-filled` | `note-flag-uk-outlined` | `note-flag-uk` |
-| USA | `note-flag-usa-base` | `note-flag-usa-filled` | `note-flag-usa-outlined` | `note-flag-usa` |
+| Palette | Base | Filled | Outlined | Ribbon | Base alias |
+| --- | --- | --- | --- | --- | --- |
+| Default | — | `note-base-filled` | `note-base-outlined` | — | — |
+| Blue | `note-blue-base` | `note-blue-filled` | `note-blue-outlined` | `note-blue-ribbon` | `note-blue` |
+| Brown | `note-brown-base` | `note-brown-filled` | `note-brown-outlined` | `note-brown-ribbon` | `note-brown` |
+| Green | `note-green-base` | `note-green-filled` | `note-green-outlined` | `note-green-ribbon` | `note-green` |
+| Indigo | `note-indigo-base` | `note-indigo-filled` | `note-indigo-outlined` | `note-indigo-ribbon` | `note-indigo` |
+| Inverted | `note-inverted-base` | `note-inverted-filled` | `note-inverted-outlined` | `note-inverted-ribbon` | `note-inverted` |
+| Lime | `note-lime-base` | `note-lime-filled` | `note-lime-outlined` | `note-lime-ribbon` | `note-lime` |
+| Orange | `note-orange-base` | `note-orange-filled` | `note-orange-outlined` | `note-orange-ribbon` | `note-orange` |
+| Pink | `note-pink-base` | `note-pink-filled` | `note-pink-outlined` | `note-pink-ribbon` | `note-pink` |
+| Purple | `note-purple-base` | `note-purple-filled` | `note-purple-outlined` | `note-purple-ribbon` | `note-purple` |
+| Red | `note-red-base` | `note-red-filled` | `note-red-outlined` | `note-red-ribbon` | `note-red` |
+| Teal | `note-teal-base` | `note-teal-filled` | `note-teal-outlined` | `note-teal-ribbon` | `note-teal` |
+| Argentina | `note-flag-argentina-base` | `note-flag-argentina-filled` | `note-flag-argentina-outlined` | `note-flag-argentina-ribbon` | `note-flag-argentina` |
+| Brazil | `note-flag-brazil-base` | `note-flag-brazil-filled` | `note-flag-brazil-outlined` | `note-flag-brazil-ribbon` | `note-flag-brazil` |
+| China | `note-flag-china-base` | `note-flag-china-filled` | `note-flag-china-outlined` | `note-flag-china-ribbon` | `note-flag-china` |
+| France | `note-flag-france-base` | `note-flag-france-filled` | `note-flag-france-outlined` | `note-flag-france-ribbon` | `note-flag-france` |
+| Germany | `note-flag-germany-base` | `note-flag-germany-filled` | `note-flag-germany-outlined` | `note-flag-germany-ribbon` | `note-flag-germany` |
+| Greece | `note-flag-greece-base` | `note-flag-greece-filled` | `note-flag-greece-outlined` | `note-flag-greece-ribbon` | `note-flag-greece` |
+| Italy | `note-flag-italy-base` | `note-flag-italy-filled` | `note-flag-italy-outlined` | `note-flag-italy-ribbon` | `note-flag-italy` |
+| Japan | `note-flag-japan-base` | `note-flag-japan-filled` | `note-flag-japan-outlined` | `note-flag-japan-ribbon` | `note-flag-japan` |
+| Mexico | `note-flag-mexico-base` | `note-flag-mexico-filled` | `note-flag-mexico-outlined` | `note-flag-mexico-ribbon` | `note-flag-mexico` |
+| United Kingdom | `note-flag-uk-base` | `note-flag-uk-filled` | `note-flag-uk-outlined` | `note-flag-uk-ribbon` | `note-flag-uk` |
+| USA | `note-flag-usa-base` | `note-flag-usa-filled` | `note-flag-usa-outlined` | `note-flag-usa-ribbon` | `note-flag-usa` |
+
+### Patterns
+
+Patterns use the neutral background and text of the default palette. They are available as Ribbon.
+
+| Pattern | Ribbon |
+| --- | --- |
+| Caution Stripes | `note-pattern-caution-ribbon` |
+| Checkered Flag | `note-pattern-checkered-ribbon` |
+| Olympic Colors | `note-pattern-olympic-ribbon` |
+| Rainbow | `note-pattern-rainbow-ribbon` |
+| Roulette | `note-pattern-roulette-ribbon` |
+| TV Color Bars | `note-pattern-tv-bars-ribbon` |
 
 <!-- END STYLE TAG CATALOG -->

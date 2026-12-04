@@ -16,26 +16,36 @@ def style_tags(css):
 
 
 def render_catalog(tags):
-    finishes = ("base", "filled", "outlined")
+    finishes = ("base", "filled", "outlined", "ribbon")
+    suffixes = tuple(f"-{finish}" for finish in finishes)
     palettes = {
-        tag[5:].rsplit("-", 1)[0] for tag in tags if tag.endswith(("-base", "-filled", "-outlined"))
+        tag[5:].rsplit("-", 1)[0] for tag in tags if tag.endswith(suffixes)
     }
     if "note-anki" in tags:
         palettes.add("anki")
-    palettes = sorted(palettes, key=lambda palette: (palette != "base", palette.startswith("flag-"), palette))
-    names = {"base": "Default", "flag-uk": "United Kingdom", "flag-usa": "USA"}
+    patterns = sorted(palette for palette in palettes if palette.startswith("pattern-"))
+    palettes = sorted(palettes.difference(patterns), key=lambda palette: (palette != "base", palette.startswith("flag-"), palette))
+    names = {
+        "base": "Default", "flag-uk": "United Kingdom", "flag-usa": "USA",
+        "pattern-checkered": "Checkered Flag", "pattern-caution": "Caution Stripes",
+        "pattern-olympic": "Olympic Colors", "pattern-rainbow": "Rainbow",
+        "pattern-roulette": "Roulette", "pattern-tv-bars": "TV Color Bars",
+    }
     lines = [
-        "| Palette | Base | Filled | Outlined | Base alias |",
-        "| --- | --- | --- | --- | --- |",
+        "| Palette | Base | Filled | Outlined | Ribbon | Base alias |",
+        "| --- | --- | --- | --- | --- | --- |",
     ]
     for palette in palettes:
         if palette == "anki":
-            lines.append("| Anki | `note-anki` | — | — | `note-anki` |")
+            lines.append("| Anki | `note-anki` | — | — | — | `note-anki` |")
             continue
         label = names.get(palette, palette.removeprefix("flag-").replace("-", " ").title())
         variants = [f"note-{palette}-{finish}" for finish in finishes]
         cells = [f"`{tag}`" if tag in tags else "—" for tag in (*variants, f"note-{palette}")]
         lines.append("| " + " | ".join([label, *cells]) + " |")
+    if patterns:
+        lines.extend(["", "### Patterns", "", "| Pattern | Ribbon |", "| --- | --- |"])
+        lines.extend(f"| {names[palette]} | `note-{palette}-ribbon` |" for palette in patterns)
     return "\n".join(lines)
 
 

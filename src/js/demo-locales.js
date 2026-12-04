@@ -1,10 +1,31 @@
 (function initializeDemoLocales() {
 const dictionaries = {
     es: {
+        "Patterns": "Patrones", "Checkered Flag": "Bandera a cuadros", "Caution Stripes": "Cinta de precaución", "Rainbow": "Arcoíris", "Olympic Colors": "Colores olímpicos", "Roulette": "Ruleta", "TV Color Bars": "Barras de TV",
+        "Argentina": "Argentina",
+        "China": "China",
+        "Replay": "Reproducir de nuevo",
+        "Android replay button": "Botón de reproducción de Android",
+        "Ankiweb replay button": "Botón de reproducción de AnkiWeb",
+        "Copy HTML for {field}": "Copiar el HTML de {field}",
+        "Greek nouns": "Sustantivos griegos",
+        "[PRESENT SIMPLE] + [WILL/WON'T + VERB]": "[PRESENTE SIMPLE] + [WILL/WON'T + VERBO]",
+        "Mercury": "Mercurio",
+        "Mars": "Marte",
+        "Jupiter": "Júpiter",
+        "Earth": "Tierra",
+        "Saturn": "Saturno",
+        "Uranus": "Urano",
+        "Neptune": "Neptuno",
+        "Equisetaceae, sometimes called the horsetail family, is the only extant family of the order": "Las equisetáceas, conocidas como la familia de las colas de caballo, son la única familia que se conserva del orden",
+        ", with one surviving genus, Equisetum, which comprises about twenty species.": ", con un único género vivo, Equisetum, que comprende unas veinte especies.",
+        "Equisetaceae is the only surviving family of the Equisetales, a group with many fossils of large tree-like plants that possessed ribbed stems similar to modern horsetails.": "Las equisetáceas son la única familia viva de las equisetales, un grupo con numerosos fósiles de plantas de gran porte y aspecto arbóreo, con tallos acanalados como los de las colas de caballo actuales.",
+        "is the oldest known relative of": "es el pariente más antiguo conocido de",
+        "; it grew in the late Devonian, about 375 million years ago and is assigned to its own order.": ". Vivió a finales del Devónico, hace unos 375 millones de años, y se clasifica en un orden propio.",
         Appearance: "Apariencia", "Card appearance": "Tema de la tarjeta", "Demo controls": "Controles de la demo", "Preview controls": "Controles de vista previa", Preview: "Vista previa", Example: "Ejemplo", "All demos": "Todas las demos", "All interactive demos": "Todas las demos", Light: "Claro", Dark: "Oscuro", "Show answer": "Mostrar respuesta",
         "Center answers": "Centrar respuestas", "Card palette": "Paleta de tarjetas", "Card finish": "Acabado de tarjeta", Default: "Predeterminada",
         Colors: "Colores", "Country palettes": "Paletas de países", Base: "Básico", Filled: "Relleno",
-        Outlined: "Contorno", "All interactive demos": "Todas las demos", "Card setup": "Configuración de la tarjeta",
+        Outlined: "Contorno", Ribbon: "Franja", "All interactive demos": "Todas las demos", "Card setup": "Configuración de la tarjeta",
         Front: "Anverso", Back: "Reverso", Style: "Estilo", Fields: "Campos", "Use {{Tags}} instead of classes in templates": "Usar {{Tags}} en vez de clases en las plantillas",
         "Copy front": "Copiar anverso", "Copy back": "Copiar reverso", "Copy style": "Copiar estilo", "Copy HTML": "Copiar HTML",
         "Copy text": "Copiar texto", "Copy CSS": "Copiar CSS", "Download CSS": "Descargar CSS", "Copied!": "¡Copiado!",
@@ -69,12 +90,53 @@ const dictionaries = {
         "Text blocks and headings": "Bloques de texto y encabezados", "Cover image": "Imagen de portada", Pills: "Etiquetas",
         "Horizontal and vertical layouts": "Diseños horizontales y verticales", "Large symbols and emoji": "Símbolos grandes y emojis",
         "Copy and paste the HTML for this field into Anki.": "Copia y pega en Anki el HTML de este campo.",
+        "The": "La clase",
+        "class stacks the replay control below the prompt. Use it to hear a full sentence before recalling the answer.": "coloca el control de audio debajo de la pregunta. Usala para escuchar una frase completa antes de responder.",
+        "class places the replay control beside the prompt. Use it to practise listening with short words or phrases.": "coloca el control de audio junto a la pregunta. Usala para practicar la comprensión de palabras o frases cortas.",
+        "class displays a full-width photo as the prompt, with an identification and explanation on the back. Use it to recognise plants, animals or objects.": "muestra una foto de borde a borde en el anverso, con la identificación y una explicación en el reverso. Usala para reconocer plantas, animales u objetos.",
+        "A full-width": "Una foto de borde a borde con la clase",
+        "photo above a written prompt. Use it to connect a word with its meaning through a visual cue.": "encima de una pregunta escrita. Usala para asociar una palabra con su significado mediante una imagen.",
+        "class enlarges the characters, and": "agranda los caracteres y",
+        "shows the reading underneath. Use it to learn kanji, letters or other symbols.": "muestra su lectura debajo. Usalas para aprender kanji, letras u otros símbolos.",
+        "class adds a visual cue, and": "agrega una pista visual y",
+        "groups related words. Use it to build vocabulary around a topic.": "agrupa palabras relacionadas. Usalas para ampliar tu vocabulario por temas.",
+        "A sample sentence with a replay control, plus formula pills, usage notes and a translation hint. Use it to learn a grammar pattern in context.": "Una frase de ejemplo con audio, fórmulas, notas de uso y una pista de traducción. Usala para aprender una estructura gramatical en contexto.",
+        "Correct Answers accepts letters (A C) or numbers (1 3), separated by spaces, commas, or both; 1 refers to Option A. See the linked guide for per-note shuffle, layout, labels, and feedback tags.": "En Correct Answers, ingresá letras (A C) o números (1 3), separados por espacios o comas. El 1 corresponde a Option A. La guía explica cómo ajustar el orden, la distribución, los rótulos y la corrección por nota.",
+        "Replace each sample sound filename with the corresponding audio file in your Anki collection.": "Reemplazá el nombre de cada archivo de audio de ejemplo por el del archivo correspondiente en tu colección de Anki.",
+        "Couldn’t load the template.": "No se pudo cargar la plantilla.",
+        "Couldn’t copy the template.": "No se pudo copiar la plantilla.",
+        "Couldn’t copy. Select the code below to copy it manually.": "No se pudo copiar el código. Seleccionalo abajo para copiarlo manualmente.",
+        "Couldn’t copy. Use Download CSS to get the stylesheet.": "No se pudo copiar la hoja de estilos. Usá Descargar CSS para obtenerla.",
+        "Couldn’t load the stylesheet. Try Download CSS.": "No se pudo cargar la hoja de estilos. Probá con Descargar CSS.",
     },
     pt: {
+        "Patterns": "Padrões", "Checkered Flag": "Bandeira quadriculada", "Caution Stripes": "Faixas de precaução", "Rainbow": "Arco-íris", "Olympic Colors": "Cores olímpicas", "Roulette": "Roleta", "TV Color Bars": "Barras de TV",
+        "Argentina": "Argentina",
+        "China": "China",
+        "Replay": "Reproduzir novamente",
+        "Android replay button": "Botão de reprodução do Android",
+        "Ankiweb replay button": "Botão de reprodução do AnkiWeb",
+        "Copy HTML for {field}": "Copiar o HTML de {field}",
+        "Greek nouns": "Substantivos gregos",
+        "Copy and paste the HTML for this field into Anki.": "Copie e cole no Anki o HTML deste campo.",
+        "[PRESENT SIMPLE] + [WILL/WON'T + VERB]": "[PRESENTE SIMPLES] + [WILL/WON'T + VERBO]",
+        "Venus": "Vênus",
+        "Mercury": "Mercúrio",
+        "Mars": "Marte",
+        "Jupiter": "Júpiter",
+        "Earth": "Terra",
+        "Saturn": "Saturno",
+        "Uranus": "Urano",
+        "Neptune": "Netuno",
+        "Equisetaceae, sometimes called the horsetail family, is the only extant family of the order": "As equisetáceas, conhecidas como a família das cavalinhas, são a única família viva da ordem",
+        ", with one surviving genus, Equisetum, which comprises about twenty species.": ", com um único gênero vivo, Equisetum, que reúne cerca de vinte espécies.",
+        "Equisetaceae is the only surviving family of the Equisetales, a group with many fossils of large tree-like plants that possessed ribbed stems similar to modern horsetails.": "As equisetáceas são a única família viva das equisetales, um grupo com numerosos fósseis de plantas de grande porte, semelhantes a árvores, com caules estriados como os das cavalinhas atuais.",
+        "is the oldest known relative of": "é o parente mais antigo conhecido de",
+        "; it grew in the late Devonian, about 375 million years ago and is assigned to its own order.": ". Viveu no final do Devoniano, há cerca de 375 milhões de anos, e é classificada em uma ordem própria.",
         Appearance: "Aparência", "Card appearance": "Tema do cartão", "Demo controls": "Controles da demonstração", "Preview controls": "Controles de pré-visualização", Preview: "Pré-visualização", Example: "Exemplo", "All demos": "Todas as demonstrações", "All interactive demos": "Todas as demonstrações", Light: "Claro", Dark: "Escuro", "Show answer": "Mostrar resposta",
         "Center answers": "Centralizar respostas", "Card palette": "Paleta dos cartões", "Card finish": "Acabamento do cartão", Default: "Padrão",
         Colors: "Cores", "Country palettes": "Paletas de países", Base: "Base", Filled: "Preenchido",
-        Outlined: "Contornado", "All interactive demos": "Todas as demonstrações", "Card setup": "Configuração do cartão",
+        Outlined: "Contornado", Ribbon: "Faixa", "All interactive demos": "Todas as demonstrações", "Card setup": "Configuração do cartão",
         Front: "Frente", Back: "Verso", Style: "Estilo", Fields: "Campos", "Use {{Tags}} instead of classes in templates": "Usar {{Tags}} no lugar de classes nos modelos",
         "Copy front": "Copiar frente", "Copy back": "Copiar verso", "Copy style": "Copiar estilo", "Copy HTML": "Copiar HTML",
         "Copy text": "Copiar texto", "Copy CSS": "Copiar CSS", "Download CSS": "Baixar CSS", "Copied!": "Copiado!",
@@ -138,12 +200,49 @@ const dictionaries = {
         "See the full guide to per-note setting tags": "Ver o guia completo de tags por nota", "Build your own card": "Crie seu próprio cartão",
         "Text blocks and headings": "Blocos de texto e títulos", "Cover image": "Imagem de capa", Pills: "Etiquetas",
         "Horizontal and vertical layouts": "Layouts horizontais e verticais", "Large symbols and emoji": "Símbolos grandes e emojis",
+        "The": "A classe",
+        "class stacks the replay control below the prompt. Use it to hear a full sentence before recalling the answer.": "coloca o controle de áudio abaixo da pergunta. Use-a para ouvir uma frase completa antes de responder.",
+        "class places the replay control beside the prompt. Use it to practise listening with short words or phrases.": "coloca o controle de áudio ao lado da pergunta. Use-a para praticar a compreensão de palavras ou frases curtas.",
+        "class displays a full-width photo as the prompt, with an identification and explanation on the back. Use it to recognise plants, animals or objects.": "exibe uma foto de uma borda à outra na frente, com a identificação e uma explicação no verso. Use-a para reconhecer plantas, animais ou objetos.",
+        "A full-width": "Uma foto de uma borda à outra com a classe",
+        "photo above a written prompt. Use it to connect a word with its meaning through a visual cue.": "acima de uma pergunta escrita. Use-a para associar uma palavra ao seu significado por meio de uma imagem.",
+        "class enlarges the characters, and": "amplia os caracteres, e",
+        "shows the reading underneath. Use it to learn kanji, letters or other symbols.": "exibe a leitura abaixo. Use-as para aprender kanji, letras ou outros símbolos.",
+        "class adds a visual cue, and": "adiciona uma pista visual, e",
+        "groups related words. Use it to build vocabulary around a topic.": "agrupa palavras relacionadas. Use-as para ampliar o vocabulário por tema.",
+        "A sample sentence with a replay control, plus formula pills, usage notes and a translation hint. Use it to learn a grammar pattern in context.": "Uma frase de exemplo com áudio, fórmulas, notas de uso e uma dica de tradução. Use-a para aprender uma estrutura gramatical em contexto.",
+        "Correct Answers accepts letters (A C) or numbers (1 3), separated by spaces, commas, or both; 1 refers to Option A. See the linked guide for per-note shuffle, layout, labels, and feedback tags.": "Em Correct Answers, informe letras (A C) ou números (1 3), separados por espaços ou vírgulas. O número 1 corresponde a Option A. O guia explica como usar tags para o embaralhamento, o layout, os rótulos e o feedback por nota.",
+        "Replace each sample sound filename with the corresponding audio file in your Anki collection.": "Substitua o nome de cada arquivo de áudio de exemplo pelo nome do arquivo correspondente na sua coleção do Anki.",
+        "Couldn’t load the template.": "Não foi possível carregar o modelo.",
+        "Couldn’t copy the template.": "Não foi possível copiar o modelo.",
+        "Couldn’t copy. Select the code below to copy it manually.": "Não foi possível copiar o código. Selecione-o abaixo para copiá-lo manualmente.",
+        "Couldn’t copy. Use Download CSS to get the stylesheet.": "Não foi possível copiar a folha de estilos. Use Baixar CSS para obtê-la.",
+        "Couldn’t load the stylesheet. Try Download CSS.": "Não foi possível carregar a folha de estilos. Tente usar Baixar CSS.",
     },
     fr: {
+        "Patterns": "Motifs", "Checkered Flag": "Drapeau à damier", "Caution Stripes": "Bandes de signalisation", "Rainbow": "Arc-en-ciel", "Olympic Colors": "Couleurs olympiques", "Roulette": "Roulette", "TV Color Bars": "Mire de télévision",
+        "Argentina": "Argentine",
+        "China": "Chine",
+        "France": "France",
+        "Replay": "Réécouter",
+        "Android replay button": "Bouton de lecture sur Android",
+        "Ankiweb replay button": "Bouton de lecture sur AnkiWeb",
+        "Copy HTML for {field}": "Copier le HTML du champ {field}",
+        "Greek nouns": "Noms grecs",
+        "[PRESENT SIMPLE] + [WILL/WON'T + VERB]": "[PRÉSENT SIMPLE] + [WILL/WON'T + VERBE]",
+        "Venus": "Vénus",
+        "Mercury": "Mercure",
+        "Earth": "Terre",
+        "Saturn": "Saturne",
+        "Equisetaceae, sometimes called the horsetail family, is the only extant family of the order": "Les Équisétacées, aussi appelées la famille des prêles, sont la seule famille encore vivante de l’ordre des",
+        ", with one surviving genus, Equisetum, which comprises about twenty species.": ", avec un seul genre vivant, Equisetum, qui comprend une vingtaine d’espèces.",
+        "Equisetaceae is the only surviving family of the Equisetales, a group with many fossils of large tree-like plants that possessed ribbed stems similar to modern horsetails.": "Les Équisétacées sont la seule famille encore vivante des Équisétales, un groupe dont de nombreux fossiles montrent de grandes plantes arborescentes aux tiges côtelées semblables à celles des prêles actuelles.",
+        "is the oldest known relative of": "est le plus ancien parent connu de",
+        "; it grew in the late Devonian, about 375 million years ago and is assigned to its own order.": ". Il vivait à la fin du Dévonien, il y a environ 375 millions d’années, et il est classé dans un ordre à part.",
         Appearance: "Apparence", "Card appearance": "Thème de la carte", "Demo controls": "Commandes de la démo", "Preview controls": "Commandes de prévisualisation", Preview: "Aperçu", Example: "Exemple", "All demos": "Toutes les démos", "All interactive demos": "Toutes les démos", Light: "Clair", Dark: "Sombre", "Show answer": "Afficher la réponse",
         "Center answers": "Centrer les réponses", "Card palette": "Palette de cartes", "Card finish": "Finition de la carte", Default: "Par défaut",
         Colors: "Couleurs", "Country palettes": "Palettes de pays", Base: "Base", Filled: "Plein",
-        Outlined: "Contour", "All interactive demos": "Toutes les démos", "Card setup": "Configuration de la carte",
+        Outlined: "Contour", Ribbon: "Bandeau", "All interactive demos": "Toutes les démos", "Card setup": "Configuration de la carte",
         Front: "Recto", Back: "Verso", Style: "Style", Fields: "Champs", "Use {{Tags}} instead of classes in templates": "Utiliser {{Tags}} au lieu des classes dans les modèles",
         "Copy front": "Copier le recto", "Copy back": "Copier le verso", "Copy style": "Copier le style", "Copy HTML": "Copier le HTML",
         "Copy text": "Copier le texte", "Copy CSS": "Copier le CSS", "Download CSS": "Télécharger le CSS", "Copied!": "Copié !",
@@ -207,6 +306,25 @@ const dictionaries = {
         "See the full guide to per-note setting tags": "Voir le guide complet des tags par note", "Build your own card": "Créez votre carte",
         "Text blocks and headings": "Blocs de texte et titres", "Cover image": "Image de couverture", Pills: "Pastilles",
         "Horizontal and vertical layouts": "Dispositions horizontales et verticales", "Large symbols and emoji": "Grands symboles et émojis",
+        "The": "La classe",
+        "class stacks the replay control below the prompt. Use it to hear a full sentence before recalling the answer.": "place le contrôle audio sous la question. Utilisez-la pour écouter une phrase complète avant de répondre.",
+        "class places the replay control beside the prompt. Use it to practise listening with short words or phrases.": "place le contrôle audio à côté de la question. Utilisez-la pour travailler la compréhension de mots ou de phrases courtes.",
+        "class displays a full-width photo as the prompt, with an identification and explanation on the back. Use it to recognise plants, animals or objects.": "affiche une photo sur toute la largeur au recto, avec une identification et une explication au verso. Utilisez-la pour reconnaître des plantes, des animaux ou des objets.",
+        "A full-width": "Une photo sur toute la largeur avec la classe",
+        "photo above a written prompt. Use it to connect a word with its meaning through a visual cue.": "au-dessus d’une question écrite. Utilisez-la pour associer un mot à son sens grâce à un repère visuel.",
+        "class enlarges the characters, and": "agrandit les caractères et",
+        "shows the reading underneath. Use it to learn kanji, letters or other symbols.": "affiche la lecture en dessous. Utilisez-les pour apprendre les kanjis, les lettres ou d’autres symboles.",
+        "class adds a visual cue, and": "ajoute un indice visuel et",
+        "groups related words. Use it to build vocabulary around a topic.": "regroupe les mots associés. Utilisez-les pour enrichir votre vocabulaire par thème.",
+        "A sample sentence with a replay control, plus formula pills, usage notes and a translation hint. Use it to learn a grammar pattern in context.": "Une phrase d’exemple avec audio, formules, notes d’usage et indice de traduction. Utilisez-la pour apprendre une structure grammaticale en contexte.",
+        "Correct Answers accepts letters (A C) or numbers (1 3), separated by spaces, commas, or both; 1 refers to Option A. See the linked guide for per-note shuffle, layout, labels, and feedback tags.": "Dans Correct Answers, saisissez des lettres (A C) ou des nombres (1 3), séparés par des espaces ou des virgules. Le nombre 1 correspond à Option A. Le guide présente les tags de mélange, de disposition, de libellés et de retour par note.",
+        "Replace each sample sound filename with the corresponding audio file in your Anki collection.": "Remplacez le nom de chaque fichier audio d’exemple par celui du fichier correspondant dans votre collection Anki.",
+        "Couldn’t load the template.": "Impossible de charger le modèle.",
+        "Couldn’t copy the template.": "Impossible de copier le modèle.",
+        "Couldn’t copy. Select the code below to copy it manually.": "Impossible de copier le code. Sélectionnez le code ci-dessous pour le copier manuellement.",
+        "Couldn’t copy. Use Download CSS to get the stylesheet.": "Impossible de copier la feuille de style. Utilisez Télécharger le CSS pour l’obtenir.",
+        "Couldn’t load the stylesheet. Try Download CSS.": "Impossible de charger la feuille de style. Essayez Télécharger le CSS.",
+        "Copy and paste the HTML for this field into Anki.": "Copiez le HTML de ce champ et collez-le dans Anki.",
     },
 }
 
@@ -223,21 +341,28 @@ if (dictionary) {
         const translated = dictionary[source];
         if (translated && !reverse.has(source)) node.nodeValue = leading + translated + trailing;
     };
-    const translateAttributes = root => {
-        root.querySelectorAll("[aria-label], [title], [label], option").forEach(element => {
-            for (const attribute of ["aria-label", "title", "label"]) {
-                const value = element.getAttribute(attribute);
-                if (dictionary[value] && !reverse.has(value)) element.setAttribute(attribute, dictionary[value]);
+    const attributes = ["aria-label", "title", "label", "alt"];
+    const translateAttributes = element => {
+        if (element.closest("pre, code, script, style")) return;
+        for (const attribute of attributes) {
+            const value = element.getAttribute(attribute);
+            const field = attribute === "aria-label" && /^Copy HTML for (.+)$/.exec(value ?? "")?.[1];
+            const translated = field
+                ? dictionary["Copy HTML for {field}"].replace("{field}", field)
+                : dictionary[value];
+            if (translated && translated !== value && !reverse.has(value)) {
+                element.setAttribute(attribute, translated);
             }
-            if (element.tagName === "OPTION" && dictionary[element.textContent.trim()]) {
-                element.textContent = dictionary[element.textContent.trim()];
-            }
-        });
+        }
     };
     const translateTree = root => {
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) translateText(walker.currentNode);
         translateAttributes(root);
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+        while (walker.nextNode()) {
+            const node = walker.currentNode;
+            if (node.nodeType === Node.TEXT_NODE) translateText(node);
+            else translateAttributes(node);
+        }
     };
     translateTree(page);
     page.translateDemoTree = translateTree;
