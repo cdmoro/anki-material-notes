@@ -46,7 +46,7 @@ Material Notes brings interactive multiple-choice cards to Anki, with Material D
 
 ### Material Design, with colors for every deck
 
-Choose from **24 appearances**, including 11 Material color palettes, 11 country-flag palettes, the default Material palette, and Anki’s native theme. Try the Argentina palette for a Spanish deck or the Japan palette for a Japanese deck. The Material palettes come in **Base**, **Filled**, and **Outlined** finishes and support light and dark mode. Apply a style to a whole note type or vary it from note to note using tags.
+Choose from **30 appearances**, including 11 Material color palettes, 11 country-flag palettes, six Ribbon patterns, the default Material palette, and Anki’s native theme. Try the Argentina palette for a Spanish deck or the Japan palette for a Japanese deck. The Material palettes support light and dark mode and offer **Base**, **Filled**, and **Outlined** finishes. The color and country palettes also offer **Ribbon**. Apply a style to a whole note type or vary it from note to note using tags.
 
 ![Multiple Choice question with the United Kingdom flag palette](screenshots/mc-theme-uk.png)
 

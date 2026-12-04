@@ -64,11 +64,13 @@ function savePreference(key, value) {
 
 function availableFinishes(color) {
     if (color === "anki") return ["base"];
-    return ["base", "filled", "outlined"];
+    if (color === "base") return ["base", "filled", "outlined"];
+    if (color.startsWith("pattern-")) return ["ribbon"];
+    return ["base", "filled", "outlined", "ribbon"];
 }
 
 const savedVariant = readPreference(keys.style) ?? readPreference("note-variant") ?? "";
-const savedStyle = /^note-(.+)-(base|filled|outlined)$/.exec(savedVariant);
+const savedStyle = /^note-(.+)-(base|filled|outlined|ribbon)$/.exec(savedVariant);
 const savedPalette = savedStyle?.[1] || savedVariant.replace(/^note-/, "");
 colorSelect.value = (savedPalette === "white" ? "inverted" : savedPalette) || "base";
 
@@ -139,10 +141,13 @@ function isStyleClass(name) {
 }
 
 function styleClasses(note) {
-    return Array.from(note.classList)
+    const centered = "Material::note-centered";
+    const classes = Array.from(note.classList)
         .filter(isStyleClass)
-        .map(name => name.replace(/^note-/, "Material::note-"))
-        .join(" ");
+        .map(name => name.replace(/^note-/, "Material::note-"));
+    const ordered = classes.filter(name => name !== centered);
+    if (classes.includes(centered)) ordered.push(centered);
+    return ordered.join(" ");
 }
 
 function templateClassName(note) {
@@ -164,7 +169,7 @@ function selectedOptionCount() {
 function updateVariant() {
     const color = colorSelect.value;
     const allowed = availableFinishes(color);
-    if (!allowed.includes(finish)) finish = "base";
+    if (!allowed.includes(finish)) finish = allowed[0];
 
     const variant = color === "anki" ? "note-anki"
         : color.startsWith("flag-") && finish === "base" ? "note-" + color

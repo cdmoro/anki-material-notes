@@ -63,6 +63,14 @@
                       <option value="flag-uk">United Kingdom</option>
                       <option value="flag-usa">USA</option>
                   </optgroup>
+                  <optgroup label="Patterns">
+                      <option value="pattern-checkered">Checkered Flag</option>
+                      <option value="pattern-caution">Caution Stripes</option>
+                      <option value="pattern-rainbow">Rainbow</option>
+                      <option value="pattern-olympic">Olympic Colors</option>
+                      <option value="pattern-roulette">Roulette</option>
+                      <option value="pattern-tv-bars">TV Color Bars</option>
+                  </optgroup>
               </select>
             </div>
             <div class="demo-segmented" role="group" aria-label="Card finish">
@@ -129,6 +137,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
+import { version } from '../../manifest.json'
 import { playFeedbackSound } from '../../src/js/feedback-sounds.js'
 import '../../src/styles/_page.css'
 import '../../models/styles.css'
@@ -162,6 +171,7 @@ const finishIcons = {
   Base: 'M5 5h14v11H5zM7 19h10',
   Filled: 'M5 5h14v14H5z',
   Outlined: 'M4 4h16v16H4z',
+  Ribbon: 'M4 4h16v16H4zM4 8h16',
 }
 
 function localePath(path) {
@@ -208,14 +218,14 @@ onMounted(async () => {
     const stylesheet = document.createElement('link')
     stylesheet.id = 'card-styles'
     stylesheet.rel = 'stylesheet'
-    stylesheet.href = '/models/styles.css'
+    stylesheet.href = `/models/styles.css?v=${version}`
     document.head.append(stylesheet)
   }
   for (const src of ['/src/js/card-setup-sources.js', '/src/js/main.js', '/src/js/demo-locales.js']) {
     await new Promise((resolve, reject) => {
       const script = document.createElement('script')
       script.async = false
-      script.src = src
+      script.src = `${src}?v=${version}`
       script.onload = resolve
       script.onerror = () => reject(new Error(`Couldn’t load ${src}`))
       document.body.append(script)

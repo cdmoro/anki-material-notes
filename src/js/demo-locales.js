@@ -1,6 +1,7 @@
 (function initializeDemoLocales() {
 const dictionaries = {
     es: {
+        "Patterns": "Patrones", "Checkered Flag": "Bandera a cuadros", "Caution Stripes": "Cinta de precaución", "Rainbow": "Arcoíris", "Olympic Colors": "Colores olímpicos", "Roulette": "Ruleta", "TV Color Bars": "Barras de TV",
         "Argentina": "Argentina",
         "China": "China",
         "Replay": "Reproducir de nuevo",
@@ -24,7 +25,7 @@ const dictionaries = {
         Appearance: "Apariencia", "Card appearance": "Tema de la tarjeta", "Demo controls": "Controles de la demo", "Preview controls": "Controles de vista previa", Preview: "Vista previa", Example: "Ejemplo", "All demos": "Todas las demos", "All interactive demos": "Todas las demos", Light: "Claro", Dark: "Oscuro", "Show answer": "Mostrar respuesta",
         "Center answers": "Centrar respuestas", "Card palette": "Paleta de tarjetas", "Card finish": "Acabado de tarjeta", Default: "Predeterminada",
         Colors: "Colores", "Country palettes": "Paletas de países", Base: "Básico", Filled: "Relleno",
-        Outlined: "Contorno", "All interactive demos": "Todas las demos", "Card setup": "Configuración de la tarjeta",
+        Outlined: "Contorno", Ribbon: "Franja", "All interactive demos": "Todas las demos", "Card setup": "Configuración de la tarjeta",
         Front: "Anverso", Back: "Reverso", Style: "Estilo", Fields: "Campos", "Use {{Tags}} instead of classes in templates": "Usar {{Tags}} en vez de clases en las plantillas",
         "Copy front": "Copiar anverso", "Copy back": "Copiar reverso", "Copy style": "Copiar estilo", "Copy HTML": "Copiar HTML",
         "Copy text": "Copiar texto", "Copy CSS": "Copiar CSS", "Download CSS": "Descargar CSS", "Copied!": "¡Copiado!",
@@ -109,6 +110,7 @@ const dictionaries = {
         "Couldn’t load the stylesheet. Try Download CSS.": "No se pudo cargar la hoja de estilos. Probá con Descargar CSS.",
     },
     pt: {
+        "Patterns": "Padrões", "Checkered Flag": "Bandeira quadriculada", "Caution Stripes": "Faixas de precaução", "Rainbow": "Arco-íris", "Olympic Colors": "Cores olímpicas", "Roulette": "Roleta", "TV Color Bars": "Barras de TV",
         "Argentina": "Argentina",
         "China": "China",
         "Replay": "Reproduzir novamente",
@@ -134,7 +136,7 @@ const dictionaries = {
         Appearance: "Aparência", "Card appearance": "Tema do cartão", "Demo controls": "Controles da demonstração", "Preview controls": "Controles de pré-visualização", Preview: "Pré-visualização", Example: "Exemplo", "All demos": "Todas as demonstrações", "All interactive demos": "Todas as demonstrações", Light: "Claro", Dark: "Escuro", "Show answer": "Mostrar resposta",
         "Center answers": "Centralizar respostas", "Card palette": "Paleta dos cartões", "Card finish": "Acabamento do cartão", Default: "Padrão",
         Colors: "Cores", "Country palettes": "Paletas de países", Base: "Base", Filled: "Preenchido",
-        Outlined: "Contornado", "All interactive demos": "Todas as demonstrações", "Card setup": "Configuração do cartão",
+        Outlined: "Contornado", Ribbon: "Faixa", "All interactive demos": "Todas as demonstrações", "Card setup": "Configuração do cartão",
         Front: "Frente", Back: "Verso", Style: "Estilo", Fields: "Campos", "Use {{Tags}} instead of classes in templates": "Usar {{Tags}} no lugar de classes nos modelos",
         "Copy front": "Copiar frente", "Copy back": "Copiar verso", "Copy style": "Copiar estilo", "Copy HTML": "Copiar HTML",
         "Copy text": "Copiar texto", "Copy CSS": "Copiar CSS", "Download CSS": "Baixar CSS", "Copied!": "Copiado!",
@@ -218,6 +220,7 @@ const dictionaries = {
         "Couldn’t load the stylesheet. Try Download CSS.": "Não foi possível carregar a folha de estilos. Tente usar Baixar CSS.",
     },
     fr: {
+        "Patterns": "Motifs", "Checkered Flag": "Drapeau à damier", "Caution Stripes": "Bandes de signalisation", "Rainbow": "Arc-en-ciel", "Olympic Colors": "Couleurs olympiques", "Roulette": "Roulette", "TV Color Bars": "Mire de télévision",
         "Argentina": "Argentine",
         "China": "Chine",
         "France": "France",
@@ -239,7 +242,7 @@ const dictionaries = {
         Appearance: "Apparence", "Card appearance": "Thème de la carte", "Demo controls": "Commandes de la démo", "Preview controls": "Commandes de prévisualisation", Preview: "Aperçu", Example: "Exemple", "All demos": "Toutes les démos", "All interactive demos": "Toutes les démos", Light: "Clair", Dark: "Sombre", "Show answer": "Afficher la réponse",
         "Center answers": "Centrer les réponses", "Card palette": "Palette de cartes", "Card finish": "Finition de la carte", Default: "Par défaut",
         Colors: "Couleurs", "Country palettes": "Palettes de pays", Base: "Base", Filled: "Plein",
-        Outlined: "Contour", "All interactive demos": "Toutes les démos", "Card setup": "Configuration de la carte",
+        Outlined: "Contour", Ribbon: "Bandeau", "All interactive demos": "Toutes les démos", "Card setup": "Configuration de la carte",
         Front: "Recto", Back: "Verso", Style: "Style", Fields: "Champs", "Use {{Tags}} instead of classes in templates": "Utiliser {{Tags}} au lieu des classes dans les modèles",
         "Copy front": "Copier le recto", "Copy back": "Copier le verso", "Copy style": "Copier le style", "Copy HTML": "Copier le HTML",
         "Copy text": "Copier le texte", "Copy CSS": "Copier le CSS", "Download CSS": "Télécharger le CSS", "Copied!": "Copié !",

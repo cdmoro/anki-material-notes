@@ -1,6 +1,6 @@
 # Tarjetas de opción múltiple
 
-El tipo de nota de opción múltiple admite preguntas con una o varias respuestas correctas y usa los estilos de Material Notes. Incluye campos para la pregunta, de 2 a 10 opciones, las respuestas correctas, una explicación opcional y una fuente opcional. Elegí una paleta de color o de país y un acabado básico, de relleno o de contorno. Podés previsualizar la tarjeta en modo claro u oscuro.
+El tipo de nota de opción múltiple admite preguntas con una o varias respuestas correctas y usa los estilos de Material Notes. Incluye campos para la pregunta, de 2 a 10 opciones, las respuestas correctas, una explicación opcional y una fuente opcional. Elegí una paleta de color o de país y un acabado básico, de relleno, de contorno o de franja. Podés previsualizar la tarjeta en modo claro u oscuro.
 
 Elegí el tema **Anki** para usar la apariencia nativa. Mantiene los botones de opción y las casillas de Anki, centra la pregunta y la corrección, usa un separador de ancho completo y limita el contenido de las respuestas a 500 px. También podés mezclar las opciones, usar rótulos y elegir colores, símbolos y una o dos columnas.
 

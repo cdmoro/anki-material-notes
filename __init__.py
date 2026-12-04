@@ -40,7 +40,9 @@ STYLE_TAG_EXAMPLES = (
     "note-pink-outlined",
     "note-anki",
     "Material::note-blue-filled",
+    "Material::note-flag-uk-ribbon",
     "Material::note-flag-uk",
+    "Material::note-pattern-checkered-ribbon",
 )
 COLORS = (
     "Inverted", "Blue", "Purple", "Pink", "Teal", "Green",
@@ -54,13 +56,22 @@ COUNTRIES = (
     ("Mexico", "mx", "mexico"), ("United Kingdom", "gb", "uk"),
     ("USA", "us", "usa"),
 )
+PATTERNS = {
+    "pattern-checkered": "Checkered Flag",
+    "pattern-caution": "Caution Stripes",
+    "pattern-rainbow": "Rainbow",
+    "pattern-olympic": "Olympic Colors",
+    "pattern-roulette": "Roulette",
+    "pattern-tv-bars": "TV Color Bars",
+}
 PALETTE_NAMES = {
     "base": "Default",
     "anki": "Anki",
     **{color.lower(): color for color in COLORS},
     **{f"flag-{slug}": country for country, _, slug in COUNTRIES},
+    **PATTERNS,
 }
-FINISHES = {"base": "Base", "filled": "Filled", "outlined": "Outlined"}
+FINISHES = {"base": "Base", "filled": "Filled", "outlined": "Outlined", "ribbon": "Ribbon"}
 MULTIPLE_CHOICE_KIND = "multiple-choice"
 CREATE_NOTE_TYPE_ORDER = (MULTIPLE_CHOICE_KIND, "basic")
 MULTIPLE_CHOICE_DEFAULT_COUNT = 4
@@ -137,6 +148,10 @@ def css_version(css):
 def available_finishes(palette):
     if palette == "anki":
         return ("base",)
+    if palette == "base":
+        return ("base", "filled", "outlined")
+    if palette in PATTERNS:
+        return ("ribbon",)
     return tuple(FINISHES)
 
 
@@ -144,10 +159,18 @@ def normalize_appearance(appearance):
     appearance = dict(appearance or {})
     if appearance.get("palette") == "white":
         appearance["palette"] = "inverted"
+    if appearance.get("palette", "base") == "base" and appearance.get("finish") == "ribbon":
+        appearance["finish"] = "base"
+    if appearance.get("palette") in PATTERNS:
+        appearance["finish"] = "ribbon"
     return appearance
 
 
 def appearance_classes(palette="base", finish="base", centered=False):
+    if palette == "base" and finish == "ribbon":
+        finish = "base"
+    if palette in PATTERNS:
+        finish = "ribbon"
     classes = []
     if palette == "anki":
         classes.append("note-anki")
@@ -157,6 +180,14 @@ def appearance_classes(palette="base", finish="base", centered=False):
     if centered:
         classes.append("note-centered")
     return classes
+
+
+def add_pattern_palettes(picker):
+    picker.insertSeparator(picker.count())
+    picker.addItem("Patterns")
+    picker.model().item(picker.count() - 1).setEnabled(False)
+    for palette, label in PATTERNS.items():
+        picker.addItem(label, palette)
 
 
 def note_ids_by_deck(collection, model_id):
@@ -179,6 +210,8 @@ def style_tag_classes():
 
 def replace_style_tags(tags, palette, finish):
     style_classes = style_tag_classes()
+    # Clear the obsolete tag from notes styled before Default dropped Ribbon.
+    style_classes.add("note-base-ribbon")
     updated = [tag for tag in tags if tag.removeprefix("Material::") not in style_classes]
     new_classes = appearance_classes(palette, finish)
     if new_classes:
@@ -575,6 +608,7 @@ class CreateNoteTypeDialog(QDialog):
         for country, code, slug in COUNTRIES:
             flag = "".join(chr(ord(letter) - ord("a") + 0x1F1E6) for letter in code)
             self.palette.addItem(f"{flag}  {country}", f"flag-{slug}")
+        add_pattern_palettes(self.palette)
 
         self.finish = QComboBox()
         self.centered = QCheckBox("Center card content")
@@ -829,6 +863,7 @@ class EditNoteTypeDialog(QDialog):
         for country, code, slug in COUNTRIES:
             flag = "".join(chr(ord(letter) - ord("a") + 0x1F1E6) for letter in code)
             self.palette.addItem(f"{flag}  {country}", f"flag-{slug}")
+        add_pattern_palettes(self.palette)
         self.palette.setCurrentIndex(
             max(0, self.palette.findData(old_appearance.get("palette", "base")))
         )
@@ -1011,15 +1046,13 @@ class BulkStyleDialog(QDialog):
         self.palette = QComboBox()
         self.palette.addItem(PALETTE_NAMES["base"], "base")
         for palette, label in PALETTE_NAMES.items():
-            if palette != "base" and not palette.startswith("flag-"):
+            if palette != "base" and not palette.startswith("flag-") and palette not in PATTERNS:
                 self.palette.addItem(label, palette)
         for palette, label in PALETTE_NAMES.items():
             if palette.startswith("flag-"):
                 self.palette.addItem(label, palette)
+        add_pattern_palettes(self.palette)
         self.finish = QComboBox()
-        self.finish.addItem("Base", "base")
-        self.finish.addItem("Filled", "filled")
-        self.finish.addItem("Outlined", "outlined")
         self.palette.currentIndexChanged.connect(self.update_finishes)
         self.update_finishes()
         self.warning = QLabel(

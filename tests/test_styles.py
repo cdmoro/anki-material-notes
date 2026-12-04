@@ -51,7 +51,8 @@ class StyleCatalogTests(unittest.TestCase):
             node for node in addon_tree.body
             if isinstance(node, ast.FunctionDef) and node.name == "normalize_appearance"
         )
-        namespace = {"FINISHES": finishes}
+        patterns = ast.literal_eval(assignments["PATTERNS"])
+        namespace = {"FINISHES": finishes, "PATTERNS": patterns}
         exec(compile(ast.Module(body=[finish_function, normalize_function], type_ignores=[]), str(addon_path), "exec"), namespace)
 
         html = (ROOT / "site" / "components" / "DemoApp.vue").read_text(encoding="utf-8")
@@ -65,15 +66,31 @@ class StyleCatalogTests(unittest.TestCase):
         self.assertIn("Inverted", colors)
         self.assertEqual(demo_palettes.get("inverted"), "Inverted")
         self.assertNotIn("white", demo_palettes)
-        self.assertIn('["base", "filled", "outlined"]', finish_picker)
+        self.assertIn("Ribbon:", html)
+        for palette in demo_palettes:
+            with self.subTest(palette=palette):
+                self.assertEqual(f"note-{palette}-ribbon" in tags, palette not in ("anki", "base"))
+        self.assertIn('["base", "filled", "outlined", "ribbon"]', finish_picker)
+        self.assertIn('if (color.startsWith("pattern-")) return ["ribbon"]', finish_picker)
+        pattern_group = re.search(r'<optgroup label="Patterns">([\s\S]*?)</optgroup>', palette_select).group(1)
+        self.assertEqual(dict(re.findall(r'<option value="([^"]+)">([^<]+)</option>', pattern_group)), patterns)
+        for palette in patterns:
+            with self.subTest(pattern=palette):
+                self.assertEqual(namespace["available_finishes"](palette), ("ribbon",))
+                self.assertEqual({tag for tag in tags if tag.startswith(f"note-{palette}-")}, {f"note-{palette}-ribbon"})
         self.assertEqual(namespace["available_finishes"]("inverted"), tuple(finishes))
-        self.assertEqual(tuple(finishes), ("base", "filled", "outlined"))
+        self.assertEqual(namespace["available_finishes"]("base"), ("base", "filled", "outlined"))
+        self.assertEqual(
+            namespace["normalize_appearance"]({"palette": "base", "finish": "ribbon"}),
+            {"palette": "base", "finish": "base"},
+        )
+        self.assertEqual(tuple(finishes), ("base", "filled", "outlined", "ribbon"))
         self.assertEqual(namespace["normalize_appearance"]({"palette": "white", "finish": "filled"}), {
             "palette": "inverted", "finish": "filled",
         })
         for style_tag in (
             "note-inverted", "note-inverted-base",
-            "note-inverted-filled", "note-inverted-outlined",
+            "note-inverted-filled", "note-inverted-outlined", "note-inverted-ribbon",
         ):
             self.assertIn(style_tag, tags)
         self.assertIn("note-anki", tags)
@@ -88,7 +105,7 @@ class StyleCatalogTests(unittest.TestCase):
         self.assertIn(".note:is(.note-anki, .Material\\:\\:note-anki).front.question-card > .question", elements_css)
         for style_tag in (
             "note-inverted", "note-inverted-base",
-            "note-inverted-filled", "note-inverted-outlined",
+            "note-inverted-filled", "note-inverted-outlined", "note-inverted-ribbon",
         ):
             self.assertIn(f".note.front:is(.{style_tag}, .Material\\:\\:{style_tag}) .question-options", elements_css)
         self.assertIn("color-mix(in srgb, var(--font-color) 22%, var(--surface));", elements_css)
@@ -102,6 +119,7 @@ class StyleCatalogTests(unittest.TestCase):
         self.assertIn("--ink-light: #fff", inverted_css)
         self.assertIn("--ink-dark: #000", inverted_css)
         self.assertIn("background: var(--palette-front)", variant_css)
+        self.assertIn('--ribbon-surface: var(--surface);\n  --front-color: var(--font-color);', variant_css)
         self.assertIn("color: var(--palette-ink)", variant_css)
         self.assertRegex(variant_css, r"(?s)\.note:is\(\.note-inverted-filled, \.Material\\:\\:note-inverted-filled\),.*?--note-background: var\(--palette-fill\);")
         self.assertRegex(variant_css, r"(?s)\.note:is\(\.note-inverted-outlined, \.Material\\:\\:note-inverted-outlined\),.*?--note-border: 2px solid var\(--outline\);")
@@ -360,7 +378,9 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(dialog.name.placeholderText(), "Basic - Default Base")
         dialog.palette.setCurrentIndex(dialog.palette.findData("inverted"))
         self.assertEqual(dialog.name.placeholderText(), "Basic - Inverted Base")
-        self.assertEqual(dialog.finish.count(), 3)
+        self.assertEqual(dialog.finish.count(), 4)
+        dialog.finish.setCurrentIndex(dialog.finish.findData("ribbon"))
+        self.assertEqual(dialog.name.placeholderText(), "Basic - Inverted Ribbon")
         dialog.style_application.setCurrentIndex(dialog.style_application.findData("tags"))
         self.assertTrue(dialog.fixed_controls.isHidden())
         self.assertFalse(dialog.tag_controls.isHidden())

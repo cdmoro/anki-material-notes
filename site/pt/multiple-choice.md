@@ -1,6 +1,6 @@
 # Cartões de múltipla escolha
 
-O tipo de nota de múltipla escolha aceita perguntas com uma ou várias respostas corretas e usa os estilos do Material Notes. Ele inclui campos para a pergunta, de 2 a 10 opções, as respostas corretas, uma explicação opcional e uma fonte opcional. Escolha uma paleta de cor ou de país e um acabamento base, preenchido ou contornado. Veja como o cartão fica no modo claro ou escuro.
+O tipo de nota de múltipla escolha aceita perguntas com uma ou várias respostas corretas e usa os estilos do Material Notes. Ele inclui campos para a pergunta, de 2 a 10 opções, as respostas corretas, uma explicação opcional e uma fonte opcional. Escolha uma paleta de cor ou de país e um acabamento base, preenchido, contornado ou com faixa. Veja como o cartão fica no modo claro ou escuro.
 
 Escolha a aparência **Anki** para usar o tema nativo. Ele mantém os botões de opção e as caixas de seleção do Anki, centraliza a pergunta e o retorno, usa um separador de largura total e limita o conteúdo das respostas a 500 px. Você também pode embaralhar as opções, usar rótulos e escolher cores, símbolos e uma ou duas colunas.
 

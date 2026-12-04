@@ -65,7 +65,7 @@ body.card {
 }
 
 .card .note.front {
-  background: var(--accent-color);
+  background: var(--ribbon-surface, var(--accent-color));
   color: var(--front-color);
   font-size: var(--front-font-size);
   text-align: start;

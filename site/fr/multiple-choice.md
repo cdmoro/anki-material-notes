@@ -1,6 +1,6 @@
 # Cartes à choix multiple
 
-Le type de note à choix multiple accepte les questions à une ou plusieurs bonnes réponses et utilise les styles de Material Notes. Il comprend des champs pour la question, 2 à 10 options, les bonnes réponses, une explication facultative et une source facultative. Choisissez une palette de couleur ou de pays et une finition de base, remplie ou avec contour. Prévisualisez ensuite votre carte en mode clair ou sombre.
+Le type de note à choix multiple accepte les questions à une ou plusieurs bonnes réponses et utilise les styles de Material Notes. Il comprend des champs pour la question, 2 à 10 options, les bonnes réponses, une explication facultative et une source facultative. Choisissez une palette de couleur ou de pays et une finition de base, remplie, avec contour ou avec bandeau. Prévisualisez ensuite votre carte en mode clair ou sombre.
 
 Choisissez l’apparence **Anki** pour utiliser le thème natif. Elle conserve les boutons radio et les cases à cocher d’Anki, centre la question et le retour, utilise un séparateur sur toute la largeur et limite le contenu des réponses à 500 px. Le mélange, les libellés, les couleurs, les symboles et les dispositions sur une ou deux colonnes restent disponibles.
 

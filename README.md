@@ -12,7 +12,7 @@ Create Basic cards and interactive Multiple Choice cards for Anki Desktop. Use t
 - **Change the order and layout.** Shuffle the choices on each review and arrange them in one or two columns.
 - **Choose option labels.** Use letters (A–D), numbers (1–4), Roman numerals, or another supported writing system. You can also hide labels.
 - **Make feedback easy to distinguish.** Use green/red, blue/orange, or monochrome outlines. Show ✓ and ✕ or emojis, and optionally play a sound when the answer is revealed.
-- **Choose from 24 appearances.** Pick a Material palette, including 11 country-flag palettes, or use Anki’s native look.
+- **Choose from 30 appearances.** Pick a Material palette, a country flag, one of six Ribbon patterns, or Anki’s native look.
 - **Mix settings within one note type.** Set defaults in the add-on or the front template, then override any Multiple Choice behavior setting on an individual note with tags.
 
 <details>
@@ -41,6 +41,8 @@ Create Basic cards and interactive Multiple Choice cards for Anki Desktop. Use t
 ![Answer card in dark mode with emojis marking the correct answer and the wrong selection](docs/screenshots/mc-feedback-emoji.png)
 
 ### Material finishes
+
+Try Base, Filled, Outlined, and Ribbon in the [interactive demo](https://anki-material-notes.netlify.app/demos/multiple-choice).
 
 | Pink · Base | Pink · Filled | Pink · Outlined |
 | --- | --- | --- |
