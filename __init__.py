@@ -252,6 +252,14 @@ def note_ids_by_deck(collection, model_id):
     return note_ids
 
 
+def card_counts_by_deck(collection, model_id):
+    counts = {}
+    for card_id in collection.find_cards(f"mid:{model_id}"):
+        card = collection.get_card(card_id)
+        counts[card.did] = counts.get(card.did, 0) + 1
+    return counts
+
+
 def style_tag_classes():
     classes = set()
     for palette in PALETTE_NAMES:
@@ -1259,16 +1267,17 @@ class NoteTypesDialog(QDialog):
         panels.setSizes([330, 440])
         panels.setStretchFactor(1, 1)
 
-        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
-        documentation = buttons.addButton("Documentation", QDialogButtonBox.ButtonRole.ActionRole)
-        buttons.setOrientation(Qt.Orientation.Horizontal)
+        documentation = QPushButton("Documentation")
+        close = QPushButton("Close")
         documentation.setAutoDefault(False)
+        close.setAutoDefault(False)
         documentation.clicked.connect(lambda: openLink(DOCUMENTATION_URL))
-        buttons.rejected.connect(self.reject)
+        close.clicked.connect(self.accept)
         footer = QHBoxLayout()
         footer.addWidget(QLabel(f"Version: {ADDON_VERSION}"))
         footer.addStretch()
-        footer.addWidget(buttons)
+        footer.addWidget(documentation)
+        footer.addWidget(close)
 
         layout = QVBoxLayout(self)
         layout.addWidget(panels, 1)
@@ -1364,15 +1373,21 @@ class NoteTypesDialog(QDialog):
         ]
 
         decks = note_ids_by_deck(self.collection, model["id"])
-        deck_names = sorted(
-            {
-                deck["name"] for deck_id in decks
+        card_counts = card_counts_by_deck(self.collection, model["id"])
+        deck_entries = sorted(
+            (
+                (deck["name"], deck_id)
+                for deck_id in decks
                 if (deck := self.collection.decks.get(deck_id))
-            },
-            key=str.casefold,
+            ),
+            key=lambda entry: entry[0].casefold(),
         )
-        if deck_names:
-            items = "".join(f"<li>{escape(name)}</li>" for name in deck_names)
+        if deck_entries:
+            items = ""
+            for name, deck_id in deck_entries:
+                count = card_counts[deck_id]
+                label = "card" if count == 1 else "cards"
+                items += f"<li>{escape(name)} ({count} {label})</li>"
             sections.extend((
                 "<p><b>Used in the following decks:</b></p>",
                 f'<ul style="margin-top: 0;">{items}</ul>',
