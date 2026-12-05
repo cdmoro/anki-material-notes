@@ -40,10 +40,12 @@ Lors de la création ou de la modification d’un type de note, vous pouvez déf
 - Palette vert et rouge, bleu et orange ou monochrome.
 - Symboles facultatifs ✓ et ✕ ou émojis 🥳 et 🤔.
 - Son facultatif à l’affichage de la réponse.
+- Vibration facultative au même rythme que le son, si l’appareil la prend en charge.
+
 La palette monochrome distingue les bonnes réponses des erreurs par des contours continus et pointillés. Vous pouvez également choisir le bleu et l’orange. Les tags Anki permettent de modifier chacun de ces réglages pour une note donnée.
 
 Consultez la [référence des tags du choix multiple](./multiple-choice-settings) pour connaître les valeurs acceptées, les réglages par défaut et des exemples. Les réglages sont enregistrés dans le modèle. Vous pouvez les modifier dans **Cartes… → Modèle du recto** sans l’extension.
 
 ## Utiliser la démo web sans l’extension
 
-La [démo du choix multiple](./demos/multiple-choice) permet de choisir les réglages par défaut et de copier les modèles et la feuille de style dans Anki. Les cartes copiées fonctionnent sans l’extension et acceptent toujours les réglages par note au moyen de tags.
+La [démo du choix multiple](/fr/demos/multiple-choice) permet de choisir les réglages par défaut et de copier les modèles et la feuille de style dans Anki. Les cartes copiées fonctionnent sans l’extension et acceptent toujours les réglages par note au moyen de tags.

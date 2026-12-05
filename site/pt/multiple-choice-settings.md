@@ -110,7 +110,16 @@ As prévias usam o modo padrão com as mesmas opções e seleções acima.
 | `note-sound-feedback-1` | Desativa o som de resposta (padrão). | Silêncio |
 | `note-sound-feedback-2` | Reproduz um som sintetizado suave ao revelar um cartão respondido. | <FeedbackSoundPreview correct-label="Ouvir acerto" incorrect-label="Ouvir erro" /> |
 
-Tags terminadas em `-1` selecionam explicitamente o primeiro comportamento para embaralhamento, layout, feedback, símbolos e som. Por exemplo, `note-layout-1` força uma coluna em um tipo de nota com padrão de duas colunas. As tags de rótulo usam nomes descritivos.
+### Vibração da resposta
+
+| Tag | Descrição |
+| --- | --- |
+| `note-vibration-feedback-1` | Desativa a vibração (padrão). |
+| `note-vibration-feedback-2` | Vibra ao revelar o verso de um cartão respondido, se o dispositivo for compatível. |
+
+A vibração segue o ritmo das duas notas, com o mesmo intervalo de 105 ms e as mesmas durações de 70 e 175 ms. Uma resposta correta produz um pulso curto e depois um longo; uma resposta incorreta ou parcial produz um longo e depois um curto. Clientes sem API de vibração ignoram essa configuração.
+
+Tags terminadas em `-1` selecionam explicitamente o primeiro comportamento para embaralhamento, layout, feedback, símbolos, som e vibração. Por exemplo, `note-layout-1` força uma coluna em um tipo de nota com padrão de duas colunas. As tags de rótulo usam nomes descritivos.
 
 ## Como funciona o feedback das respostas
 
@@ -156,10 +165,11 @@ Abra **Cartões… → Modelo da frente** para editar as configurações do tipo
 | `feedbackPalette` | `"green-red"` | `1`, `2` ou `3` (ou `"green-red"`, `"blue-orange"` ou `"monochrome"`), de acordo com a paleta. |
 | `feedbackSymbols` | `"none"` | `"none"`, `"symbols"` ou `"emoji"`. O valor booleano antigo `showFeedbackSymbols` ainda funciona em modelos existentes. |
 | `soundFeedback` | `0` | `0` (desativado) ou `1` (ativado). |
+| `vibrationFeedback` | `0` | `0` (desativado) ou `1` (ativado, quando compatível). |
 
 Ao copiar o modelo da frente, a demonstração preenche esse objeto a partir do painel **Configurações de múltipla escolha**. Cada tag válida substitui individualmente o padrão da configuração correspondente.
 
-O som usa a API Web Audio e toca uma vez ao mostrar o verso se houver alguma opção marcada. A seleção precisa coincidir exatamente com as respostas corretas. Uma correspondência parcial conta como erro e, sem seleção, o cartão fica em silêncio. Se o cliente bloquear o áudio sintetizado, a revisão pode continuar.
+O som usa a API Web Audio e toca uma vez ao mostrar o verso se houver alguma opção marcada. A vibração segue o mesmo ritmo de dois pulsos, com intervalo de 105 ms e durações de 70 e 175 ms. Ela ocorre uma vez nas mesmas condições, quando o dispositivo for compatível. A seleção precisa coincidir exatamente com as respostas corretas. Uma correspondência parcial conta como erro e, sem seleção, o cartão fica em silêncio e não vibra. Se o cliente bloquear o áudio ou a vibração, a revisão pode continuar.
 
 Nos nossos testes com AnkiMobile, o som só foi confirmado com o interruptor de silêncio do iPhone desligado. **Autoplay in Silent Mode** e **Always Duck Background** podem não se aplicar a sons Web Audio; ativá-los não fez o som tocar nos nossos testes. Consulte as [preferências do AnkiMobile](https://docs.ankimobile.net/preferences.html).
 
@@ -167,7 +177,7 @@ Quando um valor estiver ausente ou for incompatível, o cartão usará o padrão
 
 Escreva as tags exatamente como mostrado acima. Valores incompatíveis como `note-layout-3` e `note-answer-feedback-234523` são ignorados. Se uma nota tiver várias tags válidas para o mesmo ajuste, será usado o padrão do tipo de nota. A ordem das tags não afeta o resultado, e tags válidas de outras categorias continuam funcionando.
 
-Os cartões reservam os prefixos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-` e `note-sound-feedback-`. O modelo exclui essas tags das classes CSS mesmo quando o valor está incorreto. Você pode combiná-las com tags de estilo como `note-pink-outlined` e `note-centered` e usar o prefixo opcional `Material::`.
+Os cartões reservam os prefixos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-` e `note-vibration-feedback-`. O modelo exclui essas tags das classes CSS mesmo quando o valor está incorreto. Você pode combiná-las com tags de estilo como `note-pink-outlined` e `note-centered` e usar o prefixo opcional `Material::`.
 
 ## Exemplos
 
@@ -183,6 +193,10 @@ Os cartões reservam os prefixos `note-shuffle-options-`, `note-layout-`, `note-
 | `note-layout-1 note-layout-2` | Usa o layout padrão do tipo de nota porque há duas tags válidas para esse ajuste. |
 
 Tags pertencem à nota e se aplicam a todos os seus cartões, inclusive os diretos e inversos. Para configurar cartões individualmente, use notas ou modelos diferentes.
+
+## Usar a demonstração web sem o complemento
+
+A [demonstração de múltipla escolha](/pt/demos/multiple-choice) permite escolher as configurações padrão e copiar modelos independentes e a folha de estilos para o Anki. Os cartões copiados funcionam sem o complemento e continuam aceitando configurações por nota com tags.
 
 ## Campos de múltipla escolha
 
