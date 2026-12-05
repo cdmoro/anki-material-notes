@@ -1,10 +1,31 @@
 # Ajustes de opción múltiple con etiquetas
 
-Usá las etiquetas de Anki para definir el orden, la distribución, los rótulos y la corrección de las respuestas por nota. Agregalas o quitalas en el campo **Etiquetas**. Se aplican a todas las tarjetas de la nota.
+Los ajustes por nota te permiten usar un solo tipo de opción múltiple y elegir el comportamiento que necesita cada pregunta: mezclar o mantener el orden de las opciones, usar una o dos columnas, mostrar rótulos y elegir la corrección. Por ejemplo, podés usar dos columnas normalmente y una para una pregunta larga; o mezclar casi todas las preguntas, pero mantener en orden las parejas o secuencias. No hace falta crear un tipo de nota distinto para cada combinación.
+
+Agregá una etiqueta de configuración en el campo **Etiquetas (Tags)** de la nota. El ajuste se aplica a todas las tarjetas de esa nota; las notas sin esa etiqueta conservan el valor predeterminado del tipo. También podés cambiar el orden, los rótulos y la corrección sin agregar campos ni editar la plantilla.
+
+**Note settings…** en el complemento define los valores predeterminados para todas las notas del tipo. Una etiqueta de configuración cambia ese comportamiento solo para la nota que la tiene. Sin esa etiqueta, la nota conserva el valor predeterminado.
 
 Al crear o editar un tipo de nota de opción múltiple, elegí **Anki** para usar su tipografía, fondo, botones de opción y casillas nativos. El tema conserva la selección de una o varias respuestas, la mezcla, los rótulos, la explicación, la fuente, las paletas y los símbolos de corrección, y la distribución en una o dos columnas. El separador ocupa todo el ancho de la tarjeta. Las opciones y el contenido que les sigue se centran dentro de un ancho máximo de 500 px.
 
-Las plantillas leen <code v-pre>{{Tags}}</code> por separado de la clase `.note`. Los ajustes por etiqueta funcionan también cuando copiás de la demo una plantilla con estilo fijo. Si la lista de clases incluye <code v-pre>{{Tags}}</code>, el script elimina los duplicados antes de interpretar las etiquetas.
+## Inicio rápido: cambiar la distribución de una nota
+
+En este ejemplo, la mayoría de las preguntas usa dos columnas y una pregunta se muestra en una sola.
+
+Primero, configurá el valor predeterminado del tipo de nota en **2 columns**, desde **Herramientas → Material Notes… → Note settings… → Option layout**.
+
+1. En Anki, abrí **Añadir** y elegí tu tipo de nota de opción múltiple. Completá la pregunta y las respuestas como siempre.
+2. En el campo **Etiquetas (Tags)** del editor, agregá `note-layout-1`.
+3. Seleccioná **Añadir**. Esta pregunta usa una columna; las demás conservan las dos columnas predeterminadas del tipo.
+4. Para deshacer el cambio, abrí **Explorar**, seleccioná la nota y quitá `note-layout-1` del campo **Etiquetas (Tags)**. La nota vuelve a la distribución predeterminada.
+
+Estas capturas muestran el resultado en la tarjeta. La etiqueta se agrega en **Etiquetas (Tags)**, como explicamos arriba.
+
+| Una columna | Dos columnas |
+| --- | --- |
+| ![Tarjeta de opción múltiple con una columna](/screenshots/mc-feedback-green-red.png) | ![Tarjeta de opción múltiple con dos columnas](/screenshots/mc-layout-two-columns.png) |
+
+En las secciones siguientes están las demás etiquetas. Usá como máximo una etiqueta válida por categoría en cada nota. Podés combinar categorías, por ejemplo `note-layout-1` y `note-label-option-upper-alpha`. También podés combinar etiquetas de configuración con etiquetas visuales como `note-pink-outlined`.
 
 ## Etiquetas disponibles
 
@@ -42,9 +63,13 @@ Usá como máximo una etiqueta válida por ajuste en cada nota.
 
 Los tipos de nota nuevos ocultan los rótulos por defecto. Agregá `note-label-option-upper-alpha` u otra etiqueta de rótulo para mostrarlos, o cambiá **Option labels** en el complemento. Los tipos existentes conservan el valor guardado. Elegí **None** en **Edit settings…** para ocultar sus rótulos.
 
+![Opciones de opción múltiple con rótulos de letras](/screenshots/mc-labels-letters.jpg)
+
 ### Corrección de las respuestas
 
 Las vistas previas muestran cuatro opciones. **A** y **B** son correctas, y **C** y **D** son incorrectas. Marcaste **A** y **C**. Los círculos llenos representan las opciones marcadas y los vacíos, las que dejaste sin marcar.
+
+![Corrección de respuestas con verde para aciertos y rojo para errores](/screenshots/mc-feedback-green-red.png)
 
 | Etiqueta | Descripción | Resultado |
 | --- | --- | --- |

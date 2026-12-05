@@ -1,10 +1,31 @@
 # Configurações de múltipla escolha com tags
 
-Use as tags do Anki para definir o embaralhamento, o layout, os rótulos e o feedback por nota. Adicione ou remova essas tags no campo **Tags**. Elas se aplicam a todos os cartões da nota.
+As configurações por nota permitem manter um único tipo de múltipla escolha e escolher o comportamento adequado para cada pergunta: embaralhar ou manter a ordem das opções, usar uma ou duas colunas, mostrar rótulos ou escolher o feedback. Por exemplo, use duas colunas normalmente e uma para uma pergunta longa; ou embaralhe a maioria, mas mantenha pares e sequências na ordem. Não é necessário criar um tipo diferente para cada combinação.
+
+Adicione uma tag de configuração no campo **Tags** da nota. A configuração vale para todos os cartões dela; notas sem essa tag mantêm o padrão do tipo. As tags mudam essas configurações sem adicionar campos nem editar o modelo.
+
+**Note settings…** no complemento define os padrões para todas as notas desse tipo. Uma tag de configuração muda esse comportamento apenas na nota que a contém. Sem a tag, a nota mantém o padrão do tipo.
 
 Ao criar ou editar um tipo de nota de múltipla escolha, escolha a aparência **Anki** para usar a tipografia, o fundo, os botões de opção e as caixas de seleção nativos. O tema mantém a seleção de uma ou várias respostas, o embaralhamento, os rótulos, a explicação, a fonte, as paletas e os símbolos de feedback, além do layout em uma ou duas colunas. O separador ocupa toda a largura do cartão. As opções e o conteúdo abaixo delas ficam centralizados em até 500 px.
 
-Os modelos leem <code v-pre>{{Tags}}</code> separadamente da classe `.note`. As tags de configuração funcionam mesmo quando você copia um modelo de estilo fixo da demonstração. Se <code v-pre>{{Tags}}</code> também estiver na lista de classes, o script remove as duplicatas antes de interpretar as tags.
+## Início rápido: mudar o layout de uma nota
+
+Este exemplo mantém duas colunas para a maioria das perguntas e usa uma coluna para uma delas.
+
+Primeiro, defina o layout padrão do tipo como **2 columns** em **Ferramentas → Material Notes… → Note settings… → Option layout**.
+
+1. No Anki, abra **Adicionar** e escolha seu tipo de nota de múltipla escolha. Preencha a pergunta e as respostas como de costume.
+2. No campo **Tags** do editor, adicione `note-layout-1`.
+3. Selecione **Adicionar**. Esta pergunta usa uma coluna; as outras mantêm as duas colunas padrão.
+4. Para desfazer, abra **Navegar**, selecione a nota e remova `note-layout-1` do campo **Tags**. A nota volta ao layout padrão.
+
+Estas capturas mostram o resultado no cartão. A tag é adicionada ao campo **Tags**, como explicado acima.
+
+| Uma coluna | Duas colunas |
+| --- | --- |
+| ![Cartão de múltipla escolha em uma coluna](/screenshots/mc-feedback-green-red.png) | ![Cartão de múltipla escolha em duas colunas](/screenshots/mc-layout-two-columns.png) |
+
+As seções abaixo listam as outras tags. Use no máximo uma tag válida por categoria em cada nota. Você pode combinar categorias, como `note-layout-1` e `note-label-option-upper-alpha`, e também combinar tags de configuração com tags visuais, como `note-pink-outlined`.
 
 ## Tags disponíveis
 
@@ -42,9 +63,13 @@ Use no máximo uma tag válida de cada categoria por nota.
 
 Os novos tipos de nota vêm sem rótulos por padrão. Adicione `note-label-option-upper-alpha` ou outra tag de rótulo para exibi-los, ou altere **Option labels** no complemento. Os tipos existentes mantêm a configuração salva. Para ocultar os rótulos de um tipo existente, escolha **None** em **Edit settings…**.
 
+![Opções de múltipla escolha com rótulos de letras](/screenshots/mc-labels-letters.jpg)
+
 ### Feedback das respostas
 
 Cada prévia exibe quatro opções. **A** e **B** são corretas, e **C** e **D** são incorretas. Você marcou **A** e **C**. Círculos preenchidos representam opções marcadas, e círculos vazios representam opções sem marcação.
+
+![Feedback verde para a resposta correta e vermelho para a incorreta](/screenshots/mc-feedback-green-red.png)
 
 | Tag | Descrição | Resultado |
 | --- | --- | --- |

@@ -1,6 +1,10 @@
 # Usar etiquetas de estilo
 
-Material Notes usa etiquetas de Anki para definir el color y el acabado de una nota. En un mismo tipo de nota podés tener una nota rosa con contorno y otra azul con relleno. El acabado **Base** usa la paleta como acento, **Filled** tiñe el fondo y **Outlined** agrega un borde.
+Los estilos dinámicos te permiten usar un solo tipo de nota y darle una apariencia distinta a cada nota. Por ejemplo, podés usar el mismo tipo Basic para crear tarjetas rosas con contorno y azules con relleno, sin crear un tipo de nota para cada estilo. Todas las tarjetas de una nota comparten sus etiquetas y su apariencia.
+
+No hace falta que ya sepas usar etiquetas de Anki: el complemento te muestra cuál copiar y Anki la aplica a las tarjetas de esa nota. Si querés que todas las notas del tipo se vean igual, también podés elegir un estilo fijo.
+
+Las etiquetas de estilo definen el color y el acabado. **Base** usa la paleta como acento, **Filled** tiñe el fondo y **Outlined** agrega un borde.
 
 **Franja (Ribbon)** lleva el color del encabezado Base a una franja fina en la parte superior y usa un fondo neutro en los modos claro y oscuro. Las paletas de países conservan la franja de la bandera. Ribbon usa el color de texto de la paleta predeterminada en cada modo y conserva los acentos de la paleta elegida. La paleta predeterminada ofrece Base, Relleno y Contorno. Por ejemplo, usá `Material::note-blue-ribbon`.
 
@@ -8,19 +12,39 @@ Material Notes usa etiquetas de Anki para definir el color y el acabado de una n
 
 | Aplicación del estilo | Dónde elegir la apariencia | A qué se aplica |
 | --- | --- | --- |
-| **Fixed style** (predeterminado) | Elegí la paleta y el acabado al crear el tipo de nota. | Todas las notas de ese tipo usan los mismos ajustes. Podés seguir usando etiquetas para organizarlas. |
-| **Style using tags** | Agregá una etiqueta de estilo a cada nota. | Las notas de un mismo tipo pueden verse distintas. Todas las tarjetas de una nota comparten sus etiquetas. |
+| **Fixed style** (predeterminado) | Elegí una paleta y un acabado al crear el tipo de nota. | Todas las notas de ese tipo usan la misma apariencia. |
+| **Dynamic styles (advanced)** | Elegí la apariencia en el complemento y copiá la etiqueta sugerida al campo **Etiquetas (Tags)** de cada nota que quieras personalizar. | Las notas de un mismo tipo pueden verse distintas. Todas las tarjetas de una nota comparten sus etiquetas. |
 
 ## Configurar el tipo de nota
 
 ### Con el complemento
 
-1. En Anki de escritorio, abrí **Herramientas → Material Notes… → Create note type…**.
-2. Elegí una plantilla y seleccioná **Style using tags** en **Style application**.
-3. Escribí un nombre o dejá el campo vacío para usar la sugerencia, por ejemplo `Basic - Tags`. Seleccioná **Create**.
-4. Abrí **Añadir** y seleccioná el tipo de nota nuevo.
+1. En Anki de escritorio, abrí **Herramientas → Material Notes…** y seleccioná **New…** sobre la lista de tipos de nota.
+2. Elegí una plantilla, la paleta, el acabado y el centrado.
+3. Activá **Dynamic styles (advanced)**. El complemento muestra la etiqueta correspondiente a la apariencia elegida. Seleccioná **Copy tags**.
+4. Escribí un nombre o dejá el campo vacío para usar la sugerencia, por ejemplo `Material (Basic - Tags)`, y seleccioná **Create**.
 
-### Con plantillas instaladas manualmente
+## Aplicar un estilo a una nota
+
+1. En Anki, abrí **Añadir** y seleccioná el tipo de nota nuevo. Completá los campos como siempre.
+2. En el campo **Etiquetas (Tags)** del editor, pegá la etiqueta que copiaste. Por ejemplo, `Material::note-pink-outlined` aplica la paleta rosa con contorno. Podés conservar las demás etiquetas de organización en el mismo campo.
+3. Seleccioná **Añadir**. La etiqueta pertenece a la nota, así que todas las tarjetas que se generen desde ella usarán ese estilo.
+
+Si elegiste la apariencia Base predeterminada, no hace falta agregar una etiqueta de estilo. Una nota sin etiqueta de paleta ya usa esa apariencia.
+
+## Cambiar o quitar un estilo
+
+1. Abrí **Explorar** y seleccioná la nota. En el editor de notas, buscá el campo **Etiquetas (Tags)**.
+2. Para cambiar la apariencia, quitá la etiqueta de estilo actual y agregá la nueva. Por ejemplo, reemplazá `Material::note-pink-outlined` por `Material::note-blue-filled`. Conservá las etiquetas que usás para organizarte.
+3. Para volver a la apariencia predeterminada, quitá la etiqueta de estilo. Con los estilos dinámicos activados, una nota sin etiqueta de estilo usa la apariencia Base predeterminada. La apariencia elegida en el complemento es una sugerencia para copiar, no un estilo fijo de respaldo.
+
+El cambio alcanza a todas las tarjetas de esa nota, incluso a las directas e inversas. Si querés que las tarjetas se vean distintas, usá notas o plantillas de tarjeta separadas.
+
+Para aplicar un estilo a notas que ya existen, seleccioná el tipo de nota en **Herramientas → Material Notes…**, abrí **Note settings…**, elegí la apariencia y seleccioná **Apply style to existing notes…**. Podés elegir todas las notas del tipo o solo las que tienen tarjetas en un mazo. El complemento reemplaza las etiquetas de estilo y conserva las demás.
+
+Para que el resultado sea predecible, usá **una sola etiqueta de paleta y acabado por nota**. Si agregás más de una, CSS puede combinar sus efectos; el orden de las etiquetas en Anki no decide cuál gana. Podés sumar la etiqueta opcional `note-centered` junto con una etiqueta de estilo.
+
+## Avanzado: configurar plantillas manualmente
 
 En Anki de escritorio, abrí **Tarjetas…** para tu tipo de nota y pegá la [hoja de estilos](https://github.com/cdmoro/anki-material-notes/blob/main/models/styles.css) en **Estilo**. Incluí `{{Tags}}` entre las clases del elemento exterior `.note` del anverso y del reverso. Si copiaste una plantilla de estilo fijo desde una demo, reemplazá la clase de paleta y acabado y conservá las demás clases de la estructura.
 
@@ -34,21 +58,13 @@ En Anki de escritorio, abrí **Tarjetas…** para tu tipo de nota y pegá la [ho
 
 El [anverso](https://github.com/cdmoro/anki-material-notes/blob/main/models/front.html) y el [reverso](https://github.com/cdmoro/anki-material-notes/blob/main/models/back.html) de Basic ya incluyen `{{Tags}}`. Para fijar el estilo manualmente, reemplazalo por una clase como `note-pink-outlined` en ambas caras.
 
-## Agregar, cambiar o quitar un estilo
-
-1. Al agregar una nota, pegá `Material::note-pink-outlined` en **Etiquetas**. Conservá las etiquetas que usás para organizarte, como `language::italian`.
-2. Para cambiar el estilo, abrí **Explorar**, seleccioná la nota o una de sus tarjetas y editá **Etiquetas**. Quitá `Material::note-pink-outlined` y agregá `note-blue-filled`. Todas las tarjetas de la nota pasan a usar el relleno azul.
-3. Para volver a la apariencia predeterminada, quitá la etiqueta de paleta. Se aplican la paleta y el acabado básicos.
-
-Si el tipo de nota usa **Style using tags**, seleccionalo en **Herramientas → Material Notes…** y elegí **Change style…** para reemplazar la etiqueta de estilo en todas sus notas o en las que tienen tarjetas en un mazo. El complemento conserva las demás etiquetas. El cambio alcanza a todas las tarjetas de cada nota seleccionada, incluso a las que están en otros mazos.
+Para elegir el estilo, usá la clase fija o `{{Tags}}`. Combinarlos no garantiza que una etiqueta sobrescriba la clase fija: CSS resuelve las reglas por especificidad y por el orden de la hoja de estilos, no según cuándo se agregó la etiqueta en Anki.
 
 Escribí las etiquetas tal como aparecen abajo. El prefijo `Material::` es opcional y las agrupa bajo **Material** en Anki. `note-green-base` y `Material::note-green-base` dan el mismo resultado.
 
-Usá **una sola etiqueta de paleta y acabado por nota**. Si coinciden varias, la cascada de CSS resuelve cada propiedad según el orden de las reglas en la hoja de estilos y puede combinar un relleno con un contorno. El orden de las etiquetas en Anki no influye. Podés sumar `note-centered` o `Material::note-centered` para centrar el contenido. La plantilla de opción múltiple excluye de sus clases CSS las etiquetas de configuración, que se pueden combinar con las de estilo. Evitá usar clases de plantilla como `front` o `back` como etiquetas de organización.
-
 La [guía de ajustes de opción múltiple](./multiple-choice-settings) incluye todas las etiquetas de configuración y ejemplos.
 
-Las etiquetas de estilo afectan a todas las tarjetas de una nota, incluidas las directas e inversas. Si necesitás que se vean distintas, usá plantillas de tarjeta con clases fijas propias. Encontrá más detalles en el [manual de Anki](https://docs.ankiweb.net/editing.html#using-tags).
+Para saber más sobre las etiquetas de Anki, consultá el [manual de Anki](https://docs.ankiweb.net/editing.html#using-tags).
 
 ## Etiquetas de paleta disponibles
 
