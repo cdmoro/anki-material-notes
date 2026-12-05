@@ -317,8 +317,10 @@ class AnkiStyleTests(unittest.TestCase):
         model = self.models.byName(name)
         self.assertEqual(model["mfc_feedback_palette"], "green-red")
         self.assertEqual(model["mfc_feedback_symbols"], "none")
+        self.assertEqual(model["mfc_vibration_feedback"], 0)
         self.assertIn('"feedbackPalette": "green-red"', model["tmpls"][0]["qfmt"])
         self.assertIn('"feedbackSymbols": "none"', model["tmpls"][0]["qfmt"])
+        self.assertIn('"vibrationFeedback": 0', model["tmpls"][0]["qfmt"])
 
         model["css"] = "/* Previously installed stylesheet */"
         self.addon["record_installed_content"](model, "multiple-choice", model["css"], model["tmpls"][0])
@@ -339,6 +341,16 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertIn('"feedbackPalette": "blue-orange"', template["qfmt"])
         self.assertIn('"feedbackSymbols": "symbols"', template["qfmt"])
         self.assertIn("defaults.feedbackPalette", template["afmt"])
+
+    def test_multiple_choice_vibration_feedback_default_survives_template_update(self):
+        self.addon["create_note_type"](
+            self.models, "multiple-choice", "Vibrating Multiple Choice", vibration_feedback=1,
+        )
+        model = self.models.byName("Vibrating Multiple Choice")
+        self.assertEqual(model["mfc_vibration_feedback"], 1)
+        self.assertIn('"vibrationFeedback": 1', model["tmpls"][0]["qfmt"])
+        settings = self.addon["multiple_choice_template_settings"](model)
+        self.assertEqual(settings["mfc_vibration_feedback"], 1)
 
     def test_multiple_choice_manual_defaults_survive_an_addon_update(self):
         name = "Multiple Choice"

@@ -110,7 +110,16 @@ Las vistas previas usan el modo predeterminado y la misma selección de arriba.
 | `note-sound-feedback-1` | Desactiva el sonido (predeterminado). | Silencio |
 | `note-sound-feedback-2` | Reproduce un tono sintetizado suave al revelar una tarjeta respondida. | <FeedbackSoundPreview correct-label="Oír acierto" incorrect-label="Oír error" /> |
 
-Las etiquetas terminadas en `-1` eligen explícitamente el primer comportamiento para el orden, la distribución, la corrección, los símbolos y el sonido. Por ejemplo, `note-layout-1` fuerza una columna en un tipo de nota configurado con dos. Las etiquetas de rótulo usan nombres descriptivos.
+### Vibración de respuesta
+
+| Etiqueta | Descripción |
+| --- | --- |
+| `note-vibration-feedback-1` | Desactiva la vibración (predeterminado). |
+| `note-vibration-feedback-2` | Vibra al revelar una tarjeta respondida, si el dispositivo lo admite. |
+
+La vibración usa dos pulsos con la misma pausa de 105 ms y las mismas duraciones de 70 ms y 175 ms que las notas del sonido. Un acierto usa un pulso corto y otro largo; un error o acierto parcial, uno largo y otro corto. Los clientes sin API de vibración ignoran este ajuste.
+
+Las etiquetas terminadas en `-1` eligen explícitamente el primer comportamiento para el orden, la distribución, la corrección, los símbolos, el sonido y la vibración. Por ejemplo, `note-layout-1` fuerza una columna en un tipo de nota configurado con dos. Las etiquetas de rótulo usan nombres descriptivos.
 
 ## Cómo se corrigen las respuestas
 
@@ -156,10 +165,11 @@ Abrí **Tarjetas… → Plantilla del anverso** para editar los ajustes del tipo
 | `feedbackPalette` | `"green-red"` | `1`, `2` o `3` (o `"green-red"`, `"blue-orange"` o `"monochrome"`), según la paleta. |
 | `feedbackSymbols` | `"none"` | `"none"`, `"symbols"` o `"emoji"`. Las plantillas existentes también admiten el valor booleano anterior `showFeedbackSymbols`. |
 | `soundFeedback` | `0` | `0` (desactivado) o `1` (activado). |
+| `vibrationFeedback` | `0` | `0` (desactivado) o `1` (activado, si es compatible). |
 
 Cuando copiás la plantilla del anverso, la demo rellena este objeto según su panel **Ajustes de opción múltiple**. Cada etiqueta válida reemplaza por separado el valor predeterminado del ajuste correspondiente.
 
-El sonido usa la API Web Audio y se reproduce una vez al mostrar el reverso si marcaste al menos una opción. La selección debe coincidir exactamente con todas las respuestas correctas. Las coincidencias parciales cuentan como error y, si no marcaste ninguna opción, la tarjeta queda en silencio. Si el cliente bloquea el audio sintetizado, podés seguir repasando.
+El sonido usa la API Web Audio y se reproduce una vez al mostrar el reverso si marcaste al menos una opción. La vibración sigue el ritmo de las dos notas y se activa una vez bajo las mismas condiciones, si el cliente la admite. La selección debe coincidir exactamente con todas las respuestas correctas. Las coincidencias parciales cuentan como error y, si no marcaste ninguna opción, la tarjeta queda en silencio. Si el cliente bloquea el audio o la vibración, podés seguir repasando.
 
 En nuestras pruebas con AnkiMobile, el tono solo se confirmó con el interruptor de silencio del iPhone apagado. **Autoplay in Silent Mode** y **Always Duck Background** podrían no aplicarse a tonos Web Audio; activarlos no hizo que sonara en nuestras pruebas. Consulta las [preferencias de AnkiMobile](https://docs.ankimobile.net/preferences.html).
 
@@ -167,7 +177,7 @@ Si falta un valor o es incompatible, se usa el predeterminado de la tabla para e
 
 Escribí las etiquetas exactamente como aparecen arriba. Las etiquetas con valores no admitidos, como `note-layout-3` y `note-answer-feedback-234523`, se ignoran. Si hay varias etiquetas válidas para un mismo ajuste, se usa el valor del tipo de nota. El orden de las etiquetas no influye y los ajustes de otras familias se aplican normalmente.
 
-Las tarjetas reservan los prefijos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-` y `note-sound-feedback-`. La plantilla excluye estas etiquetas de las clases CSS incluso si su valor es incorrecto. Podés combinarlas con etiquetas de estilo como `note-pink-outlined` y `note-centered` y agregarles el prefijo opcional `Material::`.
+Las tarjetas reservan los prefijos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-` y `note-vibration-feedback-`. La plantilla excluye estas etiquetas de las clases CSS incluso si su valor es incorrecto. Podés combinarlas con etiquetas de estilo como `note-pink-outlined` y `note-centered` y agregarles el prefijo opcional `Material::`.
 
 ## Ejemplos
 
@@ -179,6 +189,7 @@ Las tarjetas reservan los prefijos `note-shuffle-options-`, `note-layout-`, `not
 | `note-pink-outlined note-centered note-layout-1` | Aplica el contorno rosa, centra el contenido y muestra una columna. |
 | `note-feedback-palette-blue-orange note-feedback-symbols-2` | Resalta en azul y naranja y muestra símbolos en el reverso. |
 | `note-sound-feedback-2` | Reproduce el sonido sintetizado al revelar la respuesta. |
+| `note-vibration-feedback-2` | Activa la vibración al revelar la respuesta, si el dispositivo lo admite. |
 | `Material::note-feedback-palette-monochrome note-feedback-symbols-1` | Muestra contornos continuos y discontinuos con los símbolos ocultos. |
 | `note-layout-1 note-layout-2` | Usa la distribución del tipo de nota porque hay dos etiquetas válidas para ese ajuste. |
 

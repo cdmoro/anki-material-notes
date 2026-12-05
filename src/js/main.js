@@ -12,6 +12,7 @@ const answerFeedbackPreference = "note-mc-answer-feedback";
 const feedbackPalettePreference = "note-mc-feedback-palette";
 const feedbackSymbolsPreference = "note-mc-feedback-symbols";
 const soundFeedbackPreference = "note-mc-sound-feedback";
+const vibrationFeedbackPreference = "note-mc-vibration-feedback";
 const optionLayoutPreference = "note-mc-option-layout";
 const shuffleDefaultPreference = "note-mc-shuffle-default";
 const savedOptionCount = Number(readPreference(optionCountPreference));
@@ -33,6 +34,8 @@ let feedbackSymbols = ["none", "symbols", "emoji"].includes(savedFeedbackSymbols
     ? savedFeedbackSymbols : savedFeedbackSymbols === "true" ? "symbols" : "none";
 const savedSoundFeedback = readPreference(soundFeedbackPreference);
 let soundFeedback = savedSoundFeedback === "1" ? 1 : 0;
+const savedVibrationFeedback = readPreference(vibrationFeedbackPreference);
+let vibrationFeedback = savedVibrationFeedback === "1" ? 1 : 0;
 const labelStyleValues = ["upper-alpha", "decimal", "arabic-indic", "lower-roman", "lower-greek", "georgian", "armenian", "cjk-ideographic", "hebrew", "japanese-informal", "none"];
 const savedOptionLabels = readPreference(optionLabelPreference);
 const initialOptionLabels = labelStyleValues.includes(savedOptionLabels) ? savedOptionLabels : "none";
@@ -117,6 +120,7 @@ function updateTemplatePreviews() {
                         feedbackPalette: currentFeedbackPalette,
                         feedbackSymbols,
                         soundFeedback,
+                        vibrationFeedback,
                     };
                     return start + JSON.stringify(settings, null, 4).replace(/\n/g, "\n    ") + end;
                 },
@@ -252,7 +256,10 @@ function setAnswerVisible(enabled) {
     wrongChoices.forEach(choice => choice.classList.toggle("wrong-answer", enabled));
     updateMultipleChoicePreview(enabled);
     if (!enabled) document.querySelectorAll(".multiple-choice-js-example .choice-answer-card")
-        .forEach(back => { delete back.dataset.mcSoundFeedbackPlayed; });
+        .forEach(back => {
+            delete back.dataset.mcSoundFeedbackPlayed;
+            delete back.dataset.mcVibrationFeedbackPlayed;
+        });
     savePreference(keys.view, enabled);
 }
 
@@ -268,6 +275,9 @@ function normalizeMultipleChoiceAnswers(raw, available) {
 }
 
 function resetMultipleChoicePreview(example) {
+    const back = example.querySelector(".choice-answer-card");
+    delete back.dataset.mcSoundFeedbackPlayed;
+    delete back.dataset.mcVibrationFeedbackPlayed;
     const list = example.querySelector(".question-options ol");
     const previousOrder = Array.from(list.querySelectorAll("[data-choice]"));
     const canonicalOrder = [...previousOrder].sort((a, b) => a.dataset.choice.localeCompare(b.dataset.choice));
@@ -355,6 +365,14 @@ function updateMultipleChoicePreview(showAnswer) {
                 }
             } catch (_) { /* Ignore unavailable or blocked audio. */ }
         }
+        if (showAnswer && vibrationFeedback === 1 && selected.size > 0
+            && back.dataset.mcVibrationFeedbackPlayed !== "true") {
+            back.dataset.mcVibrationFeedbackPlayed = "true";
+            const vibrate = window.navigator?.vibrate;
+            if (typeof vibrate === "function") {
+                try { vibrate.call(window.navigator, exactMatch ? [70, 105, 175] : [175, 105, 70]); } catch (_) {}
+            }
+        }
         options.forEach(option => {
             const input = option.querySelector("input");
             if (!input) return;
@@ -433,6 +451,21 @@ soundFeedbackSelects.forEach(select => {
         soundFeedback = select.value === "1" ? 1 : 0;
         soundFeedbackSelects.forEach(other => { other.value = String(soundFeedback); });
         savePreference(soundFeedbackPreference, String(soundFeedback));
+        document.querySelectorAll(".multiple-choice-js-example .choice-answer-card").forEach(back => { delete back.dataset.mcSoundFeedbackPlayed; });
+        updateMultipleChoicePreview(!card.classList.contains("front-side"));
+        updateTemplatePreviews();
+    });
+});
+
+const vibrationFeedbackSelects = document.querySelectorAll("[data-mc-vibration-feedback-select]");
+vibrationFeedbackSelects.forEach(select => {
+    select.value = String(vibrationFeedback);
+    select.addEventListener("change", () => {
+        vibrationFeedback = select.value === "1" ? 1 : 0;
+        vibrationFeedbackSelects.forEach(other => { other.value = String(vibrationFeedback); });
+        savePreference(vibrationFeedbackPreference, String(vibrationFeedback));
+        document.querySelectorAll(".multiple-choice-js-example .choice-answer-card").forEach(back => { delete back.dataset.mcVibrationFeedbackPlayed; });
+        updateMultipleChoicePreview(!card.classList.contains("front-side"));
         updateTemplatePreviews();
     });
 });

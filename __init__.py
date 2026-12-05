@@ -91,6 +91,7 @@ ANSWER_COLORING_LABELS = {
 FEEDBACK_PALETTE_CONFIG_KEY = "multiple_choice_feedback_palette"
 FEEDBACK_SYMBOLS_CONFIG_KEY = "multiple_choice_feedback_symbols"
 SOUND_FEEDBACK_CONFIG_KEY = "multiple_choice_sound_feedback"
+VIBRATION_FEEDBACK_CONFIG_KEY = "multiple_choice_vibration_feedback"
 FEEDBACK_SYMBOL_MODES = ("none", "symbols", "emoji")
 DEFAULT_FEEDBACK_PALETTE = "green-red"
 FEEDBACK_PALETTE_LABELS = {
@@ -171,6 +172,7 @@ def multiple_choice_defaults_group(dialog):
     layout.addRow("Feedback palette", dialog.feedback_palette)
     layout.addRow("Feedback symbols", dialog.feedback_symbols)
     layout.addRow("Sound feedback", dialog.sound_feedback)
+    layout.addRow("Vibration feedback", dialog.vibration_feedback)
     layout.addRow("Option labels", dialog.option_labels)
 
     help_label = QLabel(
@@ -334,7 +336,7 @@ def template_content(
     preset, appearance=None, style_application="fixed", shuffle_default=False, option_count=None,
     answer_coloring=ANSWER_COLORING_CORRECT_AND_ERRORS,
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
-    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none", sound_feedback=0,
+    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none", sound_feedback=0, vibration_feedback=0,
 ):
     classes = [] if style_application == "tags" else appearance_classes(**(appearance or {}))
     if style_application != "fixed":
@@ -353,6 +355,7 @@ def template_content(
             "feedbackPalette": normalize_feedback_palette(feedback_palette),
             "feedbackSymbols": feedback_symbols if feedback_symbols in FEEDBACK_SYMBOL_MODES else ("symbols" if feedback_symbols is True else "none"),
             "soundFeedback": sound_feedback if sound_feedback in (0, 1) else 0,
+            "vibrationFeedback": vibration_feedback if vibration_feedback in (0, 1) else 0,
         }, indent=4).replace("\n", "\n    ")
         templates["qfmt"] = MULTIPLE_CHOICE_DEFAULTS_BLOCK.sub(
             lambda match: match[1] + defaults + match[3], templates["qfmt"], count=1,
@@ -395,6 +398,7 @@ def multiple_choice_template_settings(model):
         ("feedbackPalette", "mfc_feedback_palette", FEEDBACK_PALETTE_LABELS, DEFAULT_FEEDBACK_PALETTE),
         ("feedbackSymbols", "mfc_feedback_symbols", FEEDBACK_SYMBOL_MODES, "none"),
         ("soundFeedback", "mfc_sound_feedback", (0, 1), 0),
+        ("vibrationFeedback", "mfc_vibration_feedback", (0, 1), 0),
     ):
         value = defaults.get(key)
         if key == "feedbackSymbols":
@@ -438,7 +442,7 @@ def create_note_type(
     models, kind, name, appearance=None, style_application="fixed", shuffle_default=False,
     option_count=None, answer_coloring=ANSWER_COLORING_CORRECT_AND_ERRORS,
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
-    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none", sound_feedback=0,
+    *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none", sound_feedback=0, vibration_feedback=0,
 ):
     preset = NOTE_TYPES[kind]
     if answer_coloring not in ANSWER_COLORING_LABELS:
@@ -462,6 +466,7 @@ def create_note_type(
         option_labels, option_layout_default,
         feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
         sound_feedback=sound_feedback,
+        vibration_feedback=vibration_feedback,
     ))
     models.addTemplate(model, template)
     model["css"] = css
@@ -473,6 +478,7 @@ def create_note_type(
         model["mfc_feedback_palette"] = normalize_feedback_palette(feedback_palette)
         model["mfc_feedback_symbols"] = feedback_symbols if feedback_symbols in FEEDBACK_SYMBOL_MODES else ("symbols" if feedback_symbols is True else "none")
         model["mfc_sound_feedback"] = sound_feedback if sound_feedback in (0, 1) else 0
+        model["mfc_vibration_feedback"] = vibration_feedback if vibration_feedback in (0, 1) else 0
         model["mfc_option_labels"] = option_labels
         model["mfc_option_layout_default"] = option_layout_default if option_layout_default in (1, 2) else 1
     if appearance:
@@ -569,6 +575,7 @@ def prepare_note_type_upgrade(model, css):
     feedback_palette = normalize_feedback_palette(settings.get("mfc_feedback_palette"))
     feedback_symbols = settings.get("mfc_feedback_symbols", "none")
     sound_feedback = settings.get("mfc_sound_feedback", 0)
+    vibration_feedback = settings.get("mfc_vibration_feedback", 0)
     if feedback_symbols is True:
         feedback_symbols = "symbols"
     if feedback_symbols not in FEEDBACK_SYMBOL_MODES:
@@ -580,6 +587,7 @@ def prepare_note_type_upgrade(model, css):
         settings.get("mfc_option_layout_default", 1),
         feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
         sound_feedback=sound_feedback,
+        vibration_feedback=vibration_feedback,
     )
     css_changed = adopting_legacy or stylesheet_needs_upgrade(model, css)
     latest_template_hash = content_hash(latest["qfmt"], latest["afmt"])
@@ -615,6 +623,7 @@ def prepare_note_type_upgrade(model, css):
         updated["mfc_feedback_palette"] = feedback_palette
         updated["mfc_feedback_symbols"] = feedback_symbols
         updated["mfc_sound_feedback"] = sound_feedback
+        updated["mfc_vibration_feedback"] = vibration_feedback
         updated["mfc_option_labels"] = option_labels
         option_layout_default = settings.get("mfc_option_layout_default", 1)
         if option_layout_default not in (1, 2):
@@ -638,7 +647,7 @@ def edit_note_type_settings(
     models, model, appearance, style_application, shuffle_default, option_count,
     answer_coloring, option_labels, option_layout_default, confirm_overwrite,
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none",
-    sound_feedback=0, confirm_remove_options=None,
+    sound_feedback=0, vibration_feedback=0, confirm_remove_options=None,
 ):
     kind = note_type_kind(model)
     if kind not in NOTE_TYPES or model["type"] != MODEL_STD:
@@ -659,6 +668,8 @@ def edit_note_type_settings(
         feedback_symbols = "none"
     if sound_feedback not in (0, 1):
         sound_feedback = 0
+    if vibration_feedback not in (0, 1):
+        vibration_feedback = 0
 
     updated = deepcopy(model)
     current_count = multiple_choice_option_count(
@@ -689,6 +700,7 @@ def edit_note_type_settings(
         updated["mfc_feedback_palette"] = feedback_palette
         updated["mfc_feedback_symbols"] = feedback_symbols
         updated["mfc_sound_feedback"] = sound_feedback
+        updated["mfc_vibration_feedback"] = vibration_feedback
         updated["mfc_option_labels"] = option_labels
         updated["mfc_option_layout_default"] = option_layout_default
 
@@ -698,6 +710,7 @@ def edit_note_type_settings(
         updated.get("mfc_option_layout_default", 1),
         feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
         sound_feedback=sound_feedback,
+        vibration_feedback=vibration_feedback,
     )
     installed = model["tmpls"][0]
     template_changed = any(installed[key] != value for key, value in latest.items())
@@ -904,6 +917,9 @@ class CreateNoteTypeDialog(QDialog):
         self.feedback_symbols.setCurrentIndex(max(0, self.feedback_symbols.findData(configured_symbols)))
         self.sound_feedback = QCheckBox()
         self.sound_feedback.setChecked(settings.value(SOUND_FEEDBACK_CONFIG_KEY, 0, type=int) == 1)
+        self.vibration_feedback = QCheckBox()
+        self.vibration_feedback.setChecked(settings.value(VIBRATION_FEEDBACK_CONFIG_KEY, 0, type=int) == 1)
+        self.vibration_feedback.setToolTip("Uses the device vibration API when available.")
         self.option_labels = option_labels_picker()
 
         buttons = QDialogButtonBox(
@@ -986,6 +1002,7 @@ class CreateNoteTypeDialog(QDialog):
             feedback_palette = self.feedback_palette.currentData()
             feedback_symbols = self.feedback_symbols.currentData()
             sound_feedback = int(self.sound_feedback.isChecked())
+            vibration_feedback = int(self.vibration_feedback.isChecked())
             appearance = self.appearance.selected_appearance()
             create_note_type(
                 self.models, self.kind.currentData(), name, appearance, style_application,
@@ -996,6 +1013,7 @@ class CreateNoteTypeDialog(QDialog):
                 option_layout_default=option_layout_default,
                 feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
                 sound_feedback=sound_feedback,
+                vibration_feedback=vibration_feedback,
             )
             if self.kind.currentData() == MULTIPLE_CHOICE_KIND:
                 settings = QSettings("Material Notes", "Material Notes")
@@ -1003,6 +1021,7 @@ class CreateNoteTypeDialog(QDialog):
                 settings.setValue(FEEDBACK_PALETTE_CONFIG_KEY, feedback_palette)
                 settings.setValue(FEEDBACK_SYMBOLS_CONFIG_KEY, feedback_symbols)
                 settings.setValue(SOUND_FEEDBACK_CONFIG_KEY, sound_feedback)
+                settings.setValue(VIBRATION_FEEDBACK_CONFIG_KEY, vibration_feedback)
         except (AnkiError, OSError) as error:
             showInfo(str(error), parent=self, textFormat="plain")
             return
@@ -1050,6 +1069,9 @@ class EditNoteTypeDialog(QDialog):
         self.feedback_symbols.setCurrentIndex(max(0, self.feedback_symbols.findData(configured_symbols)))
         self.sound_feedback = QCheckBox()
         self.sound_feedback.setChecked(settings.get("mfc_sound_feedback", 0) == 1)
+        self.vibration_feedback = QCheckBox()
+        self.vibration_feedback.setChecked(settings.get("mfc_vibration_feedback", 0) == 1)
+        self.vibration_feedback.setToolTip("Uses the device vibration API when available.")
         self.option_labels = option_labels_picker(settings.get("mfc_option_labels", OPTION_LABELS_NONE))
         self.option_layout_default = QComboBox()
         self.option_layout_default.addItem("1 column", 1)
@@ -1135,6 +1157,7 @@ class EditNoteTypeDialog(QDialog):
                 feedback_palette=self.feedback_palette.currentData(),
                 feedback_symbols=self.feedback_symbols.currentData(),
                 sound_feedback=int(self.sound_feedback.isChecked()),
+                vibration_feedback=int(self.vibration_feedback.isChecked()),
                 confirm_remove_options=self.confirm_remove_options,
             )
         except (AnkiError, OSError) as error:
@@ -1416,6 +1439,7 @@ class NoteTypesDialog(QDialog):
                 feedback_symbols = "symbols"
             symbol_summary = feedback_symbols.capitalize() if feedback_symbols in FEEDBACK_SYMBOL_MODES else "None"
             sound = "Enabled" if settings.get("mfc_sound_feedback") == 1 else "Disabled"
+            vibration = "Enabled" if settings.get("mfc_vibration_feedback") == 1 else "Disabled"
             defaults = [
                 "<b>Default options</b>",
                 f"Option labels: {label_summary}",
@@ -1425,6 +1449,7 @@ class NoteTypesDialog(QDialog):
                 f"Feedback palette: {FEEDBACK_PALETTE_LABELS[palette]}",
                 f"Feedback symbols: {symbol_summary}",
                 f"Sound feedback: {sound}",
+                f"Vibration feedback: {vibration}",
             ]
             sections.append("<p>" + "<br>".join(defaults) + "</p>")
 

@@ -110,7 +110,16 @@ These previews use the default answer-feedback mode with the same four option st
 | `note-sound-feedback-1` | Disable sound feedback (default). | Silent |
 | `note-sound-feedback-2` | Enable soft synthesized sound when revealing an answered card. | <FeedbackSoundPreview /> |
 
-Numbered tags ending in `-1` explicitly select the first behavior for shuffle, layout, answer feedback, feedback symbols, and sound. For example, use `note-layout-1` to force one column on a note type whose default is two columns. Option-label tags use descriptive names instead.
+### Vibration feedback
+
+| Tag | Description |
+| --- | --- |
+| `note-vibration-feedback-1` | Disable vibration feedback (default). |
+| `note-vibration-feedback-2` | Vibrate when revealing an answered card, if the device supports it. |
+
+Vibration uses two pulses with the same 105 ms gap as the sound notes and matches their 70 ms and 175 ms durations. A correct answer uses a short then long pulse; an incorrect or partial answer uses a long then short pulse. Clients without a device vibration API ignore this setting.
+
+Numbered tags ending in `-1` explicitly select the first behavior for shuffle, layout, answer feedback, feedback symbols, sound, and vibration. For example, use `note-layout-1` to force one column on a note type whose default is two columns. Option-label tags use descriptive names instead.
 
 ## How answer feedback works
 
@@ -156,17 +165,18 @@ Open **Cards… → Front Template** in Anki to edit the defaults for the note t
 | `feedbackPalette` | `"green-red"` | `1`, `2`, or `3` (or `"green-red"`, `"blue-orange"`, or `"monochrome"`), corresponding to green/red, blue/orange, and monochrome. |
 | `feedbackSymbols` | `"none"` | `"none"`, `"symbols"`, or `"emoji"`. The legacy `showFeedbackSymbols` boolean is still read for existing templates. |
 | `soundFeedback` | `0` | `0` (Disabled) or `1` (Enabled). |
+| `vibrationFeedback` | `0` | `0` (Disabled) or `1` (Enabled, where supported). |
 
 
 The website demo fills in this object from its **Multiple choice settings** panel when you copy the Front template. Each valid per-note tag overrides its corresponding default independently.
 
-Sound uses Web Audio API. It plays once when the back is shown and at least one answer is selected. Correctness requires an exact match of the selected and correct choices; partial matches count as incorrect. No selection stays silent. Clients may block synthesized playback; errors are ignored and do not affect review.
+Sound uses Web Audio API. It plays once when the back is shown and at least one answer is selected. Vibration follows the same two-note timing and plays once under the same conditions when supported. Correctness requires an exact match of the selected and correct choices; partial matches count as incorrect. No selection stays silent. Clients may block synthesized playback; errors are ignored and do not affect review.
 
 If a value is missing or unsupported, the card uses the default in the table for that setting. For example, `"optionLayout": 3` falls back to one column. If the JSON object has a syntax error, the card uses all the defaults in the table. Valid per-note tags still take precedence in both cases.
 
 Tags must use the exact spelling and a supported value shown above. Unsupported values such as `note-layout-3` and `note-answer-feedback-234523` are ignored. If a note has multiple valid tags from one setting family, that setting falls back to the note type behavior; it does not depend on tag order. Invalid tags do not prevent valid tags from other families from applying.
 
-The add-on reserves tags beginning with `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, and `note-sound-feedback-` on Multiple Choice cards. It removes those tags from the card’s CSS classes, including malformed values, so they cannot act as palette, theme, or centering classes. Visual tags such as `note-pink-outlined` and `note-centered` continue to work alongside configuration tags. The optional `Material::` prefix is also accepted.
+The add-on reserves tags beginning with `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-`, and `note-vibration-feedback-` on Multiple Choice cards. It removes those tags from the card’s CSS classes, including malformed values, so they cannot act as palette, theme, or centering classes. Visual tags such as `note-pink-outlined` and `note-centered` continue to work alongside configuration tags. The optional `Material::` prefix is also accepted.
 
 ## Examples
 
@@ -178,6 +188,7 @@ The add-on reserves tags beginning with `note-shuffle-options-`, `note-layout-`,
 | `note-pink-outlined note-centered note-layout-1` | Use the pink outlined theme, center card content, and show one column. |
 | `note-feedback-palette-blue-orange note-feedback-symbols-2` | Use blue and orange highlights with symbols on the back. |
 | `note-sound-feedback-2` | Enable synthesized sound feedback when revealing the answer. |
+| `note-vibration-feedback-2` | Enable vibration feedback when revealing the answer, where supported. |
 | `Material::note-feedback-palette-monochrome note-feedback-symbols-1` | Use solid and dashed feedback outlines with symbols hidden. |
 | `note-layout-1 note-layout-2` | Use the note type’s default layout because two valid layout tags are present. |
 

@@ -78,6 +78,12 @@
                           <option value="1">Enabled</option>
                       </select>
                   </label>
+                  <label class="mc-preset-field">Vibration feedback
+                      <select data-mc-vibration-feedback-select aria-label="Vibration feedback">
+                          <option value="0">Disabled</option>
+                          <option value="1">Enabled</option>
+                      </select>
+                  </label>
               </div>
               <p class="mc-preset-guide"><a href="/multiple-choice-settings">See the full guide to per-note setting tags</a></p>
           </div>

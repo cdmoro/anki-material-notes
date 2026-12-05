@@ -4,13 +4,17 @@ hero:
   name: Material Notes
   text: Crie perguntas mais claras, pessoais e fáceis de revisar.
   tagline: Crie cartões flexíveis de múltipla escolha, com feedback detalhado, estilos Material e modelos prontos para copiar no Anki.
+  previewAlt: Cartão de múltipla escolha que mostra Marte como a resposta correta e Júpiter como a seleção incorreta.
   actions:
     - theme: brand
-      text: Explorar demonstrações
-      link: /pt/demos/
+      text: Demo de múltipla escolha
+      link: /pt/demos/multiple-choice
     - theme: alt
       text: Baixar o complemento
       link: https://github.com/cdmoro/anki-material-notes/releases
+    - theme: alt
+      text: GitHub
+      link: https://github.com/cdmoro/anki-material-notes
 features:
   - icon: 📝
     title: Cartões de múltipla escolha

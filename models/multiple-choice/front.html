@@ -9,7 +9,8 @@
         "answerFeedback": "correct-and-errors",
         "feedbackPalette": "green-red",
         "feedbackSymbols": "none",
-        "soundFeedback": 0
+        "soundFeedback": 0,
+        "vibrationFeedback": 0
     }
 </template>
 <div class="note front question-card {{Tags}}" data-mc-front>
@@ -67,7 +68,7 @@
             ..."{{Tags}}".trim().split(/\s+/).filter(Boolean),
         ].map(token => token.replace(/^Material::/, ""))));
         const tagsRaw = "{{Tags}}";
-        const reservedConfig = /^note-(?:layout|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|shuffle-options)(?:-|$)/;
+        const reservedConfig = /^note-(?:layout|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|vibration-feedback|shuffle-options)(?:-|$)/;
         const tagTokens = Array.from(new Set([
             ...root.classList,
             ...tagsRaw.trim().split(/\s+/).filter(Boolean),
@@ -88,6 +89,8 @@
         root.mcDefaults = defaults;
         const shuffleTag = validChoice("shuffle-options", 2);
         const shuffle = shuffleTag ? shuffleTag === 2 : defaults.shuffleOptions === true;
+        const vibrationTag = validChoice("vibration-feedback", 2);
+        defaults.vibrationFeedback = vibrationTag ? vibrationTag - 1 : defaults.vibrationFeedback;
         const stateKey = "mc";
         const symbolsTag = validChoice("feedback-symbols", 3);
         const legacySymbols = defaults.showFeedbackSymbols;

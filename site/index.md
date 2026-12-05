@@ -4,13 +4,17 @@ hero:
   name: Material Notes
   text: Make study questions clearer, more personal, and easier to review.
   tagline: Create flexible multiple-choice cards with detailed feedback, Material styles, and templates ready to copy into Anki.
+  previewAlt: Multiple-choice card showing Mars as the correct answer and Jupiter as the incorrect selection.
   actions:
     - theme: brand
-      text: Explore the demos
-      link: /demos/
+      text: Multiple choice demo
+      link: /demos/multiple-choice
     - theme: alt
       text: Get the add-on
       link: https://github.com/cdmoro/anki-material-notes/releases
+    - theme: alt
+      text: GitHub
+      link: https://github.com/cdmoro/anki-material-notes
 features:
   - icon: 📝
     title: Multiple Choice cards

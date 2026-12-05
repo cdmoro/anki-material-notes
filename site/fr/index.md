@@ -4,13 +4,17 @@ hero:
   name: Material Notes
   text: Créez des questions plus claires, personnelles et faciles à réviser.
   tagline: Créez des cartes à choix multiple flexibles, avec un retour détaillé, des styles Material et des modèles prêts à copier dans Anki.
+  previewAlt: Carte à choix multiple qui indique que Mars est la bonne réponse et que Jupiter a été sélectionnée par erreur.
   actions:
     - theme: brand
-      text: Découvrir les démos
-      link: /fr/demos/
+      text: Démo de choix multiple
+      link: /fr/demos/multiple-choice
     - theme: alt
       text: Télécharger le module
       link: https://github.com/cdmoro/anki-material-notes/releases
+    - theme: alt
+      text: GitHub
+      link: https://github.com/cdmoro/anki-material-notes
 features:
   - icon: 📝
     title: Cartes à choix multiple

@@ -42,7 +42,7 @@
             const back = backs[backs.length - 1];
             if (!back) return;
             const tagsRaw = "{{Tags}}";
-            const reservedConfig = /^note-(?:layout|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|shuffle-options)(?:-|$)/;
+            const reservedConfig = /^note-(?:layout|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|vibration-feedback|shuffle-options)(?:-|$)/;
             const front = back.querySelector("[data-mc-front]");
             const defaults = front?.mcDefaults ?? {};
             const tagTokens = Array.from(new Set([
@@ -99,6 +99,11 @@
             const soundEnabled = soundTags.length === 1
                 ? soundTags[0] === "note-sound-feedback-2"
                 : configuredSound === 1 || configuredSound === "1";
+            const vibrationTags = tagTokens.filter(token => /^note-vibration-feedback-[12]$/.test(token));
+            const configuredVibration = defaults.vibrationFeedback;
+            const vibrationEnabled = vibrationTags.length === 1
+                ? vibrationTags[0] === "note-vibration-feedback-2"
+                : configuredVibration === 1 || configuredVibration === "1";
             const exactMatch = selected.size > 0 && selected.size === correct.size
                 && Array.from(correct).every(choice => selected.has(choice));
             if (saved && Array.isArray(saved.order)) {
@@ -134,6 +139,13 @@
             });
             back.dataset.mcFeedbackRendered = "true";
             feedback.hidden = true;
+            if (vibrationEnabled && selected.size > 0 && back.dataset.mcVibrationFeedbackPlayed !== "true") {
+                back.dataset.mcVibrationFeedbackPlayed = "true";
+                const vibrate = window.navigator?.vibrate;
+                if (typeof vibrate === "function") {
+                    try { vibrate.call(window.navigator, exactMatch ? [70, 105, 175] : [175, 105, 70]); } catch (_) {}
+                }
+            }
             // Render the visual answer feedback first. Audio runs in its own
             // task so Web Audio errors cannot interrupt card styling.
             if (soundEnabled && selected.size > 0 && back.dataset.mcSoundFeedbackPlayed !== "true") {
