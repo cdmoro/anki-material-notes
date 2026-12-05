@@ -43,8 +43,8 @@ Usá como máximo una etiqueta válida por ajuste en cada nota.
 
 | Etiqueta | Descripción | Resultado |
 | --- | --- | --- |
-| `note-shuffle-options-1` | Mantiene el orden original de las opciones. | A-B-C-D |
-| `note-shuffle-options-2` | Mezcla el orden en cada presentación. Si la tarjeta se repite enseguida, evita el orden anterior. El reverso conserva el orden del anverso. | C-D-B-A |
+| `note-shuffle-options-1` | Mantiene el orden original de las opciones. | <ol class="shuffle-preview" role="list"><li>A</li><li>B</li><li>C</li><li>D</li></ol> |
+| `note-shuffle-options-2` | Mezcla el orden en cada presentación. Si la tarjeta se repite enseguida, evita el orden anterior. El reverso conserva el orden del anverso. | <ol class="shuffle-preview" role="list"><li>C</li><li>D</li><li>B</li><li>A</li></ol> |
 
 ### Distribución de opciones
 

@@ -108,11 +108,11 @@ OPTION_LABEL_CHOICES = {
     "arabic-indic": "Arabic-Indic numerals (١، ٢، ٣…)",
     "lower-roman": "Roman numerals (i, ii, iii…)",
     "lower-greek": "Greek letters (α, β, γ…)",
-    "georgian": "Georgian numerals",
-    "armenian": "Armenian numerals",
+    "georgian": "Georgian numerals (ა, ბ, გ…)",
+    "armenian": "Armenian numerals (Ա, Բ, Գ…)",
     "cjk-ideographic": "Chinese numerals (一、二、三…)",
-    "hebrew": "Hebrew numerals",
-    "japanese-informal": "Japanese numerals",
+    "hebrew": "Hebrew numerals (א, ב, ג…)",
+    "japanese-informal": "Japanese numerals (一、二、三…)",
 }
 OPTION_LABEL_ALIASES = {
     "upper-alpha": OPTION_LABELS_LETTERS,

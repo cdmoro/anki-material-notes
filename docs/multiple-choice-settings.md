@@ -43,8 +43,8 @@ Use at most one valid tag from each category on a note.
 
 | Tag | Description | Result |
 | --- | --- | --- |
-| `note-shuffle-options-1` | Keep choices in their listed order. | A-B-C-D |
-| `note-shuffle-options-2` | Shuffle choices on each presentation. The previous order is avoided for an immediate repeat, and the current order is restored on the answer side. | C-D-B-A |
+| `note-shuffle-options-1` | Keep choices in their listed order. | <ol class="shuffle-preview" role="list"><li>A</li><li>B</li><li>C</li><li>D</li></ol> |
+| `note-shuffle-options-2` | Shuffle choices on each presentation. The previous order is avoided for an immediate repeat, and the current order is restored on the answer side. | <ol class="shuffle-preview" role="list"><li>C</li><li>D</li><li>B</li><li>A</li></ol> |
 
 ### Option layout
 
@@ -57,14 +57,14 @@ Use at most one valid tag from each category on a note.
 
 | Tag | Description |
 | --- | --- |
-| `note-label-option-upper-alpha` | Letters: A, B, C… |
-| `note-label-option-decimal` | Decimal numbers: 1, 2, 3… |
-| `note-label-option-arabic-indic` | Arabic-Indic numerals: ١، ٢، ٣… |
-| `note-label-option-lower-roman` | Lowercase Roman numerals: i, ii, iii… |
-| `note-label-option-lower-greek` | Lowercase Greek letters: α, β, γ… |
+| `note-label-option-upper-alpha` | Letters (A, B, C…). |
+| `note-label-option-decimal` | Decimal numbers (1, 2, 3…). |
+| `note-label-option-arabic-indic` | Arabic-Indic numerals (١، ٢، ٣…). |
+| `note-label-option-lower-roman` | Lowercase Roman numerals (i, ii, iii…). |
+| `note-label-option-lower-greek` | Lowercase Greek letters (α, β, γ…). |
 | `note-label-option-georgian` | Georgian numerals (ა, ბ, გ…). |
 | `note-label-option-armenian` | Armenian numerals (Ա, Բ, Գ…). |
-| `note-label-option-cjk-ideographic` | Chinese traditional informal numerals: 一、二、三… |
+| `note-label-option-cjk-ideographic` | Chinese traditional informal numerals (一、二、三…). |
 | `note-label-option-hebrew` | Hebrew numerals (<bdi dir="rtl">א, ב, ג…</bdi>). |
 | `note-label-option-japanese-informal` | Japanese numerals (一、二、三…). |
 | `note-label-option-none` | No labels. |

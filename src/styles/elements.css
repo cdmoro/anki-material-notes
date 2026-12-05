@@ -147,12 +147,10 @@
 .note.back.choice-answer-card > .body {
   padding-block-start: 0;
   text-align: start;
-  text-wrap: wrap;
 }
 
 .note.back.choice-answer-card:is(.note-centered, .Material\:\:note-centered) > .body {
   text-align: center;
-  text-wrap: balance;
 }
 
 .note .question-options ol,
@@ -230,7 +228,6 @@
   font-size: 1.5rem;
   pointer-events: none;
   text-align: center;
-  text-wrap: balance;
 }
 
 .note .question-options ol:is(.mc-two-columns, .mc2-two-columns) input {
@@ -615,7 +612,6 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   color: inherit;
   font: inherit;
   text-align: center;
-  text-wrap: wrap;
 }
 
 .note:is(.note-anki, .Material\:\:note-anki).front.question-card > .question {
@@ -648,7 +644,6 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
 
 .note:is(.note-anki, .Material\:\:note-anki).back.choice-answer-card > .body {
   text-align: center;
-  text-wrap: wrap;
 }
 
 .note:is(.note-anki, .Material\:\:note-anki) .question-results ol {
@@ -797,7 +792,6 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   font-size: 1.5rem;
   pointer-events: none;
   text-align: center;
-  text-wrap: balance;
 }
 
 .note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns) input {

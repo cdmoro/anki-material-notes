@@ -58,6 +58,7 @@ body.card {
   margin: 0 auto;
   overflow: hidden;
   overflow-wrap: break-word;
+  text-wrap: balance;
   border: var(--note-border);
   border-radius: var(--border-radius);
   box-shadow: var(--note-shadow);
@@ -96,7 +97,6 @@ body.card {
 
 .note :is(ol, ul) {
   text-align: start;
-  text-wrap: wrap;
 }
 
 .note.back > #answer,

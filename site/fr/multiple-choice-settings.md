@@ -43,8 +43,8 @@ Utilisez au maximum un tag valide par catégorie pour chaque note.
 
 | Tag | Description | Résultat |
 | --- | --- | --- |
-| `note-shuffle-options-1` | Conserve l’ordre d’origine des options. | A-B-C-D |
-| `note-shuffle-options-2` | Mélange les options à chaque présentation. Si la carte revient immédiatement, l’ordre précédent est évité. Le verso reprend l’ordre du recto. | C-D-B-A |
+| `note-shuffle-options-1` | Conserve l’ordre d’origine des options. | <ol class="shuffle-preview" role="list"><li>A</li><li>B</li><li>C</li><li>D</li></ol> |
+| `note-shuffle-options-2` | Mélange les options à chaque présentation. Si la carte revient immédiatement, l’ordre précédent est évité. Le verso reprend l’ordre du recto. | <ol class="shuffle-preview" role="list"><li>C</li><li>D</li><li>B</li><li>A</li></ol> |
 
 ### Disposition des options
 

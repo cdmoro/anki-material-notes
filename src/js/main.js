@@ -653,8 +653,8 @@ function dedent(html) {
     return lines.map(line => line.slice(indent)).join("\n");
 }
 
-function templateContent(element) {
-    return dedent(element.innerHTML).replace(/^(?=.)/gm, "    ");
+function templateContent(html) {
+    return dedent(html).replace(/^(?=.)/gm, "    ");
 }
 
 function readExampleTemplates(preview) {
@@ -697,12 +697,15 @@ function readExampleTemplates(preview) {
         element.after("\n" + indent + "{{/" + name + "}}");
     });
 
-    const frontContent = templateContent(front);
+    const frontContent = templateContent(front.innerHTML);
     front.replaceWith("{{FrontSide}}");
     const divider = back.querySelector(".answer-divider");
     divider.removeAttribute("class");
     divider.id = "answer";
-    return { fields, frontContent, backContent: templateContent(back) };
+    // Vue can collapse whitespace between the preview's block elements.
+    const backHtml = Array.from(back.childNodes, node => node.outerHTML ?? node.textContent.trim())
+        .filter(Boolean).join("\n");
+    return { fields, frontContent, backContent: templateContent(backHtml) };
 }
 
 function codeBlock(content, { highlight = true } = {}) {
