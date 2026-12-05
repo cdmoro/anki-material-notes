@@ -1261,6 +1261,7 @@ class NoteTypesDialog(QDialog):
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         documentation = buttons.addButton("Documentation", QDialogButtonBox.ButtonRole.ActionRole)
+        buttons.setOrientation(Qt.Orientation.Horizontal)
         documentation.setAutoDefault(False)
         documentation.clicked.connect(lambda: openLink(DOCUMENTATION_URL))
         buttons.rejected.connect(self.reject)
@@ -1371,12 +1372,10 @@ class NoteTypesDialog(QDialog):
             key=str.casefold,
         )
         if deck_names:
-            items = "<br>".join(escape(name) for name in deck_names)
-            surface = self.details.palette().color(QPalette.ColorRole.Base).name()
+            items = "".join(f"<li>{escape(name)}</li>" for name in deck_names)
             sections.extend((
-                "<p>Used in the following decks:</p>",
-                f'<table width="100%" cellspacing="0" cellpadding="8" bgcolor="{surface}">'
-                f"<tr><td>{items}</td></tr></table>",
+                "<p><b>Used in the following decks:</b></p>",
+                f'<ul style="margin-top: 0;">{items}</ul>',
             ))
         else:
             sections.append("<p>No cards use this note type yet.</p>")
