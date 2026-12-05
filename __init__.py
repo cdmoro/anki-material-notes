@@ -1447,6 +1447,9 @@ class NoteTypesDialog(QDialog):
         except (AnkiError, OSError) as error:
             status = f"could not update ({error})"
 
+        if status == "skipped":
+            return
+
         message = f"{model['name']} — {status}"
         if status == "updated":
             self.refresh()
