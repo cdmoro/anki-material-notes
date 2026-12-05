@@ -27,6 +27,14 @@ Estas capturas mostram o resultado no cartão. A tag é adicionada ao campo **Ta
 
 As seções abaixo listam as outras tags. Use no máximo uma tag válida por categoria em cada nota. Você pode combinar categorias, como `note-layout-1` e `note-label-option-upper-alpha`, e também combinar tags de configuração com tags visuais, como `note-pink-outlined`.
 
+## Revisar com atalhos de teclado
+
+No Anki para computador ou na demonstração web, segure **Alt** (**Option ⌥** no Mac) na frente do cartão para ver o número de cada opção. Mantendo a tecla pressionada, use **1 a 9** para selecionar pela posição ou **0** para a décima opção. Os números seguem a ordem visível mesmo quando as opções são embaralhadas. Se houver várias respostas corretas, pressione o mesmo atalho para desmarcar uma opção.
+
+Solte **Alt** ou **Option** para ocultar os números. No Anki para computador, você pode então usar os atalhos habituais para mostrar a resposta e avaliar o cartão.
+
+![Cartão de múltipla escolha em duas colunas com os atalhos de 1 a 4 visíveis](/screenshots/mc-keyboard-shortcuts.jpg)
+
 ## Tags disponíveis
 
 Use no máximo uma tag válida de cada categoria por nota.

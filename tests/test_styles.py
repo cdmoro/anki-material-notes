@@ -4,12 +4,13 @@ import runpy
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from utils.build_css import GUIDE, ROOT, render_card_setup_sources, style_tags, update_guide_catalog
 
 try:
     from anki.collection import Collection
-    from aqt.qt import QApplication
+    from aqt.qt import QApplication, QSettings
 except ModuleNotFoundError:
     Collection = None
 
@@ -156,9 +157,9 @@ class AnkiStyleTests(unittest.TestCase):
                 with self.subTest(kind=kind, mode=mode):
                     templates = self.addon["template_content"](preset, appearance, mode)
                     for template in templates.values():
-                        self.assertRegex(template, rf'<div class="[^"]* {re.escape(expected)}"(?:\s|>)')
-                        config_tags = int(kind == "multiple-choice")
-                        self.assertEqual(template.count("{{Tags}}"), int(mode == "tags") + config_tags)
+                        root_classes = re.search(r'<div class="(note (?:front|back)[^"]*)"', template)[1].split()
+                        style_classes = {"{{Tags}}", "note-pink-outlined", "note-centered"}
+                        self.assertEqual(set(root_classes) & style_classes, set(expected.split()))
 
     def test_note_type_names(self):
         suggest = self.addon["suggest_note_type_name"]
@@ -211,15 +212,41 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertNotIn("{{Option C}}", model["tmpls"][0]["qfmt"])
         self.assertEqual(resize(3), "updated")
         self.assertEqual(dict(self.collection.get_note(note.id).items()), {**expected, "Option C": ""})
+        self.assertEqual([field["name"] for field in self.models.by_name("Quiz")["flds"]], [
+            "Question", "Option A", "Option B", "Option C", "Correct Answers", "Explanation", "Source",
+        ])
+
+    def test_upgrade_moves_appended_option_without_changing_values(self):
+        self.addon["create_note_type"](self.models, "multiple-choice", "Quiz", option_count=7)
+        model = self.models.by_name("Quiz")
+        option = next(field for field in model["flds"] if field["name"] == "Option G")
+        self.models.reposition_field(model, option, len(model["flds"]) - 1)
+        self.models.update_dict(model)
+        model = self.models.by_name("Quiz")
+        self.assertEqual(model["flds"][-1]["name"], "Option G")
+        note = self.collection.new_note(model)
+        values = {field["name"]: f"Content for {field['name']}" for field in model["flds"]}
+        for name, value in values.items():
+            note[name] = value
+        self.collection.add_note(note, 1)
+
+        update = self.addon["update_note_type"]
+        self.assertEqual(update(self.models, model, model["css"], lambda _: False), "updated")
+        upgraded = self.models.by_name("Quiz")
+        self.assertEqual([field["name"] for field in upgraded["flds"]][6:], [
+            "Option F", "Option G", "Correct Answers", "Explanation", "Source",
+        ])
+        self.assertEqual(dict(self.collection.get_note(note.id).items()), values)
+        self.assertEqual(update(self.models, upgraded, upgraded["css"], lambda _: False), "up to date")
 
     def test_anki_appearance_keeps_the_shared_template(self):
         templates = self.addon["template_content"](
             self.addon["NOTE_TYPES"]["multiple-choice"],
-            {"palette": "pink", "finish": "outlined", "centered": True},
+            {"palette": "anki"},
             "fixed", option_count=4,
         )
-        self.assertIn('class="note front question-card {{Tags}}"', templates["qfmt"])
-        self.assertIn('class="note back choice-answer-card {{Tags}}"', templates["afmt"])
+        self.assertIn('class="note front question-card note-anki"', templates["qfmt"])
+        self.assertIn('class="note back choice-answer-card note-anki"', templates["afmt"])
         self.assertNotIn('"theme"', templates["qfmt"])
         self.assertIn('type = multiple', templates["qfmt"])
         self.assertIn("Persistence.setItem", templates["qfmt"])
@@ -265,11 +292,12 @@ class AnkiStyleTests(unittest.TestCase):
         self.addon["record_installed_content"](model, "multiple-choice-2", css, legacy_template)
         self.models.save(model)
         model = self.models.byName("Multiple Choice")
+        self.assertEqual(self.addon["note_type_kind"](model), "multiple-choice")
+        self.assertEqual(update(self.models, model, css, lambda _: True), "updated")
+        model = self.models.byName("Multiple Choice")
         self.assertEqual(model["mfc_kind"], "multiple-choice")
         self.assertIn("data-mc-defaults", model["tmpls"][0]["qfmt"])
         self.assertIn('"optionLayout": 2', model["tmpls"][0]["qfmt"])
-        self.assertEqual(update(self.models, model, css, lambda _: True), "updated")
-        model = self.models.byName("Multiple Choice")
         self.assertIn("A or A,C", next(f["description"] for f in model["flds"] if f["name"] == "Correct Answers"))
 
         # User-authored descriptions are left intact.
@@ -359,9 +387,17 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(model["mfc_feedback_symbols"], "emoji")
         self.assertIn('"feedbackSymbols": "emoji"', model["tmpls"][0]["qfmt"])
         template = model["tmpls"][0]
-        template["qfmt"] = template["qfmt"].replace('"feedbackSymbols": "emoji"', '"showFeedbackSymbols": true')
-        settings = self.addon["multiple_choice_template_settings"](model)
-        self.assertEqual(settings["mfc_feedback_symbols"], "symbols")
+        current = template["qfmt"]
+        for legacy, expected in (
+            ('"showFeedbackSymbols": true', "symbols"),
+            ('"showFeedbackSymbols": false', "none"),
+            ('"feedbackSymbols": true', "symbols"),
+            ('"feedbackSymbols": false, "showFeedbackSymbols": true', "none"),
+        ):
+            with self.subTest(legacy=legacy):
+                template["qfmt"] = current.replace('"feedbackSymbols": "emoji"', legacy)
+                settings = self.addon["multiple_choice_template_settings"](model)
+                self.assertEqual(settings["mfc_feedback_symbols"], expected)
 
     def test_multiple_choice_emoji_mode_refreshes_older_css(self):
         self.addon["create_note_type"](self.models, "multiple-choice", "Multiple Choice")
@@ -396,13 +432,16 @@ class AnkiStyleTests(unittest.TestCase):
                     self.models.save(model)
                 old_template = model["tmpls"][0].copy()
                 note = self.collection.new_note(model)
-                note["Front"], note["Back"] = "Question", "Answer"
+                note["Front"] = 'Question<img src="example.png">[sound:example.mp3]'
+                note["Back"] = "Answer"
                 note.tags = ["Material::note-blue-filled", "subject::science"]
                 self.collection.add_note(note, 1)
                 card = note.cards()[0]
                 for side in (card.question(), card.answer()):
                     self.assertIn(expected_class, side)
                     self.assertEqual("subject::science" in side, mode != "fixed")
+                    self.assertIn('<div class="body flex flex-col">Question<img src="example.png">', side)
+                self.assertEqual([tag.filename for tag in card.render_output().question_av_tags], ["example.mp3"])
                 updated_css = model["css"] + "\n/* Updated style */"
                 update = self.addon["update_note_type"]
                 self.assertEqual(update(self.models, model, updated_css, lambda _: False), "updated")
@@ -411,16 +450,25 @@ class AnkiStyleTests(unittest.TestCase):
 
     def test_dialog_placeholder_and_create_follow_selected_mode(self):
         app = QApplication.instance() or QApplication([])
-        dialog = self.addon["CreateNoteTypeDialog"](None, self.models)
+        settings_dir = TemporaryDirectory()
+        self.addCleanup(settings_dir.cleanup)
+        settings = QSettings(str(Path(settings_dir.name) / "test.ini"), QSettings.Format.IniFormat)
+        dialog_class = self.addon["CreateNoteTypeDialog"]
+        settings_patch = patch.dict(dialog_class.create.__globals__, {"QSettings": lambda *args: settings})
+        self.addCleanup(settings_patch.stop)
+        settings_patch.start()
+        dialog = dialog_class(None, self.models)
         appearance = dialog.appearance
         dialog.show()
         app.processEvents()
-        multiple_choice_height = dialog.height()
         self.assertTrue(dialog.option_count_label.isVisible())
+        self.assertTrue(dialog.tabs.isTabVisible(1))
+        dialog.tabs.setCurrentWidget(dialog.multiple_choice_controls)
         self.assertTrue(dialog.sound_feedback.isVisible())
         dialog.kind.setCurrentIndex(dialog.kind.findData("basic"))
         app.processEvents()
-        self.assertLess(dialog.height(), multiple_choice_height)
+        self.assertFalse(dialog.tabs.isTabVisible(1))
+        self.assertIs(dialog.tabs.currentWidget(), appearance)
         self.assertFalse(dialog.option_count_label.isVisible())
         self.assertFalse(dialog.option_count.isVisible())
         self.assertFalse(dialog.multiple_choice_controls.isVisible())

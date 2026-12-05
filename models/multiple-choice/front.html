@@ -104,6 +104,7 @@
         const labelStyle = labelTag || (optionLabels === "letters" ? "upper-alpha"
             : optionLabels === "numbers" ? "decimal" : labelStyles.includes(optionLabels) ? optionLabels : "none");
         const isAnswerSide = Boolean(root.closest("[data-mc-back]"));
+        window.materialNotesShortcutListeners?.abort();
         const signature = [
             root.querySelector(".question")?.textContent.trim() || "",
             ...options.map(option => `${option.dataset.choice}:${option.textContent.trim()}`).sort()
@@ -191,8 +192,43 @@
             content.append(...Array.from(option.childNodes));
             label.append(input, content);
             option.replaceChildren(label);
+            if (!isAnswerSide) {
+                const badge = document.createElement("span");
+                badge.className = "mc-shortcut-badge";
+                badge.setAttribute("aria-hidden", "true");
+                option.append(badge);
+            }
         });
         if (!isAnswerSide) {
+            const controller = new AbortController();
+            window.materialNotesShortcutListeners = controller;
+            const { signal } = controller;
+            const hideShortcuts = () => list.classList.remove("mc-shortcuts-visible");
+
+            // Use keydown so releasing a rating key cannot select an option on the next card.
+            document.addEventListener("keydown", event => {
+                if (!event.altKey) {
+                    hideShortcuts();
+                    return;
+                }
+                if (!root.isConnected || event.defaultPrevented || event.isComposing
+                    || event.ctrlKey || event.metaKey || event.shiftKey) return;
+                const target = event.target;
+                if (target.isContentEditable || target.closest?.("textarea, select, input:not([type=radio], [type=checkbox])")) return;
+                list.classList.add("mc-shortcuts-visible");
+                const digit = /^(?:Digit|Numpad)([0-9])$/.exec(event.code)?.[1];
+                if (digit === undefined || event.repeat) return;
+                const index = digit === "0" ? 9 : Number(digit) - 1;
+                const input = list.children[index]?.querySelector("input");
+                if (!input || input.disabled) return;
+                event.preventDefault();
+                input.click();
+            }, { signal });
+            window.addEventListener("keyup", event => {
+                // A webview may still report Alt as held on the modifier's own keyup.
+                if (event.key === "Alt" || /^Alt(?:Left|Right)$/.test(event.code) || !event.altKey) hideShortcuts();
+            }, { capture: true, signal });
+            window.addEventListener("blur", hideShortcuts, { signal });
             try { Persistence.setItem(stateKey, { order, selected: Array.from(selected) }); } catch (_) {}
         }
     })();

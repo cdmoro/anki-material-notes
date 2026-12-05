@@ -247,6 +247,8 @@ const wrongChoices = document.querySelectorAll("[data-preview-wrong-choice]");
 const multipleChoicePreviewSelections = new Map();
 function setAnswerVisible(enabled) {
     card.classList.toggle("front-side", !enabled);
+    if (enabled) card.querySelectorAll(".mc-shortcuts-visible")
+        .forEach(list => list.classList.remove("mc-shortcuts-visible"));
     wrongChoices.forEach(choice => choice.classList.toggle("wrong-answer", enabled));
     updateMultipleChoicePreview(enabled);
     if (!enabled) document.querySelectorAll(".multiple-choice-js-example .choice-answer-card")
@@ -585,7 +587,36 @@ document.querySelectorAll(".multiple-choice-js-example").forEach(example => {
         content.append(...Array.from(option.childNodes));
         label.append(input, content);
         option.replaceChildren(label);
+        const badge = document.createElement("span");
+        badge.className = "mc-shortcut-badge";
+        badge.setAttribute("aria-hidden", "true");
+        option.append(badge);
     });
+    const hideShortcuts = () => list.classList.remove("mc-shortcuts-visible");
+    document.addEventListener("keydown", event => {
+        if (!event.altKey) {
+            hideShortcuts();
+            return;
+        }
+        if (!card.classList.contains("front-side") || event.defaultPrevented || event.isComposing
+            || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const target = event.target;
+        if (target.isContentEditable || target.closest?.("textarea, select, input:not([type=radio], [type=checkbox])")) return;
+        list.classList.add("mc-shortcuts-visible");
+        const digit = /^(?:Digit|Numpad)([0-9])$/.exec(event.code)?.[1];
+        if (digit === undefined || event.repeat) return;
+        const index = digit === "0" ? 9 : Number(digit) - 1;
+        const option = list.children[index];
+        if (!option || option.hidden) return;
+        const input = option.querySelector("input");
+        if (!input || input.disabled) return;
+        event.preventDefault();
+        input.click();
+    });
+    window.addEventListener("keyup", event => {
+        if (event.key === "Alt" || /^Alt(?:Left|Right)$/.test(event.code) || !event.altKey) hideShortcuts();
+    }, { capture: true });
+    window.addEventListener("blur", hideShortcuts);
     const selectionButtons = document.querySelectorAll("[data-mc-selection]");
     function applySelection(mode) {
         setMultipleChoiceSample(example, mode);
@@ -629,7 +660,7 @@ function templateContent(element) {
 function readExampleTemplates(preview) {
     const back = preview.cloneNode(true);
     back.querySelectorAll(".mc-base-default").forEach(note => note.classList.remove("mc-base-default"));
-    back.querySelectorAll(".mc-feedback-symbol").forEach(symbol => symbol.remove());
+    back.querySelectorAll(".mc-feedback-symbol, .mc-shortcut-badge").forEach(indicator => indicator.remove());
     const front = back.querySelector(".note.front");
     const fields = [];
 

@@ -31,7 +31,6 @@ from aqt.qt import (
     QSplitter,
     QTabWidget,
     QTimer,
-    QToolButton,
     Qt,
     QVBoxLayout,
     QWidget,
@@ -317,6 +316,20 @@ def preset_fields(kind, preset=None, option_count=None):
     return ["Question", *options, "Correct Answers", "Explanation", "Source"]
 
 
+def group_multiple_choice_fields(model, option_count):
+    option_names = preset_fields(MULTIPLE_CHOICE_KIND, option_count=option_count)[1:1 + option_count]
+    fields = model["flds"]
+    options = {field["name"]: field for field in fields if field["name"] in option_names}
+    start = next((index for index, field in enumerate(fields) if field["name"] in options), len(fields))
+    ordered = fields[:start] + [options[name] for name in option_names if name in options]
+    ordered.extend(field for field in fields[start:] if field["name"] not in options)
+    if ordered == fields:
+        return False
+    # Keep each field's original ordinal so Anki moves its values when saving.
+    model["flds"] = ordered
+    return True
+
+
 def template_content(
     preset, appearance=None, style_application="fixed", shuffle_default=False, option_count=None,
     answer_coloring=ANSWER_COLORING_CORRECT_AND_ERRORS,
@@ -384,6 +397,11 @@ def multiple_choice_template_settings(model):
         ("soundFeedback", "mfc_sound_feedback", (0, 1), 0),
     ):
         value = defaults.get(key)
+        if key == "feedbackSymbols":
+            if isinstance(value, bool):
+                value = "symbols" if value else "none"
+            elif value is None and defaults.get("showFeedbackSymbols") is True:
+                value = "symbols"
         if type(value) is float and value.is_integer():
             value = int(value)
         valid = any(type(value) is type(choice) and value == choice for choice in allowed)
@@ -529,8 +547,8 @@ def prepare_note_type_upgrade(model, css):
     # Fill in descriptions for addon-managed fields without replacing text the
     # user may have entered in Anki's field settings.
     descriptions = preset.get("field_descriptions", {})
-    fields_changed = False
     updated = deepcopy(model)
+    fields_changed = option_count is not None and group_multiple_choice_fields(updated, option_count)
     for field in updated["flds"]:
         description = descriptions.get(field["name"])
         if description and not field.get("description"):
@@ -658,7 +676,8 @@ def edit_note_type_settings(
         for index in range(current_count, option_count):
             name = f"Option {chr(ord('A') + index)}"
             if name not in fields_by_name:
-                models.addField(updated, models.newField(name))
+                models.add_field(updated, models.new_field(name))
+        group_multiple_choice_fields(updated, option_count)
 
     updated["mfc_style_application"] = style_application
     if appearance:
@@ -1247,17 +1266,15 @@ class NoteTypesDialog(QDialog):
         self.details_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.details_scroll.setWidget(self.details)
 
-        self.edit_button = QToolButton()
-        self.edit_button.setText("⚙")
+        self.edit_button = QPushButton("Settings…")
         self.edit_button.setToolTip("Note settings…")
         self.edit_button.setAccessibleName("Note settings")
-        self.edit_button.setAutoRaise(True)
+        self.edit_button.setAutoDefault(False)
         self.edit_button.clicked.connect(self.edit_selected)
-        self.update_button = QToolButton()
-        self.update_button.setText("⬆")
+        self.update_button = QPushButton("Upgrade")
         self.update_button.setToolTip("Upgrade note type")
         self.update_button.setAccessibleName("Upgrade note type")
-        self.update_button.setAutoRaise(True)
+        self.update_button.setAutoDefault(False)
         self.update_button.clicked.connect(self.update_selected)
         details_header = QHBoxLayout()
         details_header.addWidget(details_heading)

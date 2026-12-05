@@ -27,6 +27,14 @@ Ces captures montrent le résultat sur la carte. Le tag s’ajoute dans le champ
 
 Les sections suivantes répertorient les autres tags. Utilisez au maximum un tag valide par catégorie pour chaque note. Vous pouvez combiner plusieurs catégories, par exemple `note-layout-1` et `note-label-option-upper-alpha`, ainsi que des tags visuels comme `note-pink-outlined`.
 
+## Réviser avec les raccourcis clavier
+
+Dans Anki sur ordinateur ou dans la démo web, maintenez **Alt** (**Option ⌥** sur Mac) au recto de la carte pour afficher le numéro de chaque option. Tout en maintenant la touche, appuyez sur **1 à 9** pour sélectionner une option selon sa position, ou sur **0** pour la dixième. Les numéros suivent l’ordre d’affichage même si les options sont mélangées. Si plusieurs réponses sont correctes, utilisez le même raccourci pour désélectionner une option.
+
+Relâchez **Alt** ou **Option** pour masquer les numéros. Dans Anki sur ordinateur, vous pouvez ensuite utiliser vos raccourcis habituels pour afficher la réponse et évaluer la carte.
+
+![Carte à choix multiple sur deux colonnes avec les raccourcis 1 à 4 visibles](/screenshots/mc-keyboard-shortcuts.jpg)
+
 ## Tags disponibles
 
 Utilisez au maximum un tag valide par catégorie pour chaque note.

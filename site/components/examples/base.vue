@@ -7,7 +7,7 @@
       <slot />
       <div class="note back">
           <div class="note front">
-              <div class="body center front-content" data-example-field="Front">
+              <div class="body center front-content flex flex-col" data-example-field="Front">
                   What is the rarest M&amp;M color?
               </div>
           </div>

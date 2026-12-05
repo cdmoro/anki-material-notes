@@ -80,7 +80,10 @@ Run `npm ci` and `npm run docs:dev` to start the documentation and demos locally
 | `make test` | Run the Python test suite |
 | `make build-css` | Regenerate the card stylesheet and style tag catalogs |
 | `make build-addon` | Build the installable `.ankiaddon` package |
+| `make install-addon` | Build, replace the installed add-on, and restart Anki on macOS |
 | `npm run docs:build` | Build the VitePress site |
+
+`make install-addon` uses `/Applications/Anki.app` and the default Anki data folder. It keeps the add-on's settings and user files. If a template changed, use **Upgrade** in Material Notes to apply it to an existing note type.
 
 `make build-addon` writes `dist/material-notes.ankiaddon`. To publish a release, update the version in [manifest.json](manifest.json), run `make build-css`, and merge the changes into `main`. The [release workflow](.github/workflows/release-addon.yml) builds and publishes the add-on. See the [changelog](CHANGELOG.md) for release notes.
 

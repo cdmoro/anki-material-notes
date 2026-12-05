@@ -6,7 +6,7 @@ Material Multiple Choice Cards
 
 ## Short description
 
-Build interactive multiple-choice cards with one or several correct answers, feedback you can fine-tune, and your choice of Material Design or Anki’s native look.
+Build interactive multiple-choice cards with desktop keyboard shortcuts, configurable feedback, and your choice of Material Design or Anki’s native look.
 
 ## Description
 
@@ -17,6 +17,12 @@ Pick your answers. Flip the card. See what you got right, what you missed, and w
 Material Notes brings interactive multiple-choice cards to Anki, with Material Design styling and fine-grained control over how each question looks and behaves. Use it for exam practice, language learning, or any deck where choosing an answer is part of the exercise.
 
 ![Two-column answer card with green and red feedback in light and dark mode](screenshots/mc-cover-light-dark.png)
+
+### Review faster with the keyboard
+
+In Anki Desktop, hold **Alt** (**Option ⌥** on Mac) on the question side to reveal numbered badges. Keep holding the key and press a number to select the answer, even when choices are shuffled. Press the same shortcut again to deselect a checkbox. Then use your usual Anki shortcuts to reveal the answer and rate the card, without reaching for the mouse.
+
+![Multiple Choice question with numbered keyboard shortcuts visible](screenshots/mc-keyboard-shortcuts.jpg)
 
 ### A quiz that fits your deck
 

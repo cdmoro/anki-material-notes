@@ -27,6 +27,14 @@ You can find more tags in the sections below. Use at most one valid tag from eac
 
 When creating or editing a Multiple Choice note type, choose **Anki** in the appearance selector to use Anki’s card typography, background, and native radio buttons and checkboxes. It retains answer selection, single or multiple correct answers, shuffling, labels, explanations, sources, feedback palettes and symbols, and one- or two-column layouts. The question separator spans the card; the answer options and content below them are centered and limited to 500 px.
 
+## Review with keyboard shortcuts
+
+In Anki Desktop or the web demo, hold **Alt** (**Option ⌥** on Mac) on the front of the card to see a number beside each option. While holding the key, press **1–9** to select by position, or **0** for the tenth option. The numbers follow the visible order when choices are shuffled. For questions with multiple correct answers, press the same shortcut again to deselect a choice.
+
+Release **Alt** or **Option** to hide the badges. In Anki Desktop, you can then use your usual shortcuts to reveal the answer and rate the card.
+
+![A two-column Multiple Choice card showing shortcut badges 1 through 4](screenshots/mc-keyboard-shortcuts.jpg)
+
 ## Available tags
 
 Use at most one valid tag from each category on a note.

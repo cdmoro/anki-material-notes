@@ -27,6 +27,14 @@ Estas capturas muestran el resultado en la tarjeta. La etiqueta se agrega en **E
 
 En las secciones siguientes están las demás etiquetas. Usá como máximo una etiqueta válida por categoría en cada nota. Podés combinar categorías, por ejemplo `note-layout-1` y `note-label-option-upper-alpha`. También podés combinar etiquetas de configuración con etiquetas visuales como `note-pink-outlined`.
 
+## Repasar con atajos de teclado
+
+En Anki Desktop o en la demo web, mantené presionada **Alt** (**Opción ⌥** en Mac) en el frente de la tarjeta para ver el número de cada respuesta. Sin soltar la tecla, presioná **1–9** para seleccionar por posición o **0** para la décima opción. Los números siguen el orden visible aunque las opciones estén mezcladas. Si hay varias respuestas correctas, repetí el atajo para desmarcar una opción.
+
+Al soltar **Alt** u **Opción**, se ocultan las insignias. En Anki Desktop, después podés usar tus atajos habituales para mostrar la respuesta y calificar la tarjeta.
+
+![Tarjeta de opción múltiple en dos columnas con los atajos del 1 al 4 visibles](/screenshots/mc-keyboard-shortcuts.jpg)
+
 ## Etiquetas disponibles
 
 Usá como máximo una etiqueta válida por ajuste en cada nota.

@@ -266,9 +266,45 @@
 }
 
 .note .question-options ol:is(.mc-two-columns, .mc2-two-columns):is(.mc-labeled, .mc2-labeled) > [data-choice]::before {
-  inset-inline-start: 2.2rem;
+  inset-inline-start: calc(2.2rem + .2em);
   width: 2rem;
+  transform: translateY(calc(-50% + 1px));
   content: counter(mc-choice, var(--mc-list-style, var(--mc2-list-style, upper-alpha)));
+}
+
+.note .mc-shortcut-badge {
+  display: none;
+  position: absolute;
+  z-index: 4;
+  inset-block-start: .3rem;
+  inset-inline-end: .35rem;
+  box-sizing: border-box;
+  min-inline-size: 1.5em;
+  block-size: 1.5em;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: .3em;
+  background: var(--surface);
+  color: var(--font-color);
+  font: 600 .75rem/1 monospace;
+  pointer-events: none;
+}
+
+.note:not(:is(.note-anki, .Material\\:\\:note-anki)) ol:is(.mc-two-columns, .mc2-two-columns) .mc-shortcut-badge {
+  inset-block-start: .55rem;
+  inset-inline-end: .55rem;
+}
+
+.note .mc-shortcuts-visible > [data-choice]:not([hidden]):nth-child(-n + 10) > .mc-shortcut-badge {
+  display: grid;
+}
+
+.note .mc-shortcut-badge::before {
+  content: counter(mc-choice, decimal);
+}
+
+.note [data-choice]:nth-child(10) > .mc-shortcut-badge::before {
+  content: "0";
 }
 
 .note .question-options label {
