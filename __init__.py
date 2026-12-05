@@ -31,6 +31,7 @@ from aqt.qt import (
     QSplitter,
     QTabWidget,
     QTimer,
+    QToolButton,
     Qt,
     QVBoxLayout,
     QWidget,
@@ -1228,7 +1229,6 @@ class NoteTypesDialog(QDialog):
         list_layout.addWidget(self.empty_message)
 
         details_heading = QLabel("Note details")
-        details_heading.setMinimumHeight(create_button.sizeHint().height())
         details_heading.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeading)
         self.details_title = QLabel()
         self.details_title.setTextFormat(Qt.TextFormat.PlainText)
@@ -1247,23 +1247,29 @@ class NoteTypesDialog(QDialog):
         self.details_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.details_scroll.setWidget(self.details)
 
-        self.edit_button = QPushButton("Note settings…")
-        self.edit_button.setAutoDefault(False)
+        self.edit_button = QToolButton()
+        self.edit_button.setText("⚙")
+        self.edit_button.setToolTip("Note settings…")
+        self.edit_button.setAccessibleName("Note settings")
+        self.edit_button.setAutoRaise(True)
         self.edit_button.clicked.connect(self.edit_selected)
-        self.update_button = QPushButton("Upgrade note type")
-        self.update_button.setAutoDefault(False)
+        self.update_button = QToolButton()
+        self.update_button.setText("⬆")
+        self.update_button.setToolTip("Upgrade note type")
+        self.update_button.setAccessibleName("Upgrade note type")
+        self.update_button.setAutoRaise(True)
         self.update_button.clicked.connect(self.update_selected)
-        details_actions = QHBoxLayout()
-        details_actions.addWidget(self.edit_button)
-        details_actions.addWidget(self.update_button)
-        details_actions.addStretch()
+        details_header = QHBoxLayout()
+        details_header.addWidget(details_heading)
+        details_header.addStretch()
+        details_header.addWidget(self.edit_button)
+        details_header.addWidget(self.update_button)
 
         details_panel = QWidget()
         details_layout = QVBoxLayout(details_panel)
         details_layout.setContentsMargins(8, 0, 0, 0)
-        details_layout.addWidget(details_heading)
+        details_layout.addLayout(details_header)
         details_layout.addWidget(self.details_title)
-        details_layout.addLayout(details_actions)
         details_layout.addWidget(self.details_scroll, 1)
 
         panels = QSplitter(Qt.Orientation.Horizontal)
@@ -1378,29 +1384,6 @@ class NoteTypesDialog(QDialog):
             "<p>" + "<br>".join(appearance_lines) + "</p>",
         ]
 
-        decks = note_ids_by_deck(self.collection, model["id"])
-        card_counts = card_counts_by_deck(self.collection, model["id"])
-        deck_entries = sorted(
-            (
-                (deck["name"], deck_id)
-                for deck_id in decks
-                if (deck := self.collection.decks.get(deck_id))
-            ),
-            key=lambda entry: entry[0].casefold(),
-        )
-        if deck_entries:
-            items = ""
-            for name, deck_id in deck_entries:
-                count = card_counts[deck_id]
-                label = "card" if count == 1 else "cards"
-                items += f"<li>{escape(name)} ({count} {label})</li>"
-            sections.extend((
-                "<p><b>Used in the following decks:</b></p>",
-                f'<ul style="margin-top: 0;">{items}</ul>',
-            ))
-        else:
-            sections.append("<p>No cards use this note type yet.</p>")
-
         if kind == MULTIPLE_CHOICE_KIND:
             settings = multiple_choice_template_settings(model)
             labels = settings.get("mfc_option_labels", OPTION_LABELS_NONE)
@@ -1427,6 +1410,29 @@ class NoteTypesDialog(QDialog):
                 f"Sound feedback: {sound}",
             ]
             sections.append("<p>" + "<br>".join(defaults) + "</p>")
+
+        decks = note_ids_by_deck(self.collection, model["id"])
+        card_counts = card_counts_by_deck(self.collection, model["id"])
+        deck_entries = sorted(
+            (
+                (deck["name"], deck_id)
+                for deck_id in decks
+                if (deck := self.collection.decks.get(deck_id))
+            ),
+            key=lambda entry: entry[0].casefold(),
+        )
+        if deck_entries:
+            items = ""
+            for name, deck_id in deck_entries:
+                count = card_counts[deck_id]
+                label = "card" if count == 1 else "cards"
+                items += f"<li>{escape(name)} ({count} {label})</li>"
+            sections.extend((
+                "<p><b>Used in the following decks:</b></p>",
+                f'<ul style="margin-top: 0; margin-left: 0; padding-left: 12px;">{items}</ul>',
+            ))
+        else:
+            sections.append("<p>No cards use this note type yet.</p>")
         self.details.setText("".join(sections))
 
     def create(self):
