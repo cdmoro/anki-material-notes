@@ -470,6 +470,33 @@ vibrationFeedbackSelects.forEach(select => {
     });
 });
 
+const vibrationSupportMessage = "Vibration is unavailable in this browser or app.";
+const refreshVibrationSupport = () => {
+    const supported = typeof window.navigator?.vibrate === "function";
+    document.querySelectorAll("[data-mc-vibration-support]").forEach(status => {
+        status.textContent = supported ? "" : vibrationSupportMessage;
+    });
+};
+refreshVibrationSupport();
+window.addEventListener("pageshow", refreshVibrationSupport);
+document.querySelectorAll("[data-mc-vibration-preview]").forEach(button => {
+    button.addEventListener("click", () => {
+        const vibrate = window.navigator?.vibrate;
+        const status = button.closest(".mc-feedback-preview-control")?.querySelector("[data-mc-vibration-support]");
+        if (typeof vibrate !== "function") {
+            if (status) status.textContent = vibrationSupportMessage;
+            return;
+        }
+        try {
+            const correct = button.dataset.mcVibrationPreview === "correct";
+            const accepted = vibrate.call(window.navigator, correct ? [70, 105, 175] : [175, 105, 70]);
+            if (status) status.textContent = accepted === false ? vibrationSupportMessage : "";
+        } catch (_) {
+            if (status) status.textContent = vibrationSupportMessage;
+        }
+    });
+});
+
 const shuffleToggle = card.querySelector("[data-mc-shuffle-toggle]");
 if (shuffleToggle) {
     shuffleToggle.checked = currentShuffleDefault;

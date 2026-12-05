@@ -115,9 +115,9 @@ These previews use the default answer-feedback mode with the same four option st
 | Tag | Description |
 | --- | --- |
 | `note-vibration-feedback-1` | Disable vibration feedback (default). |
-| `note-vibration-feedback-2` | Vibrate when revealing an answered card, if the device supports it. |
+| `note-vibration-feedback-2` | Vibrate when revealing an answered card, if the device supports it. | <FeedbackVibrationPreview correct-label="Try correct" incorrect-label="Try incorrect" /> |
 
-Vibration uses two pulses with the same 105 ms gap as the sound notes and matches their 70 ms and 175 ms durations. A correct answer uses a short then long pulse; an incorrect or partial answer uses a long then short pulse. Clients without a device vibration API ignore this setting.
+Vibration uses two pulses with the same 105 ms gap as the sound notes and matches their 70 ms and 175 ms durations. A correct answer uses a short then long pulse; an incorrect or partial answer uses a long then short pulse. Safari on iOS, including the web view used by AnkiMobile, does not expose `navigator.vibrate()`, so the setting has no effect on iPhone or iPad. Clients without a device vibration API ignore this setting.
 
 Numbered tags ending in `-1` explicitly select the first behavior for shuffle, layout, answer feedback, feedback symbols, sound, and vibration. For example, use `note-layout-1` to force one column on a note type whose default is two columns. Option-label tags use descriptive names instead.
 

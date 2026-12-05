@@ -84,6 +84,14 @@
                           <option value="1">Enabled</option>
                       </select>
                   </label>
+                  <div class="mc-preset-field mc-feedback-preview-control">
+                      <span>Try vibration feedback</span>
+                      <div class="mc-feedback-preview-buttons">
+                          <button type="button" data-mc-vibration-preview="correct">Correct</button>
+                          <button type="button" data-mc-vibration-preview="incorrect">Incorrect</button>
+                      </div>
+                      <span data-mc-vibration-support role="status" aria-live="polite"></span>
+                  </div>
               </div>
               <p class="mc-preset-guide"><a href="/multiple-choice-settings">See the full guide to per-note setting tags</a></p>
           </div>

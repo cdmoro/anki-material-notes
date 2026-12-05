@@ -115,9 +115,9 @@ Les aperçus reprennent le mode par défaut et les mêmes options et sélections
 | Tag | Description |
 | --- | --- |
 | `note-vibration-feedback-1` | Désactive la vibration (par défaut). |
-| `note-vibration-feedback-2` | Fait vibrer l’appareil à l’affichage du verso si celui-ci prend en charge cette fonction. |
+| `note-vibration-feedback-2` | Fait vibrer l’appareil à l’affichage du verso si celui-ci prend en charge cette fonction. | <FeedbackVibrationPreview correct-label="Tester la bonne réponse" incorrect-label="Tester la mauvaise réponse" unsupported-label="Vibration indisponible dans ce navigateur ou cette app" /> |
 
-La vibration suit le rythme des deux notes, avec la même pause de 105 ms et les mêmes durées de 70 et 175 ms. Une réponse exacte produit une impulsion courte puis longue ; une réponse incorrecte ou partielle produit une impulsion longue puis courte. Les clients sans API de vibration ignorent ce réglage.
+La vibration suit le rythme des deux notes, avec la même pause de 105 ms et les mêmes durées de 70 et 175 ms. Une réponse exacte produit une impulsion courte puis longue ; une réponse incorrecte ou partielle produit une impulsion longue puis courte. Safari sur iOS, y compris la vue web utilisée par AnkiMobile, ne fournit pas `navigator.vibrate()` : ce réglage n’a donc aucun effet sur iPhone ou iPad. Les autres clients sans API de vibration l’ignorent aussi.
 
 Les tags qui se terminent par `-1` sélectionnent explicitement le premier comportement pour le mélange, la disposition, le retour, les symboles, le son et la vibration. Par exemple, `note-layout-1` impose une colonne à un type de note réglé sur deux colonnes. Les tags de libellé portent des noms descriptifs.
 
