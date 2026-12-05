@@ -1,10 +1,39 @@
 # Réglages du choix multiple avec des tags
 
-Les tags Anki permettent de régler le mélange, la disposition, les libellés et le retour sur les réponses pour chaque note. Ajoutez-les ou retirez-les dans le champ **Tags**. Ils s’appliquent à toutes les cartes de la note.
+Les réglages par note vous permettent de garder un seul type à choix multiple tout en choisissant le comportement adapté à chaque question : mélanger les options ou conserver leur ordre, afficher une ou deux colonnes, ajouter des libellés ou choisir le retour sur les réponses. Par exemple, utilisez deux colonnes en général et une seule pour une question longue ; ou mélangez la plupart des questions, mais gardez les paires et séquences dans l’ordre. Il n’est pas nécessaire de créer un type différent pour chaque combinaison.
+
+Ajoutez un tag de réglage dans le champ **Tags** de la note. Le réglage s’applique à toutes les cartes de cette note ; celles sans tag conservent la valeur par défaut du type. Les tags permettent de modifier ces réglages sans ajouter de champs ni éditer le modèle.
+
+**Note settings…** dans l’extension définit les valeurs par défaut pour toutes les notes du type. Un tag de réglage ne modifie que la note qui le porte. Sans ce tag, la note conserve la valeur par défaut.
 
 Lors de la création ou de la modification d’un type de note à choix multiple, choisissez **Anki** pour utiliser la typographie, le fond, les boutons radio et les cases à cocher natifs. Ce thème conserve la sélection d’une ou plusieurs réponses, le mélange, les libellés, l’explication, la source, les palettes et symboles de retour, ainsi que la disposition sur une ou deux colonnes. Le séparateur occupe toute la largeur de la carte. Les options et le contenu qui les suit sont centrés sur 500 px au maximum.
 
-Les modèles lisent <code v-pre>{{Tags}}</code> indépendamment de la classe `.note`. Les tags de réglage fonctionnent même lorsque vous copiez un modèle à style fixe depuis la démo. Si <code v-pre>{{Tags}}</code> figure aussi dans la liste de classes, le script retire les doublons avant de traiter les tags.
+## Démarrage rapide : changer la disposition d’une note
+
+Cet exemple conserve deux colonnes pour la plupart des questions et affiche une seule colonne pour une question.
+
+Commencez par régler la disposition par défaut du type sur **2 columns** dans **Outils → Material Notes… → Note settings… → Option layout**.
+
+1. Dans Anki, ouvrez **Ajouter** et choisissez votre type de note à choix multiple. Remplissez les champs comme d’habitude.
+2. Dans le champ **Tags** de l’éditeur, ajoutez `note-layout-1`.
+3. Sélectionnez **Ajouter**. Cette question s’affiche sur une colonne ; les autres gardent les deux colonnes par défaut.
+4. Pour annuler, ouvrez **Parcourir**, sélectionnez la note et retirez `note-layout-1` du champ **Tags**. La disposition par défaut est rétablie.
+
+Ces captures montrent le résultat sur la carte. Le tag s’ajoute dans le champ **Tags**, comme indiqué ci-dessus.
+
+| Une colonne | Deux colonnes |
+| --- | --- |
+| ![Carte à choix multiple sur une colonne](/screenshots/mc-feedback-green-red.png) | ![Carte à choix multiple sur deux colonnes](/screenshots/mc-layout-two-columns.png) |
+
+Les sections suivantes répertorient les autres tags. Utilisez au maximum un tag valide par catégorie pour chaque note. Vous pouvez combiner plusieurs catégories, par exemple `note-layout-1` et `note-label-option-upper-alpha`, ainsi que des tags visuels comme `note-pink-outlined`.
+
+## Réviser avec les raccourcis clavier
+
+Dans Anki sur ordinateur ou dans la démo web, maintenez **Alt** (**Option ⌥** sur Mac) au recto de la carte pour afficher le numéro de chaque option. Tout en maintenant la touche, appuyez sur **1 à 9** pour sélectionner une option selon sa position, ou sur **0** pour la dixième. Les numéros suivent l’ordre d’affichage même si les options sont mélangées. Si plusieurs réponses sont correctes, utilisez le même raccourci pour désélectionner une option.
+
+Relâchez **Alt** ou **Option** pour masquer les numéros. Dans Anki sur ordinateur, vous pouvez ensuite utiliser vos raccourcis habituels pour afficher la réponse et évaluer la carte.
+
+![Carte à choix multiple sur deux colonnes avec les raccourcis 1 à 4 visibles](/screenshots/mc-keyboard-shortcuts.jpg)
 
 ## Tags disponibles
 
@@ -14,8 +43,8 @@ Utilisez au maximum un tag valide par catégorie pour chaque note.
 
 | Tag | Description | Résultat |
 | --- | --- | --- |
-| `note-shuffle-options-1` | Conserve l’ordre d’origine des options. | A-B-C-D |
-| `note-shuffle-options-2` | Mélange les options à chaque présentation. Si la carte revient immédiatement, l’ordre précédent est évité. Le verso reprend l’ordre du recto. | C-D-B-A |
+| `note-shuffle-options-1` | Conserve l’ordre d’origine des options. | <ol class="shuffle-preview" role="list"><li>A</li><li>B</li><li>C</li><li>D</li></ol> |
+| `note-shuffle-options-2` | Mélange les options à chaque présentation. Si la carte revient immédiatement, l’ordre précédent est évité. Le verso reprend l’ordre du recto. | <ol class="shuffle-preview" role="list"><li>C</li><li>D</li><li>B</li><li>A</li></ol> |
 
 ### Disposition des options
 
@@ -42,9 +71,13 @@ Utilisez au maximum un tag valide par catégorie pour chaque note.
 
 Les nouveaux types de notes masquent les libellés par défaut. Ajoutez `note-label-option-upper-alpha` ou un autre tag de libellé pour les afficher, ou modifiez **Option labels** dans l’extension. Les types existants conservent le réglage enregistré. Choisissez **None** dans **Edit settings…** pour masquer leurs libellés.
 
+![Options à choix multiple avec des libellés alphabétiques](/screenshots/mc-labels-letters.jpg)
+
 ### Retour sur les réponses
 
 Chaque aperçu montre quatre options. **A** et **B** sont correctes, et **C** et **D** sont incorrectes. Vous avez sélectionné **A** et **C**. Les cercles pleins indiquent les options sélectionnées et les cercles vides, les options laissées de côté.
+
+![Retour vert pour la bonne réponse et rouge pour la réponse incorrecte](/screenshots/mc-feedback-green-red.png)
 
 | Tag | Description | Résultat |
 | --- | --- | --- |
@@ -77,7 +110,16 @@ Les aperçus reprennent le mode par défaut et les mêmes options et sélections
 | `note-sound-feedback-1` | Désactive le son de réponse (par défaut). | Silence |
 | `note-sound-feedback-2` | Joue un bref son de synthèse à l’affichage du verso d’une carte à laquelle vous avez répondu. | <FeedbackSoundPreview correct-label="Écouter le son de réussite" incorrect-label="Écouter le son d’erreur" /> |
 
-Les tags qui se terminent par `-1` sélectionnent explicitement le premier comportement pour le mélange, la disposition, le retour, les symboles et le son. Par exemple, `note-layout-1` impose une colonne à un type de note réglé sur deux colonnes. Les tags de libellé portent des noms descriptifs.
+### Vibration de réponse
+
+| Tag | Description |
+| --- | --- |
+| `note-vibration-feedback-1` | Désactive la vibration (par défaut). |
+| `note-vibration-feedback-2` | Fait vibrer l’appareil à l’affichage du verso si celui-ci prend en charge cette fonction. | <FeedbackVibrationPreview correct-label="Tester la bonne réponse" incorrect-label="Tester la mauvaise réponse" unsupported-label="Vibration indisponible dans ce navigateur ou cette app" /> |
+
+La vibration suit le rythme des deux notes, avec la même pause de 105 ms et les mêmes durées de 70 et 175 ms. Une réponse exacte produit une impulsion courte puis longue ; une réponse incorrecte ou partielle produit une impulsion longue puis courte. Safari sur iOS, y compris la vue web utilisée par AnkiMobile, ne fournit pas `navigator.vibrate()` : ce réglage n’a donc aucun effet sur iPhone ou iPad. Les autres clients sans API de vibration l’ignorent aussi.
+
+Les tags qui se terminent par `-1` sélectionnent explicitement le premier comportement pour le mélange, la disposition, le retour, les symboles, le son et la vibration. Par exemple, `note-layout-1` impose une colonne à un type de note réglé sur deux colonnes. Les tags de libellé portent des noms descriptifs.
 
 ## Fonctionnement du retour sur les réponses
 
@@ -123,10 +165,11 @@ Ouvrez **Cartes… → Modèle du recto** pour modifier les réglages du type de
 | `feedbackPalette` | `"green-red"` | `1`, `2` ou `3` (ou `"green-red"`, `"blue-orange"` ou `"monochrome"`), selon la palette. |
 | `feedbackSymbols` | `"none"` | `"none"`, `"symbols"` ou `"emoji"`. L’ancienne valeur booléenne `showFeedbackSymbols` reste prise en charge sur les modèles existants. |
 | `soundFeedback` | `0` | `0` (désactivé) ou `1` (activé). |
+| `vibrationFeedback` | `0` | `0` (désactivé) ou `1` (activé si l’appareil le prend en charge). |
 
 Lorsque vous copiez le modèle du recto, la démo remplit cet objet à partir du panneau **Réglages du choix multiple**. Chaque tag valide remplace indépendamment la valeur par défaut du réglage correspondant.
 
-Le son utilise l’API Web Audio et se joue une fois à l’affichage du verso quand au moins une option est sélectionnée. Votre sélection doit correspondre exactement aux bonnes réponses. Une réponse partielle compte comme une erreur. Sans sélection, la carte reste silencieuse. Si le client bloque le son de synthèse, la révision peut se poursuivre.
+Le son utilise l’API Web Audio et se joue une fois à l’affichage du verso quand au moins une option est sélectionnée. La vibration suit le même rythme de deux impulsions, avec une pause de 105 ms et des durées de 70 et 175 ms. Elle se déclenche une fois dans les mêmes conditions si l’appareil la prend en charge. Votre sélection doit correspondre exactement aux bonnes réponses. Une réponse partielle compte comme une erreur. Sans sélection, la carte reste silencieuse et ne vibre pas. Si le client bloque le son ou la vibration, la révision peut se poursuivre.
 
 Dans nos essais avec AnkiMobile, le son n’a été confirmé qu’avec le bouton de silencieux de l’iPhone désactivé. **Autoplay in Silent Mode** et **Always Duck Background** peuvent ne pas s’appliquer aux sons Web Audio ; leur activation n’a pas rétabli le son lors de nos essais. Consultez les [préférences d’AnkiMobile](https://docs.ankimobile.net/preferences.html).
 
@@ -134,7 +177,7 @@ Si une valeur est manquante ou non prise en charge, la carte utilise la valeur p
 
 Respectez l’orthographe exacte des tags ci-dessus. Les valeurs non prises en charge, comme `note-layout-3` et `note-answer-feedback-234523`, sont ignorées. Plusieurs tags valides pour un même réglage rétablissent la valeur du type de note. L’ordre des tags n’a pas d’effet et les tags valides des autres catégories restent actifs.
 
-Les cartes réservent les préfixes `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-` et `note-sound-feedback-`. Le modèle exclut ces tags des classes CSS, même si la valeur est incorrecte. Vous pouvez les associer à des tags de style comme `note-pink-outlined` et `note-centered` et utiliser le préfixe facultatif `Material::`.
+Les cartes réservent les préfixes `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-` et `note-vibration-feedback-`. Le modèle exclut ces tags des classes CSS, même si la valeur est incorrecte. Vous pouvez les associer à des tags de style comme `note-pink-outlined` et `note-centered` et utiliser le préfixe facultatif `Material::`.
 
 ## Exemples
 
@@ -150,6 +193,10 @@ Les cartes réservent les préfixes `note-shuffle-options-`, `note-layout-`, `no
 | `note-layout-1 note-layout-2` | Utilise la disposition par défaut, car deux tags de disposition sont valides. |
 
 Les tags appartiennent à la note et s’appliquent à toutes ses cartes, y compris les cartes directes et inversées. Pour régler ces cartes séparément, utilisez des notes ou des modèles distincts.
+
+## Utiliser la démo web sans l’extension
+
+La [démo du choix multiple](/fr/demos/multiple-choice) permet de choisir les réglages par défaut et de copier les modèles autonomes et la feuille de style dans Anki. Les cartes copiées fonctionnent sans l’extension et acceptent toujours les réglages par note au moyen de tags.
 
 ## Champs du choix multiple
 

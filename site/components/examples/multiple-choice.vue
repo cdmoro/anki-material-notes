@@ -31,11 +31,11 @@
                           <option value="arabic-indic">Arabic-Indic numerals (١، ٢، ٣)</option>
                           <option value="lower-roman">Roman numerals (i, ii, iii)</option>
                           <option value="lower-greek">Greek letters (α, β, γ)</option>
-                          <option value="georgian">Georgian numerals</option>
-                          <option value="armenian">Armenian numerals</option>
+                          <option value="georgian">Georgian numerals (ა, ბ, გ)</option>
+                          <option value="armenian">Armenian numerals (Ա, Բ, Գ)</option>
                           <option value="cjk-ideographic">Chinese, traditional informal (一、二、三)</option>
-                          <option value="hebrew">Hebrew</option>
-                          <option value="japanese-informal">Japanese</option>
+                          <option value="hebrew">Hebrew (א, ב, ג)</option>
+                          <option value="japanese-informal">Japanese (一、二、三)</option>
                       </select>
                   </label>
                   <label class="mc-preset-field">Answer feedback
@@ -78,6 +78,20 @@
                           <option value="1">Enabled</option>
                       </select>
                   </label>
+                  <label class="mc-preset-field">Vibration feedback
+                      <select data-mc-vibration-feedback-select aria-label="Vibration feedback">
+                          <option value="0">Disabled</option>
+                          <option value="1">Enabled</option>
+                      </select>
+                  </label>
+                  <div class="mc-preset-field mc-feedback-preview-control">
+                      <span>Try vibration feedback</span>
+                      <div class="mc-feedback-preview-buttons">
+                          <button type="button" data-mc-vibration-preview="correct">Correct</button>
+                          <button type="button" data-mc-vibration-preview="incorrect">Incorrect</button>
+                      </div>
+                      <span data-mc-vibration-support role="status" aria-live="polite"></span>
+                  </div>
               </div>
               <p class="mc-preset-guide"><a href="/multiple-choice-settings">See the full guide to per-note setting tags</a></p>
           </div>

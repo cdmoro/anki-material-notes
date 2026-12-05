@@ -1,3 +1,7 @@
+<script setup>
+import CardStylingExample from '../components/CardStylingExample.vue'
+</script>
+
 # Mettre en forme une carte de base
 
 Commencez par le type de note **Basic** de l’extension, qui crée les champs **Front** et **Back**. Créez autant de types de notes et de notes que nécessaire. Copiez les modèles du recto et du verso ainsi que la feuille de style commune depuis la [démo de la carte de base](./demos/basic) ou utilisez les fichiers du dépôt.
@@ -8,7 +12,7 @@ Ajoutez les classes ci-dessous au contenu des champs dans l’éditeur HTML d’
 
 Placez le texte dans un élément de classe `text-block`. Ajoutez `subtitle` pour un petit titre et utilisez `text-sm`, `text-md` ou `text-base` pour régler la taille du texte complémentaire.
 
-```html
+```html card-preview
 <div class="text-block">
   <div class="subtitle">Sujet</div>
   <div>Écrivez votre texte principal ici.</div>
@@ -20,7 +24,7 @@ Placez le texte dans un élément de classe `text-block`. Ajoutez `subtitle` pou
 
 Utilisez `pill` pour afficher des libellés courts, des mots associés ou des catégories.
 
-```html
+```html card-preview
 <div class="text-block">
   <div class="subtitle">Mots associés</div>
   <span class="pill">Déjeuner</span>
@@ -32,7 +36,7 @@ Utilisez `pill` pour afficher des libellés courts, des mots associés ou des ca
 
 Ajoutez l’image à la collection Anki, puis indiquez son nom de fichier comme source. Un conteneur `cover` affiche l’image bord à bord. Cette structure se place généralement dans le modèle, autour du champ d’image. Vous pouvez aussi saisir directement le HTML de l’image dans un champ.
 
-```html
+```html card-preview cover
 <div class="cover">{{Image}}</div>
 <div class="body">
   <div class="text-block">Que voit-on sur l’image ?</div>
@@ -43,7 +47,7 @@ Ajoutez l’image à la collection Anki, puis indiquez son nom de fichier comme 
 
 Combinez `flex` avec `flex-row` ou `flex-col` pour placer l’audio à côté d’une question courte ou sous une phrase plus longue.
 
-```html
+```html card-preview pair
 <div class="text-block flex flex-row">
   <span>γειά σου</span>
   {{Audio}}
@@ -59,7 +63,7 @@ Combinez `flex` avec `flex-row` ou `flex-col` pour placer l’audio à côté d�
 
 Les classes `symbol` et `emoji` agrandissent les contenus courts, comme un caractère, un signe d’écriture ou un indice visuel.
 
-```html
+```html card-preview pair
 <div class="symbol">漢字</div>
 <div class="subheader">kanji</div>
 

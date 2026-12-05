@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       version: ${{ steps.release_version.outputs.version }}
     steps:
@@ -34,8 +34,22 @@ jobs:
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Run tests
-        run: make test
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+
+      - name: Install Anki test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libasound2t64 libegl1 libgbm1 libgl1 libnss3 libxkbcommon0
+          python -m pip install 'aqt[qt]==26.9.5'
+
+      - name: Run unit and Anki integration tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          python -c 'from anki.collection import Collection; from aqt.qt import QApplication'
+          make test PYTHON=python
 
       - name: Build the add-on
         run: make build-addon

@@ -1,10 +1,39 @@
 # Configurações de múltipla escolha com tags
 
-Use as tags do Anki para definir o embaralhamento, o layout, os rótulos e o feedback por nota. Adicione ou remova essas tags no campo **Tags**. Elas se aplicam a todos os cartões da nota.
+As configurações por nota permitem manter um único tipo de múltipla escolha e escolher o comportamento adequado para cada pergunta: embaralhar ou manter a ordem das opções, usar uma ou duas colunas, mostrar rótulos ou escolher o feedback. Por exemplo, use duas colunas normalmente e uma para uma pergunta longa; ou embaralhe a maioria, mas mantenha pares e sequências na ordem. Não é necessário criar um tipo diferente para cada combinação.
+
+Adicione uma tag de configuração no campo **Tags** da nota. A configuração vale para todos os cartões dela; notas sem essa tag mantêm o padrão do tipo. As tags mudam essas configurações sem adicionar campos nem editar o modelo.
+
+**Note settings…** no complemento define os padrões para todas as notas desse tipo. Uma tag de configuração muda esse comportamento apenas na nota que a contém. Sem a tag, a nota mantém o padrão do tipo.
 
 Ao criar ou editar um tipo de nota de múltipla escolha, escolha a aparência **Anki** para usar a tipografia, o fundo, os botões de opção e as caixas de seleção nativos. O tema mantém a seleção de uma ou várias respostas, o embaralhamento, os rótulos, a explicação, a fonte, as paletas e os símbolos de feedback, além do layout em uma ou duas colunas. O separador ocupa toda a largura do cartão. As opções e o conteúdo abaixo delas ficam centralizados em até 500 px.
 
-Os modelos leem <code v-pre>{{Tags}}</code> separadamente da classe `.note`. As tags de configuração funcionam mesmo quando você copia um modelo de estilo fixo da demonstração. Se <code v-pre>{{Tags}}</code> também estiver na lista de classes, o script remove as duplicatas antes de interpretar as tags.
+## Início rápido: mudar o layout de uma nota
+
+Este exemplo mantém duas colunas para a maioria das perguntas e usa uma coluna para uma delas.
+
+Primeiro, defina o layout padrão do tipo como **2 columns** em **Ferramentas → Material Notes… → Note settings… → Option layout**.
+
+1. No Anki, abra **Adicionar** e escolha seu tipo de nota de múltipla escolha. Preencha a pergunta e as respostas como de costume.
+2. No campo **Tags** do editor, adicione `note-layout-1`.
+3. Selecione **Adicionar**. Esta pergunta usa uma coluna; as outras mantêm as duas colunas padrão.
+4. Para desfazer, abra **Navegar**, selecione a nota e remova `note-layout-1` do campo **Tags**. A nota volta ao layout padrão.
+
+Estas capturas mostram o resultado no cartão. A tag é adicionada ao campo **Tags**, como explicado acima.
+
+| Uma coluna | Duas colunas |
+| --- | --- |
+| ![Cartão de múltipla escolha em uma coluna](/screenshots/mc-feedback-green-red.png) | ![Cartão de múltipla escolha em duas colunas](/screenshots/mc-layout-two-columns.png) |
+
+As seções abaixo listam as outras tags. Use no máximo uma tag válida por categoria em cada nota. Você pode combinar categorias, como `note-layout-1` e `note-label-option-upper-alpha`, e também combinar tags de configuração com tags visuais, como `note-pink-outlined`.
+
+## Revisar com atalhos de teclado
+
+No Anki para computador ou na demonstração web, segure **Alt** (**Option ⌥** no Mac) na frente do cartão para ver o número de cada opção. Mantendo a tecla pressionada, use **1 a 9** para selecionar pela posição ou **0** para a décima opção. Os números seguem a ordem visível mesmo quando as opções são embaralhadas. Se houver várias respostas corretas, pressione o mesmo atalho para desmarcar uma opção.
+
+Solte **Alt** ou **Option** para ocultar os números. No Anki para computador, você pode então usar os atalhos habituais para mostrar a resposta e avaliar o cartão.
+
+![Cartão de múltipla escolha em duas colunas com os atalhos de 1 a 4 visíveis](/screenshots/mc-keyboard-shortcuts.jpg)
 
 ## Tags disponíveis
 
@@ -14,8 +43,8 @@ Use no máximo uma tag válida de cada categoria por nota.
 
 | Tag | Descrição | Resultado |
 | --- | --- | --- |
-| `note-shuffle-options-1` | Mantém a ordem original das opções. | A-B-C-D |
-| `note-shuffle-options-2` | Embaralha as opções a cada apresentação. Se o cartão se repetir logo em seguida, evita a ordem anterior. O verso usa a mesma ordem que a frente. | C-D-B-A |
+| `note-shuffle-options-1` | Mantém a ordem original das opções. | <ol class="shuffle-preview" role="list"><li>A</li><li>B</li><li>C</li><li>D</li></ol> |
+| `note-shuffle-options-2` | Embaralha as opções a cada apresentação. Se o cartão se repetir logo em seguida, evita a ordem anterior. O verso usa a mesma ordem que a frente. | <ol class="shuffle-preview" role="list"><li>C</li><li>D</li><li>B</li><li>A</li></ol> |
 
 ### Layout das opções
 
@@ -42,9 +71,13 @@ Use no máximo uma tag válida de cada categoria por nota.
 
 Os novos tipos de nota vêm sem rótulos por padrão. Adicione `note-label-option-upper-alpha` ou outra tag de rótulo para exibi-los, ou altere **Option labels** no complemento. Os tipos existentes mantêm a configuração salva. Para ocultar os rótulos de um tipo existente, escolha **None** em **Edit settings…**.
 
+![Opções de múltipla escolha com rótulos de letras](/screenshots/mc-labels-letters.jpg)
+
 ### Feedback das respostas
 
 Cada prévia exibe quatro opções. **A** e **B** são corretas, e **C** e **D** são incorretas. Você marcou **A** e **C**. Círculos preenchidos representam opções marcadas, e círculos vazios representam opções sem marcação.
+
+![Feedback verde para a resposta correta e vermelho para a incorreta](/screenshots/mc-feedback-green-red.png)
 
 | Tag | Descrição | Resultado |
 | --- | --- | --- |
@@ -77,7 +110,16 @@ As prévias usam o modo padrão com as mesmas opções e seleções acima.
 | `note-sound-feedback-1` | Desativa o som de resposta (padrão). | Silêncio |
 | `note-sound-feedback-2` | Reproduz um som sintetizado suave ao revelar um cartão respondido. | <FeedbackSoundPreview correct-label="Ouvir acerto" incorrect-label="Ouvir erro" /> |
 
-Tags terminadas em `-1` selecionam explicitamente o primeiro comportamento para embaralhamento, layout, feedback, símbolos e som. Por exemplo, `note-layout-1` força uma coluna em um tipo de nota com padrão de duas colunas. As tags de rótulo usam nomes descritivos.
+### Vibração da resposta
+
+| Tag | Descrição |
+| --- | --- |
+| `note-vibration-feedback-1` | Desativa a vibração (padrão). |
+| `note-vibration-feedback-2` | Vibra ao revelar o verso de um cartão respondido, se o dispositivo for compatível. | <FeedbackVibrationPreview correct-label="Testar acerto" incorrect-label="Testar erro" unsupported-label="Vibração indisponível neste navegador ou app" /> |
+
+A vibração segue o ritmo das duas notas, com o mesmo intervalo de 105 ms e as mesmas durações de 70 e 175 ms. Uma resposta correta produz um pulso curto e depois um longo; uma resposta incorreta ou parcial produz um longo e depois um curto. O Safari no iOS, inclusive a visualização web usada pelo AnkiMobile, não oferece `navigator.vibrate()`, então essa configuração não funciona no iPhone ou iPad. Outros clientes sem API de vibração também a ignoram.
+
+Tags terminadas em `-1` selecionam explicitamente o primeiro comportamento para embaralhamento, layout, feedback, símbolos, som e vibração. Por exemplo, `note-layout-1` força uma coluna em um tipo de nota com padrão de duas colunas. As tags de rótulo usam nomes descritivos.
 
 ## Como funciona o feedback das respostas
 
@@ -123,10 +165,11 @@ Abra **Cartões… → Modelo da frente** para editar as configurações do tipo
 | `feedbackPalette` | `"green-red"` | `1`, `2` ou `3` (ou `"green-red"`, `"blue-orange"` ou `"monochrome"`), de acordo com a paleta. |
 | `feedbackSymbols` | `"none"` | `"none"`, `"symbols"` ou `"emoji"`. O valor booleano antigo `showFeedbackSymbols` ainda funciona em modelos existentes. |
 | `soundFeedback` | `0` | `0` (desativado) ou `1` (ativado). |
+| `vibrationFeedback` | `0` | `0` (desativado) ou `1` (ativado, quando compatível). |
 
 Ao copiar o modelo da frente, a demonstração preenche esse objeto a partir do painel **Configurações de múltipla escolha**. Cada tag válida substitui individualmente o padrão da configuração correspondente.
 
-O som usa a API Web Audio e toca uma vez ao mostrar o verso se houver alguma opção marcada. A seleção precisa coincidir exatamente com as respostas corretas. Uma correspondência parcial conta como erro e, sem seleção, o cartão fica em silêncio. Se o cliente bloquear o áudio sintetizado, a revisão pode continuar.
+O som usa a API Web Audio e toca uma vez ao mostrar o verso se houver alguma opção marcada. A vibração segue o mesmo ritmo de dois pulsos, com intervalo de 105 ms e durações de 70 e 175 ms. Ela ocorre uma vez nas mesmas condições, quando o dispositivo for compatível. A seleção precisa coincidir exatamente com as respostas corretas. Uma correspondência parcial conta como erro e, sem seleção, o cartão fica em silêncio e não vibra. Se o cliente bloquear o áudio ou a vibração, a revisão pode continuar.
 
 Nos nossos testes com AnkiMobile, o som só foi confirmado com o interruptor de silêncio do iPhone desligado. **Autoplay in Silent Mode** e **Always Duck Background** podem não se aplicar a sons Web Audio; ativá-los não fez o som tocar nos nossos testes. Consulte as [preferências do AnkiMobile](https://docs.ankimobile.net/preferences.html).
 
@@ -134,7 +177,7 @@ Quando um valor estiver ausente ou for incompatível, o cartão usará o padrão
 
 Escreva as tags exatamente como mostrado acima. Valores incompatíveis como `note-layout-3` e `note-answer-feedback-234523` são ignorados. Se uma nota tiver várias tags válidas para o mesmo ajuste, será usado o padrão do tipo de nota. A ordem das tags não afeta o resultado, e tags válidas de outras categorias continuam funcionando.
 
-Os cartões reservam os prefixos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-` e `note-sound-feedback-`. O modelo exclui essas tags das classes CSS mesmo quando o valor está incorreto. Você pode combiná-las com tags de estilo como `note-pink-outlined` e `note-centered` e usar o prefixo opcional `Material::`.
+Os cartões reservam os prefixos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-` e `note-vibration-feedback-`. O modelo exclui essas tags das classes CSS mesmo quando o valor está incorreto. Você pode combiná-las com tags de estilo como `note-pink-outlined` e `note-centered` e usar o prefixo opcional `Material::`.
 
 ## Exemplos
 
@@ -150,6 +193,10 @@ Os cartões reservam os prefixos `note-shuffle-options-`, `note-layout-`, `note-
 | `note-layout-1 note-layout-2` | Usa o layout padrão do tipo de nota porque há duas tags válidas para esse ajuste. |
 
 Tags pertencem à nota e se aplicam a todos os seus cartões, inclusive os diretos e inversos. Para configurar cartões individualmente, use notas ou modelos diferentes.
+
+## Usar a demonstração web sem o complemento
+
+A [demonstração de múltipla escolha](/pt/demos/multiple-choice) permite escolher as configurações padrão e copiar modelos independentes e a folha de estilos para o Anki. Os cartões copiados funcionam sem o complemento e continuam aceitando configurações por nota com tags.
 
 ## Campos de múltipla escolha
 

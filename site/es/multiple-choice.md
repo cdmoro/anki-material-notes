@@ -40,10 +40,12 @@ Al crear o editar un tipo de nota, podés configurar estos ajustes.
 - Paleta verde y roja, azul y naranja o monocromática.
 - Símbolos opcionales ✓ y ✕ o emojis 🥳 y 🤔.
 - Sonido opcional al revelar la respuesta.
+- Vibración opcional con el mismo ritmo del sonido, si el dispositivo es compatible.
+
 La paleta monocromática distingue aciertos y errores con contornos continuos y discontinuos. También podés elegir azul y naranja. Todos estos ajustes admiten etiquetas de Anki para cambiarlos en una nota individual.
 
 Consultá la [referencia de etiquetas de opción múltiple](./multiple-choice-settings) para ver los valores admitidos, los ajustes predeterminados y ejemplos. Los ajustes se guardan en la plantilla y podés editarlos en **Tarjetas… → Plantilla del anverso** sin el complemento.
 
 ## Usar la demo web sin el complemento
 
-La [demo de opción múltiple](./demos/multiple-choice) permite elegir ajustes predeterminados y copiar las plantillas y la hoja de estilos a Anki. Las tarjetas copiadas funcionan sin el complemento y siguen admitiendo ajustes por nota mediante etiquetas.
+La [demo de opción múltiple](/es/demos/multiple-choice) permite elegir ajustes predeterminados y copiar las plantillas y la hoja de estilos a Anki. Las tarjetas copiadas funcionan sin el complemento y siguen admitiendo ajustes por nota mediante etiquetas.

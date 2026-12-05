@@ -12,6 +12,7 @@ const answerFeedbackPreference = "note-mc-answer-feedback";
 const feedbackPalettePreference = "note-mc-feedback-palette";
 const feedbackSymbolsPreference = "note-mc-feedback-symbols";
 const soundFeedbackPreference = "note-mc-sound-feedback";
+const vibrationFeedbackPreference = "note-mc-vibration-feedback";
 const optionLayoutPreference = "note-mc-option-layout";
 const shuffleDefaultPreference = "note-mc-shuffle-default";
 const savedOptionCount = Number(readPreference(optionCountPreference));
@@ -33,6 +34,8 @@ let feedbackSymbols = ["none", "symbols", "emoji"].includes(savedFeedbackSymbols
     ? savedFeedbackSymbols : savedFeedbackSymbols === "true" ? "symbols" : "none";
 const savedSoundFeedback = readPreference(soundFeedbackPreference);
 let soundFeedback = savedSoundFeedback === "1" ? 1 : 0;
+const savedVibrationFeedback = readPreference(vibrationFeedbackPreference);
+let vibrationFeedback = savedVibrationFeedback === "1" ? 1 : 0;
 const labelStyleValues = ["upper-alpha", "decimal", "arabic-indic", "lower-roman", "lower-greek", "georgian", "armenian", "cjk-ideographic", "hebrew", "japanese-informal", "none"];
 const savedOptionLabels = readPreference(optionLabelPreference);
 const initialOptionLabels = labelStyleValues.includes(savedOptionLabels) ? savedOptionLabels : "none";
@@ -90,6 +93,17 @@ function updateTemplatePreviews() {
         });
         example.querySelector("[data-fixed-class-label]").hidden = templateStyle === "tags";
         example.querySelector("[data-style-tag-label]").hidden = templateStyle !== "tags";
+        const tagFallback = example.querySelector("[data-tag-fallback]");
+        tagFallback.hidden = templateStyle !== "tags";
+        tagFallback.textContent = classes
+            ? "Copy the style tag(s) shown below into the note’s Tags field. Without a palette tag, the card uses the default Base appearance."
+            : "The default Base appearance is selected, so no style tag is needed.";
+        const tagCopy = example.querySelector("[data-style-tag-copy]");
+        if (tagCopy) {
+            tagCopy.hidden = templateStyle !== "tags";
+            tagCopy.dataset.tags = classes;
+            tagCopy.querySelector("[data-copy-style-tags]").disabled = !classes;
+        }
     });
     for (const [note, { code, content, raw }] of templatePreviews) {
         if (raw) {
@@ -106,6 +120,7 @@ function updateTemplatePreviews() {
                         feedbackPalette: currentFeedbackPalette,
                         feedbackSymbols,
                         soundFeedback,
+                        vibrationFeedback,
                     };
                     return start + JSON.stringify(settings, null, 4).replace(/\n/g, "\n    ") + end;
                 },
@@ -236,10 +251,15 @@ const wrongChoices = document.querySelectorAll("[data-preview-wrong-choice]");
 const multipleChoicePreviewSelections = new Map();
 function setAnswerVisible(enabled) {
     card.classList.toggle("front-side", !enabled);
+    if (enabled) card.querySelectorAll(".mc-shortcuts-visible")
+        .forEach(list => list.classList.remove("mc-shortcuts-visible"));
     wrongChoices.forEach(choice => choice.classList.toggle("wrong-answer", enabled));
     updateMultipleChoicePreview(enabled);
     if (!enabled) document.querySelectorAll(".multiple-choice-js-example .choice-answer-card")
-        .forEach(back => { delete back.dataset.mcSoundFeedbackPlayed; });
+        .forEach(back => {
+            delete back.dataset.mcSoundFeedbackPlayed;
+            delete back.dataset.mcVibrationFeedbackPlayed;
+        });
     savePreference(keys.view, enabled);
 }
 
@@ -255,6 +275,9 @@ function normalizeMultipleChoiceAnswers(raw, available) {
 }
 
 function resetMultipleChoicePreview(example) {
+    const back = example.querySelector(".choice-answer-card");
+    delete back.dataset.mcSoundFeedbackPlayed;
+    delete back.dataset.mcVibrationFeedbackPlayed;
     const list = example.querySelector(".question-options ol");
     const previousOrder = Array.from(list.querySelectorAll("[data-choice]"));
     const canonicalOrder = [...previousOrder].sort((a, b) => a.dataset.choice.localeCompare(b.dataset.choice));
@@ -342,6 +365,14 @@ function updateMultipleChoicePreview(showAnswer) {
                 }
             } catch (_) { /* Ignore unavailable or blocked audio. */ }
         }
+        if (showAnswer && vibrationFeedback === 1 && selected.size > 0
+            && back.dataset.mcVibrationFeedbackPlayed !== "true") {
+            back.dataset.mcVibrationFeedbackPlayed = "true";
+            const vibrate = window.navigator?.vibrate;
+            if (typeof vibrate === "function") {
+                try { vibrate.call(window.navigator, exactMatch ? [70, 105, 175] : [175, 105, 70]); } catch (_) {}
+            }
+        }
         options.forEach(option => {
             const input = option.querySelector("input");
             if (!input) return;
@@ -420,7 +451,49 @@ soundFeedbackSelects.forEach(select => {
         soundFeedback = select.value === "1" ? 1 : 0;
         soundFeedbackSelects.forEach(other => { other.value = String(soundFeedback); });
         savePreference(soundFeedbackPreference, String(soundFeedback));
+        document.querySelectorAll(".multiple-choice-js-example .choice-answer-card").forEach(back => { delete back.dataset.mcSoundFeedbackPlayed; });
+        updateMultipleChoicePreview(!card.classList.contains("front-side"));
         updateTemplatePreviews();
+    });
+});
+
+const vibrationFeedbackSelects = document.querySelectorAll("[data-mc-vibration-feedback-select]");
+vibrationFeedbackSelects.forEach(select => {
+    select.value = String(vibrationFeedback);
+    select.addEventListener("change", () => {
+        vibrationFeedback = select.value === "1" ? 1 : 0;
+        vibrationFeedbackSelects.forEach(other => { other.value = String(vibrationFeedback); });
+        savePreference(vibrationFeedbackPreference, String(vibrationFeedback));
+        document.querySelectorAll(".multiple-choice-js-example .choice-answer-card").forEach(back => { delete back.dataset.mcVibrationFeedbackPlayed; });
+        updateMultipleChoicePreview(!card.classList.contains("front-side"));
+        updateTemplatePreviews();
+    });
+});
+
+const vibrationSupportMessage = "Vibration is unavailable in this browser or app.";
+const refreshVibrationSupport = () => {
+    const supported = typeof window.navigator?.vibrate === "function";
+    document.querySelectorAll("[data-mc-vibration-support]").forEach(status => {
+        status.textContent = supported ? "" : vibrationSupportMessage;
+    });
+};
+refreshVibrationSupport();
+window.addEventListener("pageshow", refreshVibrationSupport);
+document.querySelectorAll("[data-mc-vibration-preview]").forEach(button => {
+    button.addEventListener("click", () => {
+        const vibrate = window.navigator?.vibrate;
+        const status = button.closest(".mc-feedback-preview-control")?.querySelector("[data-mc-vibration-support]");
+        if (typeof vibrate !== "function") {
+            if (status) status.textContent = vibrationSupportMessage;
+            return;
+        }
+        try {
+            const correct = button.dataset.mcVibrationPreview === "correct";
+            const accepted = vibrate.call(window.navigator, correct ? [70, 105, 175] : [175, 105, 70]);
+            if (status) status.textContent = accepted === false ? vibrationSupportMessage : "";
+        } catch (_) {
+            if (status) status.textContent = vibrationSupportMessage;
+        }
     });
 });
 
@@ -574,7 +647,36 @@ document.querySelectorAll(".multiple-choice-js-example").forEach(example => {
         content.append(...Array.from(option.childNodes));
         label.append(input, content);
         option.replaceChildren(label);
+        const badge = document.createElement("span");
+        badge.className = "mc-shortcut-badge";
+        badge.setAttribute("aria-hidden", "true");
+        option.append(badge);
     });
+    const hideShortcuts = () => list.classList.remove("mc-shortcuts-visible");
+    document.addEventListener("keydown", event => {
+        if (!event.altKey) {
+            hideShortcuts();
+            return;
+        }
+        if (!card.classList.contains("front-side") || event.defaultPrevented || event.isComposing
+            || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const target = event.target;
+        if (target.isContentEditable || target.closest?.("textarea, select, input:not([type=radio], [type=checkbox])")) return;
+        list.classList.add("mc-shortcuts-visible");
+        const digit = /^(?:Digit|Numpad)([0-9])$/.exec(event.code)?.[1];
+        if (digit === undefined || event.repeat) return;
+        const index = digit === "0" ? 9 : Number(digit) - 1;
+        const option = list.children[index];
+        if (!option || option.hidden) return;
+        const input = option.querySelector("input");
+        if (!input || input.disabled) return;
+        event.preventDefault();
+        input.click();
+    });
+    window.addEventListener("keyup", event => {
+        if (event.key === "Alt" || /^Alt(?:Left|Right)$/.test(event.code) || !event.altKey) hideShortcuts();
+    }, { capture: true });
+    window.addEventListener("blur", hideShortcuts);
     const selectionButtons = document.querySelectorAll("[data-mc-selection]");
     function applySelection(mode) {
         setMultipleChoiceSample(example, mode);
@@ -611,14 +713,14 @@ function dedent(html) {
     return lines.map(line => line.slice(indent)).join("\n");
 }
 
-function templateContent(element) {
-    return dedent(element.innerHTML).replace(/^(?=.)/gm, "    ");
+function templateContent(html) {
+    return dedent(html).replace(/^(?=.)/gm, "    ");
 }
 
 function readExampleTemplates(preview) {
     const back = preview.cloneNode(true);
     back.querySelectorAll(".mc-base-default").forEach(note => note.classList.remove("mc-base-default"));
-    back.querySelectorAll(".mc-feedback-symbol").forEach(symbol => symbol.remove());
+    back.querySelectorAll(".mc-feedback-symbol, .mc-shortcut-badge").forEach(indicator => indicator.remove());
     const front = back.querySelector(".note.front");
     const fields = [];
 
@@ -655,12 +757,15 @@ function readExampleTemplates(preview) {
         element.after("\n" + indent + "{{/" + name + "}}");
     });
 
-    const frontContent = templateContent(front);
+    const frontContent = templateContent(front.innerHTML);
     front.replaceWith("{{FrontSide}}");
     const divider = back.querySelector(".answer-divider");
     divider.removeAttribute("class");
     divider.id = "answer";
-    return { fields, frontContent, backContent: templateContent(back) };
+    // Vue can collapse whitespace between the preview's block elements.
+    const backHtml = Array.from(back.childNodes, node => node.outerHTML ?? node.textContent.trim())
+        .filter(Boolean).join("\n");
+    return { fields, frontContent, backContent: templateContent(backHtml) };
 }
 
 function codeBlock(content, { highlight = true } = {}) {
@@ -896,6 +1001,17 @@ examples.forEach(example => {
 
     const styleCheckbox = setup.querySelector(".template-style-toggle input");
     styleCheckbox.checked = templateStyle === "tags";
+    const styleTagCopy = setup.querySelector("[data-copy-style-tags]");
+    styleTagCopy?.addEventListener("click", async () => {
+        const status = setup.querySelector("[data-copy-style-status]");
+        try {
+            await navigator.clipboard.writeText(setup.querySelector("[data-style-tag-copy]").dataset.tags);
+            status.textContent = "Copied!";
+            window.setTimeout(() => { status.textContent = ""; }, 2500);
+        } catch {
+            status.textContent = "Couldn’t copy. Select the tags above to copy them manually.";
+        }
+    });
     styleCheckbox.addEventListener("change", () => {
         templateStyle = styleCheckbox.checked ? "tags" : "classes";
         savePreference(keys.templateStyle, templateStyle);

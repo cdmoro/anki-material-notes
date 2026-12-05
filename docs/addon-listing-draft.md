@@ -2,11 +2,11 @@
 
 ## Name
 
-Material Multiple Choice Cards for Anki — Flexible Feedback & Themes
+Material Multiple Choice Cards
 
 ## Short description
 
-Build interactive multiple-choice cards with one or several correct answers, feedback you can fine-tune, and your choice of Material Design or Anki’s native look.
+Build interactive multiple-choice cards with desktop keyboard shortcuts, configurable feedback, and your choice of Material Design or Anki’s native look.
 
 ## Description
 
@@ -17,6 +17,12 @@ Pick your answers. Flip the card. See what you got right, what you missed, and w
 Material Notes brings interactive multiple-choice cards to Anki, with Material Design styling and fine-grained control over how each question looks and behaves. Use it for exam practice, language learning, or any deck where choosing an answer is part of the exercise.
 
 ![Two-column answer card with green and red feedback in light and dark mode](screenshots/mc-cover-light-dark.png)
+
+### Review faster with the keyboard
+
+In Anki Desktop, hold **Alt** (**Option ⌥** on Mac) on the question side to reveal numbered badges. Keep holding the key and press a number to select the answer, even when choices are shuffled. Press the same shortcut again to deselect a checkbox. Then use your usual Anki shortcuts to reveal the answer and rate the card, without reaching for the mouse.
+
+![Multiple Choice question with numbered keyboard shortcuts visible](screenshots/mc-keyboard-shortcuts.jpg)
 
 ### A quiz that fits your deck
 
@@ -62,7 +68,7 @@ Choose the **Anki** theme to use Anki’s familiar typography, background, radio
 
 ### Try the settings pictured here
 
-To change the default for a whole note type, select it in **Tools → Material Notes… → Edit settings…** or edit the matching value in the settings block at the top of **Cards… → Front Template**. To change an individual question, add the corresponding tag in the note’s **Tags** field. A valid tag takes precedence over that setting’s default.
+To change the default for a whole note type, select it in **Tools → Material Notes… → Note settings…** or edit the matching value in the settings block at the top of **Cards… → Front Template**. To change an individual question, add the corresponding tag in the note’s **Tags** field. A valid tag takes precedence over that setting’s default.
 
 | What you see | Add-on setting | Front template default | Tag for one note |
 | --- | --- | --- | --- |
@@ -78,11 +84,11 @@ To change the default for a whole note type, select it in **Tools → Material N
 | Shuffled choices | Turn on **Default shuffle** | `"shuffleOptions": true` | `note-shuffle-options-2` |
 | Feedback sounds | **Sound feedback** → Enabled | `"soundFeedback": 1` | `note-sound-feedback-2` |
 
-For the themes pictured here, choose **Pink** with the **Outlined** finish, **United Kingdom** with the **Base** finish, or **Anki** in the add-on’s **Palette** picker. If your note type uses **Style using tags**, add `Material::note-pink-outlined`, `Material::note-flag-uk`, or `Material::note-anki` to the note. For a fixed theme in a manually copied template, use the matching class without `Material::` on the outer card element of both templates. [See the style tags guide](https://anki-material-notes.netlify.app/style-tags).
+For the themes pictured here, choose **Pink** with the **Outlined** finish, **United Kingdom** with the **Base** finish, or **Anki** in the add-on’s **Palette** picker. If **Dynamic styles (advanced)** is enabled, copy the suggested style tag into the note’s **Tags** field. For a fixed theme in a manually copied template, use the matching class without `Material::` on the outer card element of both templates. [See the style tags guide](https://anki-material-notes.netlify.app/style-tags).
 
 ### What the add-on does
 
-Open **Tools → Material Notes…** in Anki Desktop to create a note type with the fields, templates, and styles already in place. Use **Edit settings…** later to change its appearance or defaults, or add more option fields up to ten. Defaults such as layout, shuffling, and feedback are stored in the front template, so you can also edit them directly under **Cards… → Front Template**.
+Open **Tools → Material Notes…** in Anki Desktop to create a note type with the fields, templates, and styles already in place. Use **Note settings…** later to change its appearance or defaults, or add more option fields up to ten. Defaults such as layout, shuffling, and feedback are stored in the front template, so you can also edit them directly under **Cards… → Front Template**.
 
 ### Don’t want to install the add-on? No problem.
 

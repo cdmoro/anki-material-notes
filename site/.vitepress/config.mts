@@ -25,13 +25,34 @@ export default defineConfig({
         ['pt', 'Copiar código'],
         ['fr', 'Copier le code'],
       ])
+      const audioLabels = new Map([
+        ['es', 'Control de audio'],
+        ['pt', 'Controle de áudio'],
+        ['fr', 'Commande audio'],
+      ])
       const renderFence = markdown.renderer.rules.fence!
       markdown.renderer.rules.fence = (tokens, index, options, env, renderer) => {
+        const token = tokens[index]
+        const preview = /^html card-preview(?: (cover|pair))?$/.exec(token.info.trim())
         const html = renderFence(tokens, index, options, env, renderer)
         const title = copyTitles.get(env.localeIndex)
-        return title
+        const code = title
           ? html.replace('<button title="Copy Code" class="copy">', `<button title="${title}" class="copy">`)
           : html
+        if (!preview) return code
+
+        const layout = preview[1]
+        const snippets = layout === 'pair' ? token.content.trim().split(/\n\s*\n/) : [token.content.trim()]
+        const audioLabel = audioLabels.get(env.localeIndex) ?? 'Audio control'
+        const cards = snippets.map(snippet => {
+          // Fill Anki fields only in the preview. VitePress copies the original snippet.
+          const content = snippet
+            .replaceAll('{{Image}}', '<img src="https://picsum.photos/id/259/600/600" alt="" width="600" height="600">')
+            .replaceAll('{{Audio}}', `<span class="replay-button" role="img" aria-label="${audioLabel}">▶</span>`)
+          const front = layout === 'cover' ? content : `<div class="body">${content}</div>`
+          return `<div class="note front" v-pre>${front}</div>`
+        }).join('')
+        return `<CardStylingExample><template #preview>${cards}</template>${code}</CardStylingExample>`
       }
     },
   },

@@ -30,7 +30,6 @@
 .note.front .body.question,
 .note:is(.note-centered, .Material\:\:note-centered) > .body {
   text-align: center;
-  text-wrap: balance;
 }
 
 .note:is(.note-centered, .Material\:\:note-centered) > .body .flex {

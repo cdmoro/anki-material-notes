@@ -60,7 +60,7 @@ Open the two-column example in [light mode](docs/screenshots/mc-layout-two-colum
 
 ## Get started
 
-- **With the add-on.** Download `material-notes.ankiaddon` from [GitHub Releases](https://github.com/cdmoro/anki-material-notes/releases). In Anki Desktop, open **Tools → Add-ons → Install from file…** and select the downloaded file. Restart Anki, then open **Tools → Material Notes… → Create note type…**.
+- **With the add-on.** Download `material-notes.ankiaddon` from [GitHub Releases](https://github.com/cdmoro/anki-material-notes/releases). In Anki Desktop, open **Tools → Add-ons → Install from file…** and select the downloaded file. Restart Anki, open **Tools → Material Notes…**, and select **New…** above the note type list.
 - **With copyable templates.** Pick a card in the [demos](https://anki-material-notes.netlify.app/demos/) and follow **Copy this card to Anki** to set up the fields and copy the front, back, and styling.
 
 Enter questions and answers directly in Anki’s fields. Use optional HTML in a field for specific visual details such as pills or custom layouts.
@@ -80,8 +80,13 @@ Run `npm ci` and `npm run docs:dev` to start the documentation and demos locally
 | `make test` | Run the Python test suite |
 | `make build-css` | Regenerate the card stylesheet and style tag catalogs |
 | `make build-addon` | Build the installable `.ankiaddon` package |
+| `make install-addon` | Build, replace the installed add-on, and restart Anki on macOS |
 | `npm run docs:build` | Build the VitePress site |
 
+`make install-addon` uses `/Applications/Anki.app` and the default Anki data folder. It keeps the add-on's settings and user files. If a template changed, use **Upgrade** in Material Notes to apply it to an existing note type.
+
 `make build-addon` writes `dist/material-notes.ankiaddon`. To publish a release, update the version in [manifest.json](manifest.json), run `make build-css`, and merge the changes into `main`. The [release workflow](.github/workflows/release-addon.yml) builds and publishes the add-on. See the [changelog](CHANGELOG.md) for release notes.
+
+The website is published separately by Netlify using the build and output directory in [netlify.toml](netlify.toml). Website and documentation changes can be published from Netlify’s configured production branch without creating a new add-on release. The GitHub release workflow is independent and runs for add-on manifest changes and version tags.
 
 The image demo uses a [field horsetail photograph by H. Zell](https://commons.wikimedia.org/wiki/File:Equisetum_arvense_001.JPG) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).

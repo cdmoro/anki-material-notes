@@ -10,7 +10,11 @@ def copy_demo_assets():
     output = ROOT / "site" / "public"
     output.mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / "src" / "assets" / "favicon.ico", output / "favicon.ico")
-    shutil.copy2(ROOT / "docs" / "multiple-choice-settings.md", ROOT / "site" / "multiple-choice-settings.md")
+    settings_doc = (ROOT / "docs" / "multiple-choice-settings.md").read_text(encoding="utf-8")
+    settings_doc = settings_doc.replace("(screenshots/", "(/screenshots/")
+    (ROOT / "site" / "multiple-choice-settings.md").write_text(settings_doc, encoding="utf-8")
+    shutil.rmtree(output / "screenshots", ignore_errors=True)
+    shutil.copytree(ROOT / "docs" / "screenshots", output / "screenshots")
     for name in ("src", "models"):
         shutil.rmtree(output / name, ignore_errors=True)
     (output / "demo.html").unlink(missing_ok=True)

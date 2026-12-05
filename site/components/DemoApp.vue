@@ -114,14 +114,19 @@
                 <div class="example-template-appearance">
                   <label class="template-style-toggle">
                     <input type="checkbox" role="switch">
-                    <span v-pre>Use {{Tags}} instead of classes in templates</span>
+                    <span>Dynamic styles (advanced)</span>
                   </label>
+                  <p class="example-tag-fallback" data-tag-fallback hidden></p>
                   <p class="example-template-classes">
                     <strong data-fixed-class-label>Classes on the outer note element</strong>
-                    <strong data-style-tag-label hidden>Tags to add to each note in Anki</strong>
+                    <strong data-style-tag-label hidden>Recommended style tags to add to each note</strong>
                     <code data-template-classes hidden></code>
                     <span data-no-template-classes hidden>None (default appearance)</span>
                   </p>
+                  <div class="example-style-tag-copy copy-controls" data-style-tag-copy hidden>
+                    <button type="button" data-copy-style-tags>Copy style tags</button>
+                    <span role="status" data-copy-style-status></span>
+                  </div>
                   <a :href="withBase(localePath('/style-tags'))">How to use style tags</a>
                 </div>
                 <div class="example-template-parts"></div>
