@@ -908,9 +908,13 @@ class CreateNoteTypeDialog(QDialog):
         layout.setSpacing(12)
         layout.addWidget(template_group)
         self.appearance = AppearanceControls()
-        layout.addWidget(self.appearance)
         self.multiple_choice_controls = multiple_choice_defaults_group(self)
-        layout.addWidget(self.multiple_choice_controls)
+        self.tabs = QTabWidget()
+        for group in (self.appearance, self.multiple_choice_controls):
+            self.tabs.addTab(group, group.title())
+            group.setTitle("")
+            group.setFlat(True)
+        layout.addWidget(self.tabs)
         layout.addStretch()
         layout.addWidget(buttons)
         self.kind.currentIndexChanged.connect(self.update_preview)
@@ -938,7 +942,9 @@ class CreateNoteTypeDialog(QDialog):
         self.description.setText(preset["description"])
         self.option_count_label.setVisible(is_multiple_choice)
         self.option_count.setVisible(is_multiple_choice)
-        self.multiple_choice_controls.setVisible(is_multiple_choice)
+        self.tabs.setTabVisible(1, is_multiple_choice)
+        if not is_multiple_choice:
+            self.tabs.setCurrentIndex(0)
         self.fields.setText(", ".join(preset_fields(
             kind, preset, self.option_count.value() if is_multiple_choice else None
         )))
