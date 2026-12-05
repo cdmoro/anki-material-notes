@@ -1,6 +1,8 @@
 # Usar tags de estilo
 
-O Material Notes usa tags do Anki para definir a cor e o acabamento de uma nota. Um mesmo tipo pode ter uma nota rosa contornada e outra azul preenchida. **Base** usa a paleta como destaque, **Filled** colore o fundo e **Outlined** adiciona uma borda.
+Escolha uma aparência para todo o tipo de nota ou use tags do Anki para escolhê-la nota por nota. Não é preciso já conhecer tags: o complemento mostra qual copiar, e o Anki aplica a aparência aos cartões da nota.
+
+As tags de estilo definem a cor e o acabamento. **Base** usa a paleta como destaque, **Filled** colore o fundo e **Outlined** adiciona uma borda.
 
 **Faixa (Ribbon)** leva a cor do cabeçalho de Base para uma faixa fina no topo e usa um fundo neutro nos modos claro e escuro. As paletas de países mantêm a faixa da bandeira. Ribbon usa a cor do texto da paleta padrão em cada modo e mantém os destaques da paleta escolhida. A paleta padrão oferece os acabamentos Base, Preenchido e Contornado. Por exemplo, use `Material::note-blue-ribbon`.
 
@@ -8,19 +10,39 @@ O Material Notes usa tags do Anki para definir a cor e o acabamento de uma nota.
 
 | Aplicação do estilo | Onde escolher a aparência | A que se aplica |
 | --- | --- | --- |
-| **Fixed style** (padrão) | Escolha a paleta e o acabamento ao criar o tipo de nota. | Todas as notas desse tipo usam as mesmas configurações. Você ainda pode usar tags para organizá-las. |
-| **Style using tags** | Adicione uma tag de estilo a cada nota. | As notas de um mesmo tipo podem ter estilos diferentes. Os cartões de uma nota compartilham suas tags. |
+| **Fixed style** (padrão) | Escolha uma paleta e um acabamento ao criar o tipo de nota. | Todas as notas desse tipo usam a mesma aparência. |
+| **Dynamic styles (advanced)** | Escolha a aparência no complemento e copie a tag sugerida para o campo **Tags** de cada nota que quiser personalizar. | Notas do mesmo tipo podem ter aparências diferentes. Todos os cartões de uma nota compartilham suas tags. |
 
 ## Configurar o tipo de nota
 
 ### Com o complemento
 
-1. No Anki para computador, abra **Ferramentas → Material Notes… → Create note type…**.
-2. Escolha um modelo e selecione **Style using tags** em **Style application**.
-3. Digite um nome ou deixe o campo vazio para usar a sugestão, como `Basic - Tags`. Selecione **Create**.
-4. Abra **Adicionar** e selecione o novo tipo de nota.
+1. No Anki para computador, abra **Ferramentas → Material Notes…** e selecione **New…**.
+2. Escolha um modelo, uma paleta, um acabamento e o alinhamento central.
+3. Marque **Dynamic styles (advanced)**. O complemento mostra a tag da aparência escolhida. Selecione **Copy tags**.
+4. Digite um nome ou mantenha a sugestão, como `Material (Basic - Tags)`, e selecione **Create**.
 
-### Com modelos instalados manualmente
+## Aplicar um estilo a uma nota
+
+1. Abra **Adicionar** e escolha o novo tipo de nota. Preencha os campos normalmente.
+2. No campo **Tags** do editor, cole a tag copiada. Por exemplo, `Material::note-pink-outlined` aplica a paleta rosa com contorno. Você pode manter suas outras tags no mesmo campo.
+3. Selecione **Adicionar**. A tag pertence à nota e se aplica a todos os cartões criados a partir dela.
+
+Se você escolher a aparência Base padrão, não será preciso adicionar uma tag de estilo. Uma nota sem tag de paleta já usa essa aparência.
+
+## Alterar ou remover um estilo
+
+1. Abra **Navegar**, selecione a nota e localize o campo **Tags** no editor.
+2. Para mudar a aparência, substitua a tag de estilo atual pela nova, por exemplo, troque `Material::note-pink-outlined` por `Material::note-blue-filled`. Mantenha suas tags de organização.
+3. Para voltar à aparência padrão, remova a tag de estilo. Com os estilos dinâmicos ativados, uma nota sem tag de estilo usa a aparência Base padrão. A aparência escolhida no complemento é uma sugestão, não um estilo fixo de reserva.
+
+A alteração afeta todos os cartões da nota, inclusive cartões diretos e inversos. Para aparências diferentes, use notas ou modelos de cartão separados.
+
+Para aplicar um estilo a notas existentes de uma só vez, selecione o tipo de nota em **Ferramentas → Material Notes…**, abra **Note settings…**, escolha a aparência e selecione **Apply style to existing notes…**. Você pode escolher todas as notas do tipo ou somente as que têm cartões em um baralho. O complemento substitui as tags de estilo e mantém as demais.
+
+Para obter um resultado previsível, use **uma tag de paleta e acabamento por nota**. Várias tags podem combinar seus efeitos; a ordem delas no Anki não decide qual prevalece. Você pode adicionar a tag opcional `note-centered` junto com uma tag de estilo.
+
+## Avançado: configurar modelos manualmente
 
 No Anki para computador, abra **Cartões…** para o tipo de nota e cole a [folha de estilos](https://github.com/cdmoro/anki-material-notes/blob/main/models/styles.css) em **Estilo**. Inclua `{{Tags}}` nas classes do elemento externo `.note` na frente e no verso. Se você copiou um modelo de estilo fixo de uma demonstração, substitua a classe da paleta e do acabamento e mantenha as demais classes estruturais.
 
@@ -34,21 +56,11 @@ No Anki para computador, abra **Cartões…** para o tipo de nota e cole a [folh
 
 A [frente](https://github.com/cdmoro/anki-material-notes/blob/main/models/front.html) e o [verso](https://github.com/cdmoro/anki-material-notes/blob/main/models/back.html) de Basic já incluem `{{Tags}}`. Para definir manualmente um estilo fixo, substitua-o por uma classe como `note-pink-outlined` nos dois lados.
 
-## Adicionar, alterar ou remover um estilo
-
-1. Ao adicionar uma nota, cole `Material::note-pink-outlined` em **Tags**. Mantenha suas tags de organização, como `language::italian`.
-2. Para mudar o estilo, abra **Navegar**, selecione a nota ou um de seus cartões e edite **Tags**. Remova `Material::note-pink-outlined` e adicione `note-blue-filled`. Todos os cartões da nota passam a usar o preenchimento azul.
-3. Para voltar à aparência padrão, remova a tag de paleta. A paleta padrão e o acabamento Base serão usados.
-
-Se o tipo de nota usa **Style using tags**, selecione-o em **Ferramentas → Material Notes…** e escolha **Change style…** para substituir a tag de estilo de todas as notas desse tipo ou das que têm cartões em um baralho. O complemento mantém as demais tags. A alteração abrange todos os cartões de cada nota selecionada, inclusive em outros baralhos.
-
 Escreva as tags como aparecem abaixo. O prefixo opcional `Material::` agrupa as tags sob **Material** no Anki. `note-green-base` e `Material::note-green-base` dão o mesmo resultado.
-
-Use **uma única tag de paleta e acabamento por nota**. Quando mais de uma se aplica, a cascata de CSS resolve cada propriedade pela ordem das regras na folha de estilos e pode combinar preenchimento com contorno. A ordem das tags no Anki não interfere. Adicione `note-centered` ou `Material::note-centered` para centralizar o conteúdo. O modelo de múltipla escolha exclui as tags de configuração de suas classes CSS, permitindo combiná-las com as tags de estilo. Evite usar classes do modelo como `front` ou `back` para organizar notas.
 
 O [guia de configurações de múltipla escolha](./multiple-choice-settings) contém todas as tags de configuração e exemplos.
 
-Tags de estilo afetam todos os cartões da nota, inclusive os cartões diretos e inversos. Para dar aparências diferentes a cartões da mesma nota, use modelos de cartão com classes fixas próprias. Saiba mais no [manual do Anki](https://docs.ankiweb.net/editing.html#using-tags).
+Para saber mais sobre tags do Anki, consulte o [manual do Anki](https://docs.ankiweb.net/editing.html#using-tags).
 
 ## Tags de paleta disponíveis
 

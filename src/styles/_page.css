@@ -317,6 +317,21 @@ body > .card {
   margin: .375rem 0;
 }
 
+.demo-page .example-tag-fallback {
+  margin: .5rem 0 .25rem;
+  font-size: .875rem;
+}
+
+.example-style-tag-copy {
+  align-items: center;
+  gap: .5rem;
+  margin-top: .375rem;
+}
+
+.example-style-tag-copy[hidden] {
+  display: none;
+}
+
 .example-template-classes code,
 .example-template-classes [data-no-template-classes] {
   margin-inline-start: .4rem;

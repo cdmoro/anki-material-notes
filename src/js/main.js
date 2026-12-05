@@ -90,6 +90,17 @@ function updateTemplatePreviews() {
         });
         example.querySelector("[data-fixed-class-label]").hidden = templateStyle === "tags";
         example.querySelector("[data-style-tag-label]").hidden = templateStyle !== "tags";
+        const tagFallback = example.querySelector("[data-tag-fallback]");
+        tagFallback.hidden = templateStyle !== "tags";
+        tagFallback.textContent = classes
+            ? "Copy the style tag(s) shown below into the note’s Tags field. Without a palette tag, the card uses the default Base appearance."
+            : "The default Base appearance is selected, so no style tag is needed.";
+        const tagCopy = example.querySelector("[data-style-tag-copy]");
+        if (tagCopy) {
+            tagCopy.hidden = templateStyle !== "tags";
+            tagCopy.dataset.tags = classes;
+            tagCopy.querySelector("[data-copy-style-tags]").disabled = !classes;
+        }
     });
     for (const [note, { code, content, raw }] of templatePreviews) {
         if (raw) {
@@ -896,6 +907,17 @@ examples.forEach(example => {
 
     const styleCheckbox = setup.querySelector(".template-style-toggle input");
     styleCheckbox.checked = templateStyle === "tags";
+    const styleTagCopy = setup.querySelector("[data-copy-style-tags]");
+    styleTagCopy?.addEventListener("click", async () => {
+        const status = setup.querySelector("[data-copy-style-status]");
+        try {
+            await navigator.clipboard.writeText(setup.querySelector("[data-style-tag-copy]").dataset.tags);
+            status.textContent = "Copied!";
+            window.setTimeout(() => { status.textContent = ""; }, 2500);
+        } catch {
+            status.textContent = "Couldn’t copy. Select the tags above to copy them manually.";
+        }
+    });
     styleCheckbox.addEventListener("change", () => {
         templateStyle = styleCheckbox.checked ? "tags" : "classes";
         savePreference(keys.templateStyle, templateStyle);

@@ -1,10 +1,31 @@
 # Réglages du choix multiple avec des tags
 
-Les tags Anki permettent de régler le mélange, la disposition, les libellés et le retour sur les réponses pour chaque note. Ajoutez-les ou retirez-les dans le champ **Tags**. Ils s’appliquent à toutes les cartes de la note.
+Les réglages par note vous permettent de garder un seul type à choix multiple tout en choisissant le comportement adapté à chaque question : mélanger les options ou conserver leur ordre, afficher une ou deux colonnes, ajouter des libellés ou choisir le retour sur les réponses. Par exemple, utilisez deux colonnes en général et une seule pour une question longue ; ou mélangez la plupart des questions, mais gardez les paires et séquences dans l’ordre. Il n’est pas nécessaire de créer un type différent pour chaque combinaison.
+
+Ajoutez un tag de réglage dans le champ **Tags** de la note. Le réglage s’applique à toutes les cartes de cette note ; celles sans tag conservent la valeur par défaut du type. Les tags permettent de modifier ces réglages sans ajouter de champs ni éditer le modèle.
+
+**Note settings…** dans l’extension définit les valeurs par défaut pour toutes les notes du type. Un tag de réglage ne modifie que la note qui le porte. Sans ce tag, la note conserve la valeur par défaut.
 
 Lors de la création ou de la modification d’un type de note à choix multiple, choisissez **Anki** pour utiliser la typographie, le fond, les boutons radio et les cases à cocher natifs. Ce thème conserve la sélection d’une ou plusieurs réponses, le mélange, les libellés, l’explication, la source, les palettes et symboles de retour, ainsi que la disposition sur une ou deux colonnes. Le séparateur occupe toute la largeur de la carte. Les options et le contenu qui les suit sont centrés sur 500 px au maximum.
 
-Les modèles lisent <code v-pre>{{Tags}}</code> indépendamment de la classe `.note`. Les tags de réglage fonctionnent même lorsque vous copiez un modèle à style fixe depuis la démo. Si <code v-pre>{{Tags}}</code> figure aussi dans la liste de classes, le script retire les doublons avant de traiter les tags.
+## Démarrage rapide : changer la disposition d’une note
+
+Cet exemple conserve deux colonnes pour la plupart des questions et affiche une seule colonne pour une question.
+
+Commencez par régler la disposition par défaut du type sur **2 columns** dans **Outils → Material Notes… → Note settings… → Option layout**.
+
+1. Dans Anki, ouvrez **Ajouter** et choisissez votre type de note à choix multiple. Remplissez les champs comme d’habitude.
+2. Dans le champ **Tags** de l’éditeur, ajoutez `note-layout-1`.
+3. Sélectionnez **Ajouter**. Cette question s’affiche sur une colonne ; les autres gardent les deux colonnes par défaut.
+4. Pour annuler, ouvrez **Parcourir**, sélectionnez la note et retirez `note-layout-1` du champ **Tags**. La disposition par défaut est rétablie.
+
+Ces captures montrent le résultat sur la carte. Le tag s’ajoute dans le champ **Tags**, comme indiqué ci-dessus.
+
+| Une colonne | Deux colonnes |
+| --- | --- |
+| ![Carte à choix multiple sur une colonne](/screenshots/mc-feedback-green-red.png) | ![Carte à choix multiple sur deux colonnes](/screenshots/mc-layout-two-columns.png) |
+
+Les sections suivantes répertorient les autres tags. Utilisez au maximum un tag valide par catégorie pour chaque note. Vous pouvez combiner plusieurs catégories, par exemple `note-layout-1` et `note-label-option-upper-alpha`, ainsi que des tags visuels comme `note-pink-outlined`.
 
 ## Tags disponibles
 
@@ -42,9 +63,13 @@ Utilisez au maximum un tag valide par catégorie pour chaque note.
 
 Les nouveaux types de notes masquent les libellés par défaut. Ajoutez `note-label-option-upper-alpha` ou un autre tag de libellé pour les afficher, ou modifiez **Option labels** dans l’extension. Les types existants conservent le réglage enregistré. Choisissez **None** dans **Edit settings…** pour masquer leurs libellés.
 
+![Options à choix multiple avec des libellés alphabétiques](/screenshots/mc-labels-letters.jpg)
+
 ### Retour sur les réponses
 
 Chaque aperçu montre quatre options. **A** et **B** sont correctes, et **C** et **D** sont incorrectes. Vous avez sélectionné **A** et **C**. Les cercles pleins indiquent les options sélectionnées et les cercles vides, les options laissées de côté.
+
+![Retour vert pour la bonne réponse et rouge pour la réponse incorrecte](/screenshots/mc-feedback-green-red.png)
 
 | Tag | Description | Résultat |
 | --- | --- | --- |
