@@ -27,6 +27,8 @@ You can find more tags in the sections below. Use at most one valid tag from eac
 
 When creating or editing a Multiple Choice note type, choose **Anki** in the appearance selector to use Anki’s card typography, background, and native radio buttons and checkboxes. It retains answer selection, single or multiple correct answers, shuffling, labels, explanations, sources, feedback palettes and symbols, and one- or two-column layouts. The question separator spans the card; the answer options and content below them are centered and limited to 500 px.
 
+In Anki Desktop, select notes or cards in **Browse**, right-click, and choose **Edit Multiple Choice settings…**. Each control shows the selection’s setting alongside the note type default. Choose **Use note type default** to remove an override. When selected notes have different values for a setting, **Keep each note’s current setting** preserves those differences. For a single note type managed by the add-on, **Edit note type defaults…** opens the defaults that apply to every note of that type.
+
 ## Review with keyboard shortcuts
 
 In Anki Desktop or the web demo, hold **Alt** (**Option ⌥** on Mac) on the front of the card to see a number beside each option. While holding the key, press **1–9** to select by position, or **0** for the tenth option. The numbers follow the visible order when choices are shuffled. For questions with multiple correct answers, press the same shortcut again to deselect a choice.

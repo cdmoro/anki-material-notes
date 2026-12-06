@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+from collections import Counter
 from copy import deepcopy
 from html import escape
 from pathlib import Path
@@ -10,6 +11,7 @@ from pathlib import Path
 from anki.consts import MODEL_STD
 from anki.errors import AnkiError
 from aqt import gui_hooks, mw
+from aqt.operations import CollectionOp
 from aqt.qt import (
     QAction,
     QApplication,
@@ -18,11 +20,13 @@ from aqt.qt import (
     QDialog,
     QDialogButtonBox,
     QFormLayout,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
     QListWidget,
+    QMessageBox,
     QPalette,
     QPushButton,
     QScrollArea,
@@ -120,8 +124,35 @@ OPTION_LABEL_ALIASES = {
     "decimal": OPTION_LABELS_NUMBERS,
 }
 OPTION_LABELS = set(OPTION_LABEL_CHOICES) | OPTION_LABEL_ALIASES.keys()
+MULTIPLE_CHOICE_TAG_SETTINGS = (
+    ("Shuffle options", "note-shuffle-options", {"1": "Keep listed order", "2": "Shuffle"}),
+    ("Option layout", "note-layout", {"1": "1 column", "2": "2 columns"}),
+    ("Option labels", "note-label-option", {
+        **{key: label for key, label in OPTION_LABEL_CHOICES.items() if key not in OPTION_LABEL_ALIASES.values()},
+        **{key: OPTION_LABEL_CHOICES[value] for key, value in OPTION_LABEL_ALIASES.items()},
+    }),
+    ("Answer feedback", "note-answer-feedback", {
+        "1": ANSWER_COLORING_LABELS[ANSWER_COLORING_CORRECT_AND_ERRORS],
+        "2": ANSWER_COLORING_LABELS[ANSWER_COLORING_ALL],
+        "3": ANSWER_COLORING_LABELS[ANSWER_COLORING_MISTAKES],
+    }),
+    ("Feedback palette", "note-feedback-palette", FEEDBACK_PALETTE_LABELS),
+    ("Feedback symbols", "note-feedback-symbols", {"1": "None", "2": "✓ and ✕", "3": "Emoji 🥳 and 🤔"}),
+    ("Sound feedback", "note-sound-feedback", {"1": "Disabled", "2": "Enabled"}),
+    ("Vibration feedback", "note-vibration-feedback", {"1": "Disabled", "2": "Enabled"}),
+)
 MULTIPLE_CHOICE_DEFAULTS_BLOCK = re.compile(
     r"(<template data-mc(?:2)?-defaults>\s*)(.*?)(\s*</template>)", re.DOTALL
+)
+MULTIPLE_CHOICE_DEFAULT_FIELDS = (
+    ("shuffleOptions", "mfc_shuffle_default", (False, True), False),
+    ("optionLabels", "mfc_option_labels", OPTION_LABELS, OPTION_LABELS_NONE),
+    ("optionLayout", "mfc_option_layout_default", (1, 2), 1),
+    ("answerFeedback", "mfc_answer_coloring", ANSWER_COLORING_LABELS, ANSWER_COLORING_CORRECT_AND_ERRORS),
+    ("feedbackPalette", "mfc_feedback_palette", FEEDBACK_PALETTE_LABELS, DEFAULT_FEEDBACK_PALETTE),
+    ("feedbackSymbols", "mfc_feedback_symbols", FEEDBACK_SYMBOL_MODES, "none"),
+    ("soundFeedback", "mfc_sound_feedback", (0, 1), 0),
+    ("vibrationFeedback", "mfc_vibration_feedback", (0, 1), 0),
 )
 
 
@@ -262,23 +293,83 @@ def card_counts_by_deck(collection, model_id):
     return counts
 
 
-def style_tag_classes():
-    classes = set()
-    for palette in PALETTE_NAMES:
+def style_tag_labels():
+    labels = {"note-centered": "Centered", "note-base-ribbon": "Default · Ribbon (legacy)"}
+    for palette, name in PALETTE_NAMES.items():
         for finish in available_finishes(palette):
-            classes.update(appearance_classes(palette, finish))
+            label = name if palette == "anki" else f"{name} · {FINISHES[finish]}"
+            for style_class in appearance_classes(palette, finish):
+                labels[style_class] = label
         if palette.startswith("flag-"):
-            classes.add(f"note-{palette}-base")
-    return classes
+            labels[f"note-{palette}-base"] = labels[f"note-{palette}"]
+    labels["note-inverted"] = labels["note-inverted-base"]
+    return labels
+
+
+STYLE_TAG_LABELS = style_tag_labels()
+STYLE_TAG_APPEARANCES = {
+    style_class: (palette, finish)
+    for palette in PALETTE_NAMES
+    for finish in available_finishes(palette)
+    for style_class in appearance_classes(palette, finish)
+}
+STYLE_TAG_APPEARANCES.update({
+    "note-inverted": ("inverted", "base"),
+    **{f"note-{palette}-base": (palette, "base") for palette in PALETTE_NAMES if palette.startswith("flag-")},
+})
+
+
+def shared_note_appearance(notes):
+    appearances = set()
+    for note in notes:
+        classes = {tag.removeprefix("Material::") for tag in note.tags}
+        styles = {STYLE_TAG_APPEARANCES[tag] for tag in classes & STYLE_TAG_APPEARANCES.keys()}
+        if len(styles) > 1:
+            return None
+        palette, finish = next(iter(styles), ("base", "base"))
+        appearances.add((palette, finish, "note-centered" in classes))
+        if len(appearances) > 1:
+            return None
+    if appearances:
+        palette, finish, centered = appearances.pop()
+        return {"palette": palette, "finish": finish, "centered": centered}
+    return None
 
 
 def replace_style_tags(tags, palette, finish, centered=False):
-    style_classes = style_tag_classes()
-    # Clear the obsolete tag from notes styled before Default dropped Ribbon.
-    style_classes.update(("note-base-ribbon", "note-centered"))
-    updated = [tag for tag in tags if tag.removeprefix("Material::") not in style_classes]
+    updated = [tag for tag in tags if tag.removeprefix("Material::") not in STYLE_TAG_LABELS]
     updated.extend(f"Material::{name}" for name in appearance_classes(palette, finish, centered))
     return updated
+
+
+def replace_multiple_choice_tags(tags, settings):
+    prefixes = tuple(f"{family}-" for family in settings)
+    updated = [tag for tag in tags if not tag.removeprefix("Material::").startswith(prefixes)]
+    updated.extend(f"Material::{family}-{value}" for family, value in settings.items() if value)
+    return updated
+
+
+def multiple_choice_note_setting(tags, family, choices):
+    prefix = f"{family}-"
+    tokens = {tag.removeprefix("Material::") for tag in tags}
+    values = [token[len(prefix):] for token in tokens if token.startswith(prefix)]
+    if family in ("note-shuffle-options", "note-layout", "note-feedback-symbols"):
+        values = [value.lstrip("0") for value in values]
+    valid = [value for value in values if value in choices]
+    if len(valid) > 1:
+        return None
+    return valid[0] if valid else ""
+
+
+def notes_with_updated_tags(collection, note_ids, edit_tags):
+    changed_notes = []
+    for note_id in note_ids:
+        note = collection.get_note(note_id)
+        tags = edit_tags(note.tags)
+        if set(tags) != set(note.tags):
+            note.tags = tags
+            changed_notes.append(note)
+    return changed_notes
 
 
 def multiple_choice_option_count(model=None, requested=None, default=MULTIPLE_CHOICE_DEFAULT_COUNT):
@@ -294,6 +385,12 @@ def multiple_choice_option_count(model=None, requested=None, default=MULTIPLE_CH
         if option_fields:
             return max(ord(name[-1]) - ord("A") + 1 for name in option_fields)
     return default
+
+
+def multiple_choice_fields_to_remove(model, current_count, option_count):
+    field_names = {field["name"] for field in model["flds"]}
+    removed_options = (f"Option {chr(ord('A') + index)}" for index in range(option_count, current_count))
+    return [name for name in removed_options if name in field_names]
 
 
 def note_type_kind(model):
@@ -347,7 +444,7 @@ def template_content(
         for key, side in (("qfmt", "front"), ("afmt", "back"))
     }
     if preset.get("front") == "multiple-choice/front.html":
-        defaults = json.dumps({
+        defaults = {
             "shuffleOptions": bool(shuffle_default),
             "optionLabels": option_labels,
             "optionLayout": option_layout_default if option_layout_default in (1, 2) else 1,
@@ -356,10 +453,8 @@ def template_content(
             "feedbackSymbols": feedback_symbols if feedback_symbols in FEEDBACK_SYMBOL_MODES else ("symbols" if feedback_symbols is True else "none"),
             "soundFeedback": sound_feedback if sound_feedback in (0, 1) else 0,
             "vibrationFeedback": vibration_feedback if vibration_feedback in (0, 1) else 0,
-        }, indent=4).replace("\n", "\n    ")
-        templates["qfmt"] = MULTIPLE_CHOICE_DEFAULTS_BLOCK.sub(
-            lambda match: match[1] + defaults + match[3], templates["qfmt"], count=1,
-        )
+        }
+        templates["qfmt"] = render_multiple_choice_defaults(templates["qfmt"], defaults)
         count = multiple_choice_option_count(
             requested=option_count, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
         )
@@ -371,6 +466,26 @@ def template_content(
     return templates
 
 
+def render_multiple_choice_defaults(front, defaults):
+    text = json.dumps(defaults, indent=4).replace("\n", "\n    ")
+    return MULTIPLE_CHOICE_DEFAULTS_BLOCK.sub(lambda match: match[1] + text + match[3], front, count=1)
+
+
+def read_multiple_choice_defaults(front):
+    block = MULTIPLE_CHOICE_DEFAULTS_BLOCK.search(front)
+    if not block:
+        return None
+
+    def reject_non_json_number(value):
+        raise ValueError(f"Invalid JSON number: {value}")
+
+    try:
+        defaults = json.loads(block[2], parse_constant=reject_non_json_number)
+    except ValueError:
+        return None
+    return defaults if isinstance(defaults, dict) else None
+
+
 def multiple_choice_template_settings(model):
     """Read defaults edited in Anki, falling back to metadata for older templates."""
     if note_type_kind(model) != MULTIPLE_CHOICE_KIND or not model.get("tmpls"):
@@ -379,27 +494,10 @@ def multiple_choice_template_settings(model):
     if not block:
         return model
 
-    def reject_non_json_number(value):
-        raise ValueError(f"Invalid JSON number: {value}")
-
-    try:
-        defaults = json.loads(block[2], parse_constant=reject_non_json_number)
-    except ValueError:
-        defaults = {}
-    if not isinstance(defaults, dict):
-        defaults = {}
+    defaults = read_multiple_choice_defaults(model["tmpls"][0]["qfmt"]) or {}
 
     settings = model.copy()
-    for key, metadata_key, allowed, fallback in (
-        ("shuffleOptions", "mfc_shuffle_default", (False, True), False),
-        ("optionLabels", "mfc_option_labels", OPTION_LABELS, OPTION_LABELS_NONE),
-        ("optionLayout", "mfc_option_layout_default", (1, 2), 1),
-        ("answerFeedback", "mfc_answer_coloring", ANSWER_COLORING_LABELS, ANSWER_COLORING_CORRECT_AND_ERRORS),
-        ("feedbackPalette", "mfc_feedback_palette", FEEDBACK_PALETTE_LABELS, DEFAULT_FEEDBACK_PALETTE),
-        ("feedbackSymbols", "mfc_feedback_symbols", FEEDBACK_SYMBOL_MODES, "none"),
-        ("soundFeedback", "mfc_sound_feedback", (0, 1), 0),
-        ("vibrationFeedback", "mfc_vibration_feedback", (0, 1), 0),
-    ):
+    for key, metadata_key, allowed, fallback in MULTIPLE_CHOICE_DEFAULT_FIELDS:
         value = defaults.get(key)
         if key == "feedbackSymbols":
             if isinstance(value, bool):
@@ -411,6 +509,26 @@ def multiple_choice_template_settings(model):
         valid = any(type(value) is type(choice) and value == choice for choice in allowed)
         settings[metadata_key] = value if valid else fallback
     return settings
+
+
+def multiple_choice_default_choices(model):
+    settings = multiple_choice_template_settings({**model, "mfc_kind": MULTIPLE_CHOICE_KIND})
+    label = settings.get("mfc_option_labels", OPTION_LABELS_NONE)
+    if not isinstance(label, str) or label not in OPTION_LABELS:
+        label = OPTION_LABELS_NONE
+    symbols = settings.get("mfc_feedback_symbols", "none")
+    return {
+        "note-shuffle-options": "2" if settings.get("mfc_shuffle_default") is True else "1",
+        "note-layout": "2" if settings.get("mfc_option_layout_default") == 2 else "1",
+        "note-label-option": {value: alias for alias, value in OPTION_LABEL_ALIASES.items()}.get(label, label),
+        "note-answer-feedback": {
+            ANSWER_COLORING_CORRECT_AND_ERRORS: "1", ANSWER_COLORING_ALL: "2", ANSWER_COLORING_MISTAKES: "3",
+        }.get(settings.get("mfc_answer_coloring"), "1"),
+        "note-feedback-palette": normalize_feedback_palette(settings.get("mfc_feedback_palette")),
+        "note-feedback-symbols": {True: "2", "symbols": "2", "emoji": "3"}.get(symbols, "1"),
+        "note-sound-feedback": "2" if settings.get("mfc_sound_feedback") in (1, "1") else "1",
+        "note-vibration-feedback": "2" if settings.get("mfc_vibration_feedback") in (1, "1") else "1",
+    }
 
 
 def suggest_note_type_name(models, kind, style_application, palette, finish):
@@ -490,10 +608,11 @@ def create_note_type(
 def is_legacy_basic(model):
     css = model.get("css", "").lstrip()
     header, end, _ = css.partition("*/")
-    if not css.startswith("/*") or not end or not re.search(
+    has_legacy_header = css.startswith("/*") and end and re.search(
         r"^\s*\*\s*Repo:[ \t]+https://github\.com/cdmoro/anki-material-flashcard[ \t]*\r?$",
         header, re.MULTILINE,
-    ):
+    )
+    if not has_legacy_header and not model.get("mfc_legacy_basic"):
         return False
     if model["type"] != MODEL_STD or {field["name"] for field in model["flds"]} != {"Front", "Back"}:
         return False
@@ -527,16 +646,26 @@ def stylesheet_needs_upgrade(model, latest_css):
     latest_header, _, latest_rules = latest_css.partition("*/")
     marker = "Generated from src/styles/ by make build-css."
     version = css_version(latest_css)
-    if version and version == css_version(installed_css) and all(
-        marker in header for header in (installed_header, latest_header)
-    ):
+    if all(marker in header for header in (installed_header, latest_header)):
         if installed_rules == latest_rules:
             return False
-        return original_hash != content_hash(installed_header + "*/" + latest_rules)
+        if version and version == css_version(installed_css):
+            return original_hash != content_hash(installed_header + "*/" + latest_rules)
     return True
 
 
-def prepare_note_type_upgrade(model, css):
+def multiple_choice_templates_match(installed, latest):
+    # Unused options can leave blank lines before the list's closing tag.
+    def front(template):
+        return re.sub(r"\n(?:[ \t]*\n)+(?=[ \t]*</ol>)", "\n", template["qfmt"], count=1).rstrip("\r\n")
+
+    # The back starts with a script tag that may be saved without its indent.
+    return front(installed) == front(latest) and (
+        installed["afmt"].lstrip(" \t").rstrip("\r\n") == latest["afmt"].lstrip(" \t").rstrip("\r\n")
+    )
+
+
+def prepare_note_type_upgrade(model, css, *, css_only=False):
     kind = note_type_kind(model)
     if kind not in NOTE_TYPES or model["type"] != MODEL_STD:
         return "incompatible", None, False
@@ -550,6 +679,20 @@ def prepare_note_type_upgrade(model, css):
     if not model_fields.issuperset(required_fields) or len(model["tmpls"]) != 1:
         return "incompatible", None, False
 
+    adopting_legacy = not model.get("mfc_managed_by_addon") and is_legacy_basic(model)
+    css_changed = stylesheet_needs_upgrade(model, css)
+    custom_css = css_changed and model.get("mfc_original_css_hash") != content_hash(model["css"])
+    if css_only:
+        if not css_changed:
+            return "up to date", None, False
+        updated = deepcopy(model)
+        updated["css"] = css
+        updated["mfc_original_css_hash"] = content_hash(css)
+        if adopting_legacy:
+            # Keep the legacy type discoverable after replacing its identifying CSS header.
+            updated["mfc_legacy_basic"] = True
+        return "updated", updated, custom_css
+
     # Fill in descriptions for addon-managed fields without replacing text the
     # user may have entered in Anki's field settings.
     descriptions = preset.get("field_descriptions", {})
@@ -562,7 +705,6 @@ def prepare_note_type_upgrade(model, css):
             fields_changed = True
 
     installed = model["tmpls"][0]
-    adopting_legacy = not model.get("mfc_managed_by_addon") and is_legacy_basic(model)
     style_application = "tags" if adopting_legacy else model.get("mfc_style_application", "legacy")
     settings = multiple_choice_template_settings(model)
     answer_coloring = settings.get("mfc_answer_coloring", ANSWER_COLORING_ALL)
@@ -589,18 +731,19 @@ def prepare_note_type_upgrade(model, css):
         sound_feedback=sound_feedback,
         vibration_feedback=vibration_feedback,
     )
-    css_changed = adopting_legacy or stylesheet_needs_upgrade(model, css)
     latest_template_hash = content_hash(latest["qfmt"], latest["afmt"])
+    templates_match = (
+        multiple_choice_templates_match(installed, latest) if option_count is not None
+        else all(installed[key] == value for key, value in latest.items())
+    )
     template_changed = adopting_legacy or (
-        model.get("mfc_template_hash") != latest_template_hash
-        and any(installed[key] != value for key, value in latest.items())
+        model.get("mfc_template_hash") != latest_template_hash and not templates_match
     )
     if not css_changed and not template_changed and not adopting_legacy:
         if fields_changed:
             return "updated", updated, False
         return "up to date", None, False
 
-    custom_css = css_changed and model.get("mfc_original_css_hash") != content_hash(model["css"])
     custom_template = template_changed and model.get("mfc_template_hash") != content_hash(
         installed["qfmt"], installed["afmt"]
     )
@@ -614,6 +757,7 @@ def prepare_note_type_upgrade(model, css):
         updated["mfc_template_hash"] = latest_template_hash
     if adopting_legacy:
         updated["mfc_style_application"] = style_application
+        updated.pop("mfc_legacy_basic", None)
     if style_application == "fixed":
         updated["mfc_appearance"] = appearance
     if option_count is not None:
@@ -634,13 +778,48 @@ def prepare_note_type_upgrade(model, css):
     return "updated", updated, adopting_legacy or custom_css or custom_template
 
 
-def update_note_type(models, model, css, confirm_overwrite):
-    status, upgraded, requires_confirmation = prepare_note_type_upgrade(model, css)
+def update_note_type(models, model, css, confirm_overwrite, *, css_only=False):
+    status, upgraded, requires_confirmation = prepare_note_type_upgrade(model, css, css_only=css_only)
     if requires_confirmation and not confirm_overwrite(model["name"]):
         return "skipped"
     if upgraded is not None:
-        models.save(upgraded)
+        models.update_dict(upgraded)
     return status
+
+
+def save_multiple_choice_defaults(models, model, requested, latest):
+    installed = model["tmpls"][0]
+    defaults = read_multiple_choice_defaults(installed["qfmt"])
+    if defaults is None:
+        return False
+
+    current = multiple_choice_template_settings(model)
+    changes = {
+        key: requested[field] for key, field, _, _ in MULTIPLE_CHOICE_DEFAULT_FIELDS
+        if current[field] != requested[field]
+    }
+    if not changes:
+        return True
+    needs_feedback_css = (
+        changes.get("feedbackSymbols", "none") != "none"
+        or changes.get("feedbackPalette", DEFAULT_FEEDBACK_PALETTE) != DEFAULT_FEEDBACK_PALETTE
+    )
+    if needs_feedback_css and ".mc-show-feedback-symbols" not in model["css"]:
+        return False
+
+    updated = deepcopy(model)
+    updated["tmpls"][0]["qfmt"] = render_multiple_choice_defaults(installed["qfmt"], {**defaults, **changes})
+    for key, field, _, _ in MULTIPLE_CHOICE_DEFAULT_FIELDS:
+        if key in changes:
+            updated[field] = changes[key]
+
+    # Move the baseline forward only if it already matched this release.
+    previous_defaults = {key: current[field] for key, field, _, _ in MULTIPLE_CHOICE_DEFAULT_FIELDS}
+    previous_front = render_multiple_choice_defaults(latest["qfmt"], previous_defaults)
+    if model.get("mfc_template_hash") == content_hash(previous_front, latest["afmt"]):
+        updated["mfc_template_hash"] = content_hash(latest["qfmt"], latest["afmt"])
+    models.save(updated)
+    return True
 
 
 def edit_note_type_settings(
@@ -679,11 +858,9 @@ def edit_note_type_settings(
     if is_multiple_choice:
         option_count = multiple_choice_option_count(requested=option_count)
         fields_by_name = {field["name"]: field for field in updated["flds"]}
-        for index in range(option_count, current_count):
-            field = fields_by_name.get(f"Option {chr(ord('A') + index)}")
-            if field is not None:
-                removed_fields.append(field["name"])
-                models.remove_field(updated, field)
+        removed_fields = multiple_choice_fields_to_remove(updated, current_count, option_count)
+        for name in removed_fields:
+            models.remove_field(updated, fields_by_name[name])
         for index in range(current_count, option_count):
             name = f"Option {chr(ord('A') + index)}"
             if name not in fields_by_name:
@@ -712,6 +889,14 @@ def edit_note_type_settings(
         sound_feedback=sound_feedback,
         vibration_feedback=vibration_feedback,
     )
+    if (
+        is_multiple_choice and option_count == current_count and len(model["tmpls"]) == 1
+        and style_application == model.get("mfc_style_application", "legacy")
+        and appearance_classes(**normalize_appearance(model.get("mfc_appearance")))
+        == appearance_classes(**normalize_appearance(updated.get("mfc_appearance")))
+        and save_multiple_choice_defaults(models, model, updated, latest)
+    ):
+        return "updated"
     installed = model["tmpls"][0]
     template_changed = any(installed[key] != value for key, value in latest.items())
     custom_template = model.get("mfc_template_hash") != content_hash(
@@ -735,11 +920,12 @@ def edit_note_type_settings(
 
 
 class AppearanceControls(QGroupBox):
-    def __init__(self, style_application="fixed", appearance=None, *, allow_anki=True, apply_style=None):
+    def __init__(self, style_application="fixed", appearance=None, *, allow_anki=True):
         super().__init__("Appearance")
         appearance = normalize_appearance(appearance)
         self.style_application = QCheckBox("Dynamic styles (advanced)")
         self.style_application.setChecked(style_application == "tags")
+        self.style_application.setVisible(style_application is not None)
 
         self.palette = QComboBox()
         self.palette.addItem(PALETTE_NAMES["base"], "base")
@@ -767,13 +953,12 @@ class AppearanceControls(QGroupBox):
 
         appearance_layout = QFormLayout(self)
         appearance_layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-        appearance_layout.addRow(self.style_application)
         appearance_layout.addRow("Palette", self.palette)
         appearance_layout.addRow("Finish", self.finish)
         appearance_layout.addRow("", self.centered)
+        appearance_layout.addRow(self.style_application)
 
         self.tag_controls = QWidget()
-        self.can_apply_style = style_application == "tags"
         tag_layout = QVBoxLayout(self.tag_controls)
         tag_layout.setContentsMargins(0, 0, 0, 0)
         self.tag_help = QLabel()
@@ -792,17 +977,6 @@ class AppearanceControls(QGroupBox):
         tags_row.addWidget(self.style_tags, 1)
         tags_row.addWidget(self.copy_tag)
         tag_layout.addLayout(tags_row)
-        if apply_style is not None:
-            self.apply_button = QPushButton("Apply style to existing notes…")
-            self.apply_button.setAutoDefault(False)
-            self.apply_button.clicked.connect(apply_style)
-            self.apply_button.setEnabled(style_application == "tags")
-            if style_application != "tags":
-                self.apply_button.setToolTip("Enable Dynamic styles first.")
-            tag_layout.addWidget(self.apply_button, alignment=Qt.AlignmentFlag.AlignLeft)
-        else:
-            self.apply_button = None
-
         guide = QLabel(f'<a href="{GUIDE_URL}">📖 How to use style tags ↗</a>')
         guide.setOpenExternalLinks(True)
         guide.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
@@ -829,12 +1003,7 @@ class AppearanceControls(QGroupBox):
         self.update_appearance_preview()
 
     def update_style_application(self):
-        using_tags = self.style_application.isChecked()
-        self.tag_controls.setVisible(using_tags)
-        if self.apply_button is not None:
-            self.apply_button.setEnabled(using_tags and self.can_apply_style)
-            if using_tags and not self.can_apply_style:
-                self.apply_button.setToolTip("Save the note type with Dynamic styles enabled first.")
+        self.tag_controls.setVisible(self.style_application.isChecked())
         self.update_appearance_preview()
 
     def style_application_value(self):
@@ -1028,8 +1197,17 @@ class CreateNoteTypeDialog(QDialog):
         self.accept()
 
 
+def confirm_note_type_overwrite(parent, name):
+    return askUser(
+        f'The styling or card templates for "{name}" differ from the last installed version.\n\n'
+        "Replace the changed styling and templates with the current Material Notes files?",
+        parent=parent,
+        defaultno=True,
+    )
+
+
 class EditNoteTypeDialog(QDialog):
-    def __init__(self, parent, collection, model, confirm_overwrite):
+    def __init__(self, parent, collection, model, confirm_overwrite, *, show_defaults=False):
         super().__init__(parent)
         self.collection = collection
         self.models = collection.models
@@ -1042,11 +1220,11 @@ class EditNoteTypeDialog(QDialog):
         preset = NOTE_TYPES[kind]
         self.is_multiple_choice = kind == MULTIPLE_CHOICE_KIND
         self.option_count = QSpinBox()
-        current_count = multiple_choice_option_count(
+        self.saved_option_count = multiple_choice_option_count(
             model, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
         ) if self.is_multiple_choice else MULTIPLE_CHOICE_DEFAULT_COUNT
         self.option_count.setRange(2, MULTIPLE_CHOICE_MAX_COUNT)
-        self.option_count.setValue(current_count)
+        self.option_count.setValue(self.saved_option_count)
 
         self.shuffle_default = QCheckBox()
         settings = multiple_choice_template_settings(model)
@@ -1083,7 +1261,23 @@ class EditNoteTypeDialog(QDialog):
         note_layout = QFormLayout(note_group)
         note_layout.addRow("Name", QLabel(model["name"]))
         if self.is_multiple_choice:
-            note_layout.addRow("Number of options", self.option_count)
+            option_count_label = QLabel("Number of options")
+            option_count_label.setBuddy(self.option_count)
+            self.reset_option_count = QPushButton("Reset")
+            self.reset_option_count.setAccessibleName("Reset number of options")
+            self.reset_option_count.setAutoDefault(False)
+            self.reset_option_count.clicked.connect(lambda: self.option_count.setValue(self.saved_option_count))
+            option_count_row = QHBoxLayout()
+            option_count_row.addWidget(self.option_count)
+            option_count_row.addWidget(QLabel(f"Saved: {self.saved_option_count}"))
+            option_count_row.addWidget(self.reset_option_count)
+            option_count_row.addStretch()
+            note_layout.addRow(option_count_label, option_count_row)
+            self.option_count_warning = QLabel()
+            self.option_count_warning.setWordWrap(True)
+            note_layout.addRow(self.option_count_warning)
+            self.option_count.valueChanged.connect(self.update_option_count_controls)
+            self.update_option_count_controls(self.option_count.value())
             note_layout.addRow("Notes using this type", QLabel(str(self.note_count())))
 
         buttons = QDialogButtonBox(
@@ -1096,7 +1290,7 @@ class EditNoteTypeDialog(QDialog):
         layout.addWidget(note_group)
         self.appearance = AppearanceControls(
             model.get("mfc_style_application", "legacy"), model.get("mfc_appearance"),
-            allow_anki=kind != "basic", apply_style=self.apply_style_to_notes,
+            allow_anki=kind != "basic",
         )
         self.multiple_choice_controls = multiple_choice_defaults_group(self)
         if self.is_multiple_choice:
@@ -1105,34 +1299,26 @@ class EditNoteTypeDialog(QDialog):
                 tabs.addTab(group, group.title())
                 group.setTitle("")
                 group.setFlat(True)
+            if show_defaults:
+                tabs.setCurrentWidget(self.multiple_choice_controls)
             layout.addWidget(tabs)
         else:
             self.multiple_choice_controls.hide()
             layout.addWidget(self.appearance)
         layout.addWidget(buttons)
 
+    def update_option_count_controls(self, count):
+        self.reset_option_count.setVisible(count != self.saved_option_count)
+        removed_fields = multiple_choice_fields_to_remove(self.model, self.saved_option_count, count)
+        if removed_fields:
+            self.option_count_warning.setText(
+                f"Saving will remove {', '.join(removed_fields)} and delete their contents "
+                "from every note of this type."
+            )
+        self.option_count_warning.setVisible(bool(removed_fields))
+
     def note_count(self):
         return len(self.collection.find_notes(f"mid:{self.model['id']}"))
-
-    def apply_style_to_notes(self):
-        if (
-            self.model.get("mfc_style_application") != "tags"
-            or not self.appearance.style_application.isChecked()
-        ):
-            return
-        dialog = BulkStyleDialog(self, self.collection, self.model, self.appearance.selected_appearance())
-        if not dialog.exec():
-            return
-        try:
-            count = dialog.apply_style()
-        except AnkiError as error:
-            showInfo(str(error), parent=self, textFormat="plain")
-            return
-        if count:
-            mw.reset()
-            showInfo(f"Updated the style on {count} notes.", parent=self)
-        else:
-            showInfo("The selected notes already use this style.", parent=self)
 
     def confirm_remove_options(self, field_names):
         return askUser(
@@ -1173,38 +1359,48 @@ class EditNoteTypeDialog(QDialog):
 
 
 class BulkStyleDialog(QDialog):
-    def __init__(self, parent, collection, model, appearance):
+    def __init__(self, parent, collection, note_types, initial_model_id=None, *, selection=None, skipped=0):
         super().__init__(parent)
         self.collection = collection
-        self.appearance = appearance
+        self.selection = selection
         self.setWindowTitle("Apply style to existing notes")
         self.setMinimumWidth(420)
 
+        self.models_by_id = {model["id"]: model for model in note_types}
+        self.note_type = QComboBox()
+        for model in note_types:
+            self.note_type.addItem(model["name"], model["id"])
+        self.note_type.setCurrentIndex(max(0, self.note_type.findData(initial_model_id)))
+        model = self.models_by_id[self.note_type.currentData()]
+        initial_appearance = model.get("mfc_appearance") if selection is None else shared_note_appearance(selection)
+        self.appearance = AppearanceControls(None, initial_appearance)
         self.scope = QComboBox()
-        self.scope.addItem("All notes of this note type", None)
-        self.deck_note_ids = note_ids_by_deck(collection, model["id"])
-        self.all_note_ids = set(collection.find_notes(f"mid:{model['id']}"))
-        decks = {
-            deck_id: collection.decks.get(deck_id)
-            for deck_id in self.deck_note_ids
-        }
-        for deck_id in sorted(
-            (deck_id for deck_id, deck in decks.items() if deck),
-            key=lambda did: decks[did]["name"].casefold(),
-        ):
-            self.scope.addItem(f"Deck: {decks[deck_id]['name']}", deck_id)
+        self.scope.setPlaceholderText("Choose a deck or all notes")
 
         warning = QLabel(
-            "Tags belong to notes. If a note has cards in other decks, those cards will change style too."
+            "Applying a style replaces style tags on the selected notes. "
+            "If a note has cards in other decks, those cards will change style too."
         )
         warning.setWordWrap(True)
+        browse_hint = QLabel("To change the style of individual notes, edit their style tags in Browse.")
+        browse_hint.setWordWrap(True)
 
         form = QFormLayout()
-        form.addRow("Apply to", self.scope)
-        tags = replace_style_tags([], **appearance)
-        form.addRow("Style tags", QLabel(" ".join(tags) or "Remove custom style tags (Default Base)"))
+        if self.selection is None:
+            form.addRow("Note type", self.note_type)
+            form.addRow("Apply to", self.scope)
+        else:
+            self.note_type.hide()
+            self.scope.hide()
+            form.addRow("Apply to", QLabel("Selected Material notes in Browse"))
+            if skipped:
+                form.addRow("Skipped", QLabel(f"{skipped} selected notes without Material style-tag support"))
         self.note_count = QLabel()
         form.addRow("Notes in scope", self.note_count)
+        self.current_styles = QListWidget()
+        self.current_styles.setAccessibleName("Current styles by note count")
+        self.current_styles.setSelectionMode(QListWidget.SelectionMode.NoSelection)
+        form.addRow("Current styles", self.current_styles)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         self.apply_button = buttons.addButton("Apply style", QDialogButtonBox.ButtonRole.AcceptRole)
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setDefault(True)
@@ -1212,31 +1408,198 @@ class BulkStyleDialog(QDialog):
         buttons.rejected.connect(self.reject)
         layout = QVBoxLayout(self)
         layout.addLayout(form)
+        layout.addWidget(self.appearance)
         layout.addWidget(warning)
+        if self.selection is None:
+            layout.addWidget(browse_hint)
         layout.addWidget(buttons)
         self.scope.currentIndexChanged.connect(self.update_scope)
+        self.note_type.currentIndexChanged.connect(self.update_note_type)
+        if self.selection is None:
+            self.update_note_type()
+        else:
+            self.note_tags = {note.id: " ".join(note.tags) for note in self.selection}
+            self.update_palette_availability(note_types)
+            self.update_scope()
+
+    def update_palette_availability(self, note_types):
+        palette = self.appearance.palette
+        anki_index = palette.findData("anki")
+        allow_anki = all(note_type_kind(model) != "basic" for model in note_types)
+        if not allow_anki and palette.currentIndex() == anki_index:
+            palette.setCurrentIndex(palette.findData("base"))
+        palette.model().item(anki_index).setEnabled(allow_anki)
+
+    def update_note_type(self):
+        model_id = self.note_type.currentData()
+        self.update_palette_availability([self.models_by_id[model_id]])
+
+        previous_deck_id = self.scope.currentData()
+        use_all_notes = self.scope.count() == 0 or (self.scope.currentIndex() == 0)
+        self.deck_note_ids = note_ids_by_deck(self.collection, model_id)
+        self.note_tags = dict(self.collection.db.all("SELECT id, tags FROM notes WHERE mid = ?", model_id))
+        decks = [self.collection.decks.get(deck_id) for deck_id in self.deck_note_ids]
+        signals_blocked = self.scope.blockSignals(True)
+        self.scope.clear()
+        self.scope.addItem("All notes of this note type", None)
+        for deck in sorted((deck for deck in decks if deck), key=lambda deck: deck["name"].casefold()):
+            self.scope.addItem(f"Deck: {deck['name']}", deck["id"])
+        if use_all_notes:
+            self.scope.setCurrentIndex(0)
+        else:
+            self.scope.setCurrentIndex(self.scope.findData(previous_deck_id) if previous_deck_id is not None else -1)
+        self.scope.blockSignals(signals_blocked)
         self.update_scope()
 
     def selected_note_ids(self):
+        if self.selection is not None:
+            return self.note_tags.keys()
+        if self.scope.currentIndex() < 0:
+            return ()
         deck_id = self.scope.currentData()
-        return self.all_note_ids if deck_id is None else self.deck_note_ids[deck_id]
+        return self.note_tags.keys() if deck_id is None else self.deck_note_ids[deck_id]
 
     def update_scope(self):
-        count = len(self.selected_note_ids())
-        self.note_count.setText(str(count))
-        self.apply_button.setEnabled(count > 0)
+        note_ids = self.selected_note_ids()
+        self.note_count.setText(str(len(note_ids)))
+        self.apply_button.setEnabled(bool(note_ids))
+
+        centered_label = STYLE_TAG_LABELS["note-centered"]
+        counts = Counter()
+        for note_id in note_ids:
+            classes = {tag.removeprefix("Material::") for tag in self.note_tags[note_id].split()}
+            styles = {STYLE_TAG_LABELS[style_class] for style_class in classes & STYLE_TAG_LABELS.keys()}
+            if not styles - {centered_label}:
+                styles.add("Default · Base")
+            counts.update(styles)
+
+        centered_count = counts.pop(centered_label, 0)
+        rows = [f"{style} ({count})" for style, count in sorted(counts.items())]
+        if centered_count:
+            rows.append(f"{centered_label} ({centered_count})")
+        self.current_styles.clear()
+        self.current_styles.addItems(rows or ["No notes in scope"])
+        visible_rows = min(self.current_styles.count(), 5)
+        self.current_styles.setFixedHeight(
+            visible_rows * self.current_styles.sizeHintForRow(0) + 2 * self.current_styles.frameWidth()
+        )
+
+    def notes_with_updated_style(self):
+        appearance = self.appearance.selected_appearance()
+        return notes_with_updated_tags(
+            self.collection, self.selected_note_ids(), lambda tags: replace_style_tags(tags, **appearance),
+        )
 
     def apply_style(self):
-        changed_notes = []
-        for note_id in self.selected_note_ids():
-            note = self.collection.get_note(note_id)
-            tags = replace_style_tags(note.tags, **self.appearance)
-            if set(tags) != set(note.tags):
-                note.tags = tags
-                changed_notes.append(note)
-        if changed_notes:
-            self.collection.update_notes(changed_notes)
-        return len(changed_notes)
+        notes = self.notes_with_updated_style()
+        if notes:
+            self.collection.update_notes(notes)
+        return len(notes)
+
+
+class MultipleChoiceTagsDialog(QDialog):
+    def __init__(self, parent, notes, skipped):
+        super().__init__(parent)
+        self.setWindowTitle("Edit Multiple Choice settings")
+        self.setMinimumWidth(640)
+        self.settings = {}
+        self.initial_settings = {}
+        self.default_labels = {}
+
+        form = QFormLayout()
+        form.addRow("Notes in scope", QLabel(str(len(notes))))
+        if skipped:
+            form.addRow("Skipped", QLabel(f"{skipped} notes without editable Multiple Choice settings"))
+
+        self.note_types = {}
+        for note in notes:
+            if note.mid not in self.note_types:
+                self.note_types[note.mid] = note.note_type()
+
+        grid = QGridLayout()
+        grid.addWidget(QLabel("Note type default"), 0, 2)
+        grid.setColumnStretch(1, 2)
+        grid.setColumnStretch(2, 1)
+        for row, (title, family, choices) in enumerate(MULTIPLE_CHOICE_TAG_SETTINGS, start=1):
+            values = {multiple_choice_note_setting(note.tags, family, choices) for note in notes}
+            initial = values.pop() if len(values) == 1 else None
+            picker = QComboBox()
+            if initial is None:
+                picker.addItem("Keep each note’s current setting" if len(notes) > 1 else "Keep current setting", None)
+            picker.addItem("Use note type default", "")
+            for value, label in choices.items():
+                picker.addItem(label, value)
+            picker.setCurrentIndex(0 if initial is None else picker.findData(initial))
+            picker.currentIndexChanged.connect(self.update_apply_button)
+            self.settings[family] = picker
+            self.initial_settings[family] = initial
+            label = QLabel(title)
+            label.setBuddy(picker)
+            grid.addWidget(label, row, 0)
+            grid.addWidget(picker, row, 1)
+            default = QLabel()
+            default.setTextFormat(Qt.TextFormat.PlainText)
+            default.setWordWrap(True)
+            self.default_labels[family] = default
+            grid.addWidget(default, row, 2)
+        self.refresh_defaults()
+
+        self.edit_defaults_button = QPushButton("Edit note type defaults…")
+        self.edit_defaults_button.setAutoDefault(False)
+        model = next(iter(self.note_types.values())) if len(self.note_types) == 1 else None
+        can_edit_defaults = bool(model and model.get("mfc_managed_by_addon") and note_type_kind(model) == MULTIPLE_CHOICE_KIND)
+        self.edit_defaults_button.setVisible(can_edit_defaults)
+        if can_edit_defaults:
+            self.edit_defaults_button.setToolTip("Change the defaults for every note of this type")
+            self.edit_defaults_button.clicked.connect(self.edit_defaults)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        self.apply_button = buttons.addButton("Apply settings", QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setDefault(True)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        self.update_apply_button()
+
+        footer = QHBoxLayout()
+        footer.addWidget(self.edit_defaults_button)
+        footer.addStretch()
+        footer.addWidget(buttons)
+
+        layout = QVBoxLayout(self)
+        layout.addLayout(form)
+        layout.addLayout(grid)
+        layout.addLayout(footer)
+
+    def refresh_defaults(self):
+        defaults_by_type = [(model["name"], multiple_choice_default_choices(model)) for model in self.note_types.values()]
+        for _, family, choices in MULTIPLE_CHOICE_TAG_SETTINGS:
+            defaults = [(name, choices[settings[family]]) for name, settings in defaults_by_type]
+            distinct = {value for _, value in defaults}
+            label = self.default_labels[family]
+            label.setText(defaults[0][1] if len(distinct) == 1 else "Varies by note type")
+            details = "<br>".join(escape(f"{name}: {value}") for name, value in sorted(defaults))
+            label.setToolTip(f"<qt>{details}</qt>" if len(distinct) > 1 else "")
+
+    def edit_defaults(self):
+        collection = self.parent().col
+        model_id = next(iter(self.note_types))
+        model = collection.models.get(model_id)
+        dialog = EditNoteTypeDialog(
+            self, collection, model, lambda name: confirm_note_type_overwrite(self, name), show_defaults=True,
+        )
+        if dialog.exec():
+            self.note_types[model_id] = collection.models.get(model_id)
+            self.refresh_defaults()
+            mw.reset()
+
+    def selected_settings(self):
+        return {
+            family: picker.currentData() for family, picker in self.settings.items()
+            if picker.currentData() is not None and picker.currentData() != self.initial_settings[family]
+        }
+
+    def update_apply_button(self):
+        self.apply_button.setEnabled(bool(self.selected_settings()))
 
 
 class NoteTypesDialog(QDialog):
@@ -1258,12 +1621,17 @@ class NoteTypesDialog(QDialog):
         create_button.setToolTip("Create a Material note type")
         create_button.setAutoDefault(False)
         create_button.clicked.connect(self.create)
+        self.apply_style_button = QPushButton("Apply style…")
+        self.apply_style_button.setToolTip("Change the style of existing notes that use Dynamic styles")
+        self.apply_style_button.setAutoDefault(False)
+        self.apply_style_button.clicked.connect(self.apply_style_to_notes)
 
         list_panel = QWidget()
         list_header = QHBoxLayout()
         list_header.addWidget(QLabel("Note types"))
         list_header.addStretch()
         list_header.addWidget(create_button)
+        list_header.addWidget(self.apply_style_button)
         list_layout = QVBoxLayout(list_panel)
         list_layout.setContentsMargins(0, 0, 8, 0)
         list_layout.addLayout(list_header)
@@ -1342,6 +1710,8 @@ class NoteTypesDialog(QDialog):
         selected_name = selected.data(Qt.ItemDataRole.UserRole) if selected else None
         selected_row = 0
         note_types = managed_note_types(self.models)
+        self.dynamic_note_types = [model for model in note_types if model.get("mfc_style_application") == "tags"]
+        self.apply_style_button.setEnabled(bool(self.dynamic_note_types))
         css_error = ""
         try:
             css = read_model_file(MODEL_DIR / "styles.css")
@@ -1488,22 +1858,28 @@ class NoteTypesDialog(QDialog):
             self.refresh()
             mw.reset()
 
-    def confirm_overwrite(self, name):
-        model = self.selected_model()
-        if model and model["name"] == name and not model.get("mfc_managed_by_addon"):
-            count = len(self.collection.find_notes(f"mid:{model['id']}"))
-            return askUser(
-                f'Update the legacy Basic type "{name}" with the current Material Notes CSS and templates?\n\n'
-                f"Notes using this type: {count}. Their fields and tags will be kept.",
-                parent=self,
-                defaultno=True,
+    def apply_style_to_notes(self):
+        if not self.dynamic_note_types:
+            return
+        selected = self.selected_model()
+        try:
+            dialog = BulkStyleDialog(
+                self, self.collection, self.dynamic_note_types, selected["id"] if selected else None,
             )
-        return askUser(
-            f'The styling or card templates for "{name}" differ from the last installed version.\n\n'
-            "Replace the changed styling and templates with the current Material Notes files?",
-            parent=self,
-            defaultno=True,
-        )
+            if not dialog.exec():
+                return
+            count = dialog.apply_style()
+        except AnkiError as error:
+            showInfo(str(error), parent=self, textFormat="plain")
+            return
+        if count:
+            mw.reset()
+            showInfo(f"Updated the style on {count} notes.", parent=self)
+        else:
+            showInfo("The selected notes already use this style.", parent=self)
+
+    def confirm_overwrite(self, name):
+        return confirm_note_type_overwrite(self, name)
 
     def update_selected(self):
         model = self.selected_model()
@@ -1512,7 +1888,33 @@ class NoteTypesDialog(QDialog):
 
         try:
             css = read_model_file(MODEL_DIR / "styles.css")
-            status = update_note_type(self.models, model, css, self.confirm_overwrite)
+            css_available = stylesheet_needs_upgrade(model, css)
+            dialog = QMessageBox(self)
+            dialog.setWindowTitle("Upgrade note type")
+            dialog.setIcon(QMessageBox.Icon.Warning)
+            dialog.setTextFormat(Qt.TextFormat.PlainText)
+            dialog.setText(f'Upgrade "{model["name"]}"?')
+            css_message = (
+                "Upgrade CSS only replaces the stylesheet, including any custom CSS. It keeps your card HTML."
+                if css_available else "The CSS is already up to date."
+            )
+            dialog.setInformativeText(
+                f"{css_message}\n\n"
+                "Upgrade all can overwrite custom CSS and edits to the front or back of your cards, "
+                "including HTML and JavaScript. Both upgrades keep your note contents and tags.\n\n"
+                "After closing Material Notes, you can undo the upgrade from Anki’s Edit menu."
+            )
+            cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
+            css_button = dialog.addButton("Upgrade CSS only", QMessageBox.ButtonRole.ActionRole)
+            all_button = dialog.addButton("Upgrade all", QMessageBox.ButtonRole.ActionRole)
+            css_button.setEnabled(css_available)
+            dialog.setDefaultButton(cancel)
+            dialog.setEscapeButton(cancel)
+            dialog.exec()
+            selected = dialog.clickedButton()
+            if selected not in (css_button, all_button):
+                return
+            status = update_note_type(self.models, model, css, lambda _: True, css_only=selected is css_button)
         except (AnkiError, OSError) as error:
             status = f"could not update ({error})"
 
@@ -1550,4 +1952,92 @@ def setup_menu():
     mw.form.menuTools.addAction(action)
 
 
+def supports_material_style_tags(model):
+    if not (model.get("mfc_managed_by_addon") or r".Material\:\:note-" in model.get("css", "")):
+        return False
+    return any(
+        {"note", "{{Tags}}"} <= set(classes.split())
+        for template in model["tmpls"]
+        for side in ("qfmt", "afmt")
+        for _, classes in re.findall(r'''(?<![\w-])class\s*=\s*(["'])(.*?)\1''', template[side], re.DOTALL)
+    )
+
+
+def supports_multiple_choice_tags(model):
+    return any(
+        "{{Tags}}" in template["qfmt"] and "data-mc-front" in template["qfmt"]
+        for template in model["tmpls"]
+    )
+
+
+def update_browser_notes(browser, updated):
+    if updated:
+        CollectionOp(browser, lambda col: col.update_notes(updated)).run_in_background()
+    else:
+        showInfo("No changes were needed.", parent=browser)
+
+
+def apply_style_to_browser_selection(browser, notes, note_types, skipped):
+    try:
+        dialog = BulkStyleDialog(browser, browser.col, note_types, selection=notes, skipped=skipped)
+        if not dialog.exec():
+            return
+        updated = dialog.notes_with_updated_style()
+    except AnkiError as error:
+        showInfo(str(error), parent=browser, textFormat="plain")
+        return
+    update_browser_notes(browser, updated)
+
+
+def edit_browser_multiple_choice_settings(browser, notes, skipped):
+    dialog = MultipleChoiceTagsDialog(browser, notes, skipped)
+    if not dialog.exec():
+        return
+    settings = dialog.selected_settings()
+    try:
+        updated = notes_with_updated_tags(
+            browser.col, (note.id for note in notes), lambda tags: replace_multiple_choice_tags(tags, settings),
+        )
+    except AnkiError as error:
+        showInfo(str(error), parent=browser, textFormat="plain")
+        return
+    update_browser_notes(browser, updated)
+
+
+def add_browser_material_actions(browser, menu):
+    note_ids = set(browser.selected_notes())
+    style_notes = []
+    choice_notes = []
+    compatibility = {}
+    style_types = {}
+    for note_id in note_ids:
+        note = browser.col.get_note(note_id)
+        if note.mid not in compatibility:
+            model = note.note_type()
+            compatible_style = bool(model and supports_material_style_tags(model))
+            compatible_choices = bool(model and supports_multiple_choice_tags(model))
+            compatibility[note.mid] = (compatible_style, compatible_choices)
+            if compatible_style:
+                style_types[note.mid] = model
+        compatible_style, compatible_choices = compatibility[note.mid]
+        if compatible_style:
+            style_notes.append(note)
+        if compatible_choices:
+            choice_notes.append(note)
+    if style_notes or choice_notes:
+        menu.addSeparator()
+    if style_notes:
+        models = sorted(style_types.values(), key=lambda model: model["name"].casefold())
+        action = menu.addAction("Apply Material style…")
+        action.triggered.connect(
+            lambda: apply_style_to_browser_selection(browser, style_notes, models, len(note_ids) - len(style_notes))
+        )
+    if choice_notes:
+        action = menu.addAction("Edit Multiple Choice settings…")
+        action.triggered.connect(
+            lambda: edit_browser_multiple_choice_settings(browser, choice_notes, len(note_ids) - len(choice_notes))
+        )
+
+
 gui_hooks.main_window_did_init.append(setup_menu)
+gui_hooks.browser_will_show_context_menu.append(add_browser_material_actions)

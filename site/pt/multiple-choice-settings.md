@@ -27,6 +27,8 @@ Estas capturas mostram o resultado no cartão. A tag é adicionada ao campo **Ta
 
 As seções abaixo listam as outras tags. Use no máximo uma tag válida por categoria em cada nota. Você pode combinar categorias, como `note-layout-1` e `note-label-option-upper-alpha`, e também combinar tags de configuração com tags visuais, como `note-pink-outlined`.
 
+No Anki Desktop, selecione notas ou cartões em **Browse**, clique com o botão direito e escolha **Edit Multiple Choice settings…**. Cada controle mostra a configuração atual ao lado do padrão do tipo de nota. Escolha **Use note type default** para voltar a esse padrão. Se as notas selecionadas tiverem configurações diferentes, **Keep each note’s current setting** preserva essas diferenças. Se a seleção corresponder a um único tipo de nota gerenciado pelo complemento, **Edit note type defaults…** abre as configurações padrão desse tipo.
+
 ## Revisar com atalhos de teclado
 
 No Anki para computador ou na demonstração web, segure **Alt** (**Option ⌥** no Mac) na frente do cartão para ver o número de cada opção. Mantendo a tecla pressionada, use **1 a 9** para selecionar pela posição ou **0** para a décima opção. Os números seguem a ordem visível mesmo quando as opções são embaralhadas. Se houver várias respostas corretas, pressione o mesmo atalho para desmarcar uma opção.

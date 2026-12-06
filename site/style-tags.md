@@ -40,7 +40,9 @@ If you chose the default Base appearance, no style tag is needed. A note without
 
 Changes to a note’s tags affect all cards made from that note, including forward and reverse cards. If you want cards from one note to look different, use separate note types or card templates.
 
-To apply a style to existing notes in bulk, select the note type in **Tools → Material Notes…**, open **Note settings…**, choose the appearance, and select **Apply style to existing notes…**. Choose all notes of the type or only notes with cards in one deck. The add-on replaces their style tags and keeps other tags.
+To restyle a selection in Anki Desktop, select the notes or cards in **Browse**, right-click, and choose **Apply Material style…**. The dialog shows how many selected notes support Material style tags and how many will be skipped.
+
+In Anki Desktop, open **Tools → Material Notes…** and choose **Apply style…** next to **New…**. In **Note type**, select a type that uses **Dynamic styles (advanced)**. Pick an appearance, then choose all notes of that type or only notes with cards in one deck. The dialog lists the current styles and the number of notes using each, with centering counted separately. Select **Apply style** to replace the style tags and keep other tags.
 
 For a predictable result, use **one palette-and-finish style tag per note**. More than one style tag can combine effects; the order of tags in Anki does not decide which one wins. You can add the optional `note-centered` tag alongside a style tag.
 

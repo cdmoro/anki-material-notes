@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.1
+
+- Adds a note type picker, deck scope, and a summary of current styles to **Apply style…**.
+- Adds **Apply Material style…** and **Edit Multiple Choice settings…** to the Browse context menu. The settings dialog shows selected values, note type defaults, and a shortcut to edit the shared defaults.
+- Saves Multiple Choice defaults in place when the existing template supports the change, preserving custom HTML and CSS.
+- Shows the saved number of options and adds confirmation before removing option fields.
+- Offers CSS-only and full note type upgrades with Anki undo, and ignores formatting-only template differences in upgrade detection.
+- Adds an illustrated add-on guide and updates the AnkiWeb listing.
+
 ## 0.5.0
 
 - Adds the Ribbon finish for color and country palettes.
