@@ -11,7 +11,7 @@ hero:
       link: /fr/demos/multiple-choice
     - theme: alt
       text: Télécharger le module
-      link: https://github.com/cdmoro/anki-material-notes/releases
+      link: /fr/add-on
     - theme: alt
       text: GitHub
       link: https://github.com/cdmoro/anki-material-notes

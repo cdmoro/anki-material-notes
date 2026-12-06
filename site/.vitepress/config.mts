@@ -82,7 +82,7 @@ export default defineConfig({
         ],
         sidebar: {
           '/es/': [
-            { text: 'Empezar', items: [{ text: 'Resumen', link: '/es/' }] },
+            { text: 'Empezar', items: [{ text: 'Resumen', link: '/es/' }, { text: 'Complemento', link: '/es/add-on' }] },
             demoSidebar('/es', 'Demos interactivas', 'Todas las demos', [
               ['multiple-choice', 'Opción múltiple'],
               ['basic', 'Pregunta y respuesta'],
@@ -126,7 +126,7 @@ export default defineConfig({
         ],
         sidebar: {
           '/pt/': [
-            { text: 'Começar', items: [{ text: 'Visão geral', link: '/pt/' }] },
+            { text: 'Começar', items: [{ text: 'Visão geral', link: '/pt/' }, { text: 'Complemento', link: '/pt/add-on' }] },
             demoSidebar('/pt', 'Demonstrações interativas', 'Todas as demonstrações', [
               ['multiple-choice', 'Múltipla escolha'],
               ['basic', 'Pergunta e resposta'],
@@ -170,7 +170,7 @@ export default defineConfig({
         ],
         sidebar: {
           '/fr/': [
-            { text: 'Découvrir', items: [{ text: 'Présentation', link: '/fr/' }] },
+            { text: 'Découvrir', items: [{ text: 'Présentation', link: '/fr/' }, { text: 'Module Anki', link: '/fr/add-on' }] },
             demoSidebar('/fr', 'Démos interactives', 'Toutes les démos', [
               ['multiple-choice', 'Choix multiple'],
               ['basic', 'Question et réponse'],
@@ -211,6 +211,7 @@ export default defineConfig({
           text: 'Get started',
           items: [
             { text: 'Overview', link: '/' },
+            { text: 'Add-on', link: '/add-on' },
           ],
         },
         demoSidebar('', 'Interactive demos', 'All demos', [

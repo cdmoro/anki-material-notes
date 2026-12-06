@@ -4,13 +4,13 @@ import runpy
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from utils.build_css import GUIDE, ROOT, render_card_setup_sources, style_tags, update_guide_catalog
 
 try:
     from anki.collection import Collection
-    from aqt.qt import QApplication, QSettings
+    from aqt.qt import QApplication, QMenu, QSettings, QWidget
 except ModuleNotFoundError:
     Collection = None
 
@@ -411,6 +411,33 @@ class AnkiStyleTests(unittest.TestCase):
                 settings = self.addon["multiple_choice_template_settings"](model)
                 self.assertEqual(settings["mfc_feedback_symbols"], expected)
 
+    def test_multiple_choice_defaults_save_preserves_custom_templates_and_styles(self):
+        create = self.addon["create_note_type"]
+        create(self.models, "multiple-choice", "Customized", style_application="tags")
+        model = self.models.by_name("Customized")
+        packaged_css = model["css"]
+        model["css"] += "\n.card { font-size: 22px; }"
+        template = model["tmpls"][0]
+        template["qfmt"] = template["qfmt"].replace('"optionLabels": "none"', '"customSetting": true,\n        "optionLabels": "none"')
+        template["qfmt"] += "\n<div>Custom question</div>"
+        template["afmt"] += "\n<div>Custom answer</div>"
+        self.models.update_dict(model)
+        upgrade = self.addon["prepare_note_type_upgrade"]
+        self.assertEqual(upgrade(model, packaged_css)[0], "up to date")
+
+        confirm = Mock(return_value=False)
+        result = self.addon["edit_note_type_settings"](
+            self.models, model, None, "tags", False, 4, "correct-and-errors", "upper-alpha", 1, confirm,
+        )
+        self.assertEqual(result, "updated")
+        confirm.assert_not_called()
+        saved = self.models.by_name("Customized")
+        self.assertEqual(saved["css"], model["css"])
+        self.assertEqual(saved["tmpls"][0]["afmt"], template["afmt"])
+        self.assertEqual(saved["tmpls"][0]["qfmt"], template["qfmt"].replace('"none"', '"upper-alpha"', 1))
+        self.assertEqual(saved["mfc_option_labels"], "upper-alpha")
+        self.assertEqual(upgrade(saved, packaged_css)[0], "up to date")
+
     def test_multiple_choice_emoji_mode_refreshes_older_css(self):
         self.addon["create_note_type"](self.models, "multiple-choice", "Multiple Choice")
         model = self.models.byName("Multiple Choice")
@@ -521,6 +548,36 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(model["mfc_style_application"], "tags")
         self.assertIn("{{Tags}}", model["tmpls"][0]["qfmt"])
 
+    def test_edit_option_count_warns_on_removal_and_can_be_reset(self):
+        app = QApplication.instance() or QApplication([])
+        self.addon["create_note_type"](self.models, "multiple-choice", "Quiz", option_count=7)
+        model = self.models.byName("Quiz")
+        dialog = self.addon["EditNoteTypeDialog"](None, self.collection, model, lambda _: False)
+        dialog.show()
+        app.processEvents()
+        self.assertEqual(dialog.option_count.value(), 7)
+        self.assertFalse(dialog.reset_option_count.isVisible())
+        self.assertFalse(dialog.option_count_warning.isVisible())
+
+        dialog.option_count.setValue(5)
+        self.assertTrue(dialog.reset_option_count.isVisible())
+        self.assertTrue(dialog.option_count_warning.isVisible())
+        self.assertIn("Option F, Option G", dialog.option_count_warning.text())
+        dialog.option_count.setValue(8)
+        self.assertTrue(dialog.reset_option_count.isVisible())
+        self.assertFalse(dialog.option_count_warning.isVisible())
+
+        dialog.shuffle_default.setChecked(True)
+        dialog.option_count.setValue(6)
+        dialog.reset_option_count.click()
+        self.assertEqual(dialog.option_count.value(), 7)
+        self.assertFalse(dialog.reset_option_count.isVisible())
+        self.assertFalse(dialog.option_count_warning.isVisible())
+        dialog.save()
+        model = self.models.byName("Quiz")
+        self.assertEqual(model["mfc_option_count"], 7)
+        self.assertTrue(model["mfc_shuffle_default"])
+
     def test_edit_shows_appearance_and_copies_tags_without_fixing_the_style(self):
         app = QApplication.instance() or QApplication([])
         self.addon["create_note_type"](
@@ -556,6 +613,243 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertIn('class="note front question-card {{Tags}}"', model["tmpls"][0]["qfmt"])
         self.assertNotIn("note-green-filled", model["tmpls"][0]["qfmt"])
 
+    def test_apply_style_targets_only_the_selected_dynamic_note_type_and_deck(self):
+        app = QApplication.instance() or QApplication([])
+        create = self.addon["create_note_type"]
+        for name, mode in (("Dynamic", "tags"), ("Other dynamic", "tags"), ("Fixed", "fixed")):
+            create(self.models, "basic", name, style_application=mode)
+
+        mixed_deck = self.collection.decks.id("Mixed")
+        other_deck = self.collection.decks.id("Other")
+        original_tags = ["Material::note-pink-outlined", "subject::science"]
+
+        def add_note(note_type, deck_id, tags=original_tags):
+            note = self.collection.new_note(self.models.by_name(note_type))
+            note["Front"], note["Back"] = "Question", "Answer"
+            note.tags = tags.copy()
+            self.collection.add_note(note, deck_id)
+            return note.id
+
+        target = add_note("Dynamic", mixed_deck, [*original_tags, "note-pink-outlined"])
+        centered = add_note("Dynamic", mixed_deck, ["note-centered", "subject::science"])
+        outside_scope = (
+            add_note("Other dynamic", mixed_deck),
+            add_note("Fixed", mixed_deck),
+            add_note("Dynamic", other_deck),
+        )
+        original_model = self.models.by_name("Dynamic").copy()
+        dialog = self.addon["NoteTypesDialog"](None, self.collection)
+        self.addCleanup(app.processEvents)
+        self.addCleanup(dialog.close)
+        dialog.show()
+        app.processEvents()
+        self.assertTrue(dialog.apply_style_button.isVisible())
+        dialog.note_types.setCurrentRow(1)
+        self.assertTrue(dialog.apply_style_button.isEnabled())
+
+        def choose_style(bulk_dialog):
+            def current_styles():
+                styles = bulk_dialog.current_styles
+                return [styles.item(index).text() for index in range(styles.count())]
+
+            note_type = bulk_dialog.note_type
+            self.assertEqual([note_type.itemText(index) for index in range(note_type.count())], ["Dynamic", "Other dynamic"])
+            self.assertEqual(note_type.currentText(), "Dynamic")
+            self.assertEqual(current_styles(), ["Default · Base (1)", "Pink · Outlined (2)", "Centered (1)"])
+            bulk_dialog.scope.setCurrentIndex(bulk_dialog.scope.findData(other_deck))
+            note_type.setCurrentIndex(note_type.findText("Other dynamic"))
+            self.assertEqual(bulk_dialog.scope.findData(other_deck), -1)
+            self.assertFalse(bulk_dialog.apply_button.isEnabled())
+            bulk_dialog.scope.setCurrentIndex(bulk_dialog.scope.findData(mixed_deck))
+            self.assertEqual(current_styles(), ["Pink · Outlined (1)"])
+            note_type.setCurrentIndex(note_type.findText("Dynamic"))
+            self.assertEqual(bulk_dialog.scope.currentData(), mixed_deck)
+            self.assertEqual(bulk_dialog.note_count.text(), "2")
+            self.assertEqual(current_styles(), ["Default · Base (1)", "Pink · Outlined (1)", "Centered (1)"])
+            palette = bulk_dialog.appearance.palette
+            palette.setCurrentIndex(palette.findData("blue"))
+            return True
+
+        bulk_dialog_class = self.addon["BulkStyleDialog"]
+        main_window = Mock()
+        with (
+            patch.object(bulk_dialog_class, "exec", choose_style),
+            patch.dict(dialog.apply_style_to_notes.__globals__, {"showInfo": Mock(), "mw": main_window}),
+        ):
+            dialog.apply_style_button.click()
+        main_window.reset.assert_called_once()
+
+        for note_id in (target, centered):
+            self.assertEqual(
+                set(self.collection.get_note(note_id).tags), {"Material::note-blue-base", "subject::science"},
+            )
+        for note_id in outside_scope:
+            self.assertEqual(set(self.collection.get_note(note_id).tags), set(original_tags))
+        self.assertEqual(self.models.by_name("Dynamic"), original_model)
+
+    def test_browser_actions_edit_only_compatible_selected_notes(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        browser = QWidget()
+        browser.col = self.collection
+        create = self.addon["create_note_type"]
+        create(
+            self.models, "basic", "Dynamic", style_application="tags",
+            appearance={"palette": "flag-uk", "finish": "base"},
+        )
+        create(self.models, "basic", "Fixed")
+        create(self.models, "multiple-choice", "Quiz")
+
+        def add_note(name, tags):
+            note = self.collection.new_note(self.models.by_name(name))
+            for field in note.keys():
+                note[field] = field
+            note.tags = tags
+            self.collection.add_note(note, 1)
+            return note.id
+
+        style_tags = ["note-pink-outlined", "subject::science"]
+        choice_tags = ["Material::note-layout-2", "note-sound-feedback-2", "subject::science"]
+        dynamic = add_note("Dynamic", style_tags)
+        fixed = add_note("Fixed", style_tags)
+        quiz = add_note("Quiz", choice_tags)
+        unselected = add_note("Quiz", choice_tags)
+        populate_menu = self.addon["add_browser_material_actions"]
+        browser.selected_notes = lambda: [fixed]
+        menu = QMenu(browser)
+        populate_menu(browser, menu)
+        self.assertEqual(menu.actions(), [])
+
+        browser.selected_notes = lambda: [dynamic, fixed, quiz, quiz]
+        populate_menu(browser, menu)
+        actions = [action for action in menu.actions() if not action.isSeparator()]
+        self.assertEqual([action.text() for action in actions], ["Apply Material style…", "Edit Multiple Choice settings…"])
+
+        def choose_style(dialog):
+            self.assertEqual(dialog.note_count.text(), "1")
+            self.assertEqual(dialog.appearance.selected_appearance(), {
+                "palette": "pink", "finish": "outlined", "centered": False,
+            })
+            palette = dialog.appearance.palette
+            palette.setCurrentIndex(palette.findData("blue"))
+            finish = dialog.appearance.finish
+            finish.setCurrentIndex(finish.findData("base"))
+            return True
+
+        def choose_tags(dialog):
+            self.assertFalse(dialog.apply_button.isEnabled())
+            layout = dialog.settings["note-layout"]
+            shuffle = dialog.settings["note-shuffle-options"]
+            self.assertEqual(layout.currentText(), "2 columns")
+            self.assertEqual(dialog.default_labels["note-layout"].text(), "1 column")
+            self.assertEqual(shuffle.currentText(), "Use note type default")
+            mixed = self.addon["MultipleChoiceTagsDialog"](browser, [
+                self.collection.get_note(quiz), default_note,
+            ], 0)
+            self.assertEqual(mixed.settings["note-layout"].currentText(), "Keep each note’s current setting")
+            self.assertEqual(mixed.default_labels["note-layout"].text(), "Varies by note type")
+            self.assertEqual(mixed.settings["note-shuffle-options"].currentText(), "Use note type default")
+            self.assertEqual(mixed.selected_settings(), {})
+            self.assertTrue(mixed.edit_defaults_button.isHidden())
+            layout.setCurrentIndex(layout.findData(""))
+            self.assertFalse(dialog.edit_defaults_button.isHidden())
+            dialog.edit_defaults_button.click()
+            self.assertEqual(dialog.default_labels["note-layout"].text(), "2 columns")
+            self.assertEqual(dialog.selected_settings(), {"note-layout": ""})
+            shuffle.setCurrentIndex(shuffle.findData("2"))
+            self.assertTrue(dialog.apply_button.isEnabled())
+            return True
+
+        def collection_op(parent, operation):
+            return Mock(run_in_background=lambda: operation(self.collection))
+
+        def edit_defaults(dialog):
+            controls = dialog.multiple_choice_controls
+            self.assertEqual(controls.parent().parent().currentWidget(), controls)
+            dialog.option_layout_default.setCurrentIndex(dialog.option_layout_default.findData(2))
+            dialog.save()
+            return dialog.result()
+
+        create(self.models, "multiple-choice", "Two columns", option_layout_default=2)
+        default_note = self.collection.get_note(add_note("Two columns", []))
+        main_window = Mock()
+        with (
+            patch.object(self.addon["BulkStyleDialog"], "exec", choose_style),
+            patch.object(self.addon["MultipleChoiceTagsDialog"], "exec", choose_tags),
+            patch.object(self.addon["EditNoteTypeDialog"], "exec", edit_defaults),
+            patch.dict(populate_menu.__globals__, {"CollectionOp": collection_op, "mw": main_window}),
+        ):
+            for action in actions:
+                action.trigger()
+        main_window.reset.assert_called_once()
+
+        self.assertEqual(set(self.collection.get_note(dynamic).tags), {"Material::note-blue-base", "subject::science"})
+        self.assertEqual(set(self.collection.get_note(fixed).tags), set(style_tags))
+        self.assertEqual(set(self.collection.get_note(quiz).tags), {
+            "Material::note-shuffle-options-2", "note-sound-feedback-2", "subject::science",
+        })
+        self.assertEqual(set(self.collection.get_note(unselected).tags), set(choice_tags))
+
+    def test_css_only_and_full_upgrades_can_be_undone(self):
+        self.addon["create_note_type"](self.models, "basic", "Quiz", style_application="tags")
+        model = self.models.by_name("Quiz")
+        css = model["css"]
+        model["css"] = "/* Legacy CSS\n * Repo: https://github.com/cdmoro/anki-material-flashcard\n */\n.card {}"
+        for key in ("mfc_managed_by_addon", "mfc_original_css_hash", "mfc_template_hash"):
+            del model[key]
+        model["tmpls"][0]["qfmt"] += "\n<div>Custom front</div>"
+        model["tmpls"][0]["afmt"] += "\n<div>Custom back</div>"
+        self.models.update_dict(model)
+        original = self.models.by_name("Quiz")
+        note = self.collection.new_note(original)
+        note["Front"], note["Back"], note.tags = "Question", "Answer", ["my-tag"]
+        self.collection.add_note(note, 1)
+
+        update = self.addon["update_note_type"]
+        self.assertEqual(update(self.models, original, css, lambda _: True, css_only=True), "updated")
+        styled = self.models.by_name("Quiz")
+        self.assertEqual(styled["css"], css)
+        self.assertEqual(styled["tmpls"], original["tmpls"])
+        self.assertEqual(styled["flds"], original["flds"])
+        self.assertTrue(self.addon["is_legacy_basic"](styled))
+        self.assertEqual(update(self.models, styled, css, lambda _: True, css_only=True), "up to date")
+
+        self.assertEqual(update(self.models, styled, css, lambda _: True), "updated")
+        upgraded = self.models.by_name("Quiz")
+        self.assertNotIn("Custom front", upgraded["tmpls"][0]["qfmt"])
+        self.assertNotIn("Custom back", upgraded["tmpls"][0]["afmt"])
+        self.assertTrue(upgraded["mfc_managed_by_addon"])
+        after = self.collection.get_note(note.id)
+        self.assertEqual((after["Front"], after["Back"], after.tags), ("Question", "Answer", ["my-tag"]))
+
+        for expected in (styled, original):
+            self.collection.undo()
+            restored = self.models.by_name("Quiz")
+            for key in ("css", "tmpls", "flds", "mfc_managed_by_addon", "mfc_legacy_basic"):
+                self.assertEqual(restored.get(key), expected.get(key))
+
+    def test_upgrade_ignores_multiple_choice_template_formatting(self):
+        self.addon["create_note_type"](self.models, "multiple-choice", "Quiz", option_count=7)
+        model = self.models.by_name("Quiz")
+        template = model["tmpls"][0]
+        template["qfmt"] = re.sub(r"\n(?: {12}\n)+(?=        </ol>)", "\n", template["qfmt"]).rstrip("\n")
+        template["afmt"] = template["afmt"].strip()
+        model["mfc_template_hash"] = self.addon["content_hash"]("Previous template")
+        prepare_upgrade = self.addon["prepare_note_type_upgrade"]
+        css = model["css"]
+
+        self.assertEqual(prepare_upgrade(model, css), ("up to date", None, False))
+        status, updated, confirm = prepare_upgrade(model, css + "\n.card { color: red; }\n")
+        self.assertEqual(status, "updated")
+        self.assertFalse(confirm)
+        self.assertEqual(updated["tmpls"][0], template)
+
+        template["afmt"] = template["afmt"].replace("navigator?.vibrate", "navigator?.customVibrate")
+        status, updated, confirm = prepare_upgrade(model, css)
+        self.assertEqual(status, "updated")
+        self.assertTrue(confirm)
+        self.assertIn("navigator?.vibrate", updated["tmpls"][0]["afmt"])
+
     def test_upgrade_ignores_a_renamed_css_header_and_keeps_current_custom_template(self):
         self.addon["create_note_type"](self.models, "basic", "Custom Basic")
         model = self.models.byName("Custom Basic")
@@ -569,6 +863,8 @@ class AnkiStyleTests(unittest.TestCase):
 
         update = self.addon["update_note_type"]
         self.assertEqual(update(self.models, model, packaged_css, lambda _: False), "up to date")
+        next_version_css = re.sub(r"( · )\d+\.\d+\.\d+", r"\g<1>99.0.0", packaged_css, count=1)
+        self.assertEqual(update(self.models, model, next_version_css, lambda _: False), "up to date")
         new_css = packaged_css + "\n.card { --note-padding: 20px; }"
         self.assertEqual(update(self.models, model, new_css, lambda _: False), "updated")
         installed = self.models.byName("Custom Basic")

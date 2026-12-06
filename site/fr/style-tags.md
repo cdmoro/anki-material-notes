@@ -38,7 +38,9 @@ Si vous choisissez l’apparence Base par défaut, aucun tag de style n’est n�
 
 La modification touche toutes les cartes de la note, y compris les cartes recto-verso. Pour des apparences différentes, utilisez des notes ou des modèles de carte distincts.
 
-Pour appliquer un style à des notes existantes en une fois, sélectionnez le type de note dans **Outils → Material Notes…**, ouvrez **Note settings…**, choisissez l’apparence et sélectionnez **Apply style to existing notes…**. Vous pouvez choisir toutes les notes du type ou celles qui ont des cartes dans un paquet. L’extension remplace les tags de style et conserve les autres tags.
+Pour changer le style d’une sélection, sélectionnez des notes ou des cartes dans **Browse**, faites un clic droit et choisissez **Apply Material style…**. La fenêtre indique combien de notes acceptent les tags de style Material et combien seront ignorées.
+
+Dans Anki Desktop, ouvrez **Outils → Material Notes…** et cliquez sur **Apply style…** à côté de **New…**. Dans **Note type**, sélectionnez un type qui utilise **Dynamic styles (advanced)**. Choisissez une apparence, puis sélectionnez toutes les notes de ce type ou uniquement celles qui ont des cartes dans un paquet. La fenêtre indique les styles actuels et le nombre de notes qui utilisent chacun. Les notes centrées sont comptées séparément. Cliquez sur **Apply style** pour remplacer les tags de style et conserver les autres.
 
 Pour un résultat prévisible, utilisez **un seul tag de palette et de finition par note**. Plusieurs tags peuvent combiner leurs effets ; leur ordre dans Anki ne détermine pas celui qui l’emporte. Vous pouvez ajouter le tag facultatif `note-centered` à un tag de style.
 

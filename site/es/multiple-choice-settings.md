@@ -27,6 +27,8 @@ Estas capturas muestran el resultado en la tarjeta. La etiqueta se agrega en **E
 
 En las secciones siguientes están las demás etiquetas. Usá como máximo una etiqueta válida por categoría en cada nota. Podés combinar categorías, por ejemplo `note-layout-1` y `note-label-option-upper-alpha`. También podés combinar etiquetas de configuración con etiquetas visuales como `note-pink-outlined`.
 
+En Anki Desktop, seleccioná notas o tarjetas en **Browse**, hacé clic derecho y elegí **Edit Multiple Choice settings…**. Cada control muestra el ajuste actual junto al valor predeterminado del tipo de nota. Elegí **Use note type default** para volver a ese valor. Cuando las notas seleccionadas tienen ajustes distintos, **Keep each note’s current setting** conserva esas diferencias. Si la selección corresponde a un solo tipo de nota administrado por el complemento, **Edit note type defaults…** abre los ajustes predeterminados de todo el tipo.
+
 ## Repasar con atajos de teclado
 
 En Anki Desktop o en la demo web, mantené presionada **Alt** (**Opción ⌥** en Mac) en el frente de la tarjeta para ver el número de cada respuesta. Sin soltar la tecla, presioná **1–9** para seleccionar por posición o **0** para la décima opción. Los números siguen el orden visible aunque las opciones estén mezcladas. Si hay varias respuestas correctas, repetí el atajo para desmarcar una opción.

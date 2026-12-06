@@ -40,7 +40,9 @@ Si elegiste la apariencia Base predeterminada, no hace falta agregar una etiquet
 
 El cambio alcanza a todas las tarjetas de esa nota, incluso a las directas e inversas. Si querés que las tarjetas se vean distintas, usá notas o plantillas de tarjeta separadas.
 
-Para aplicar un estilo a notas que ya existen, seleccioná el tipo de nota en **Herramientas → Material Notes…**, abrí **Note settings…**, elegí la apariencia y seleccioná **Apply style to existing notes…**. Podés elegir todas las notas del tipo o solo las que tienen tarjetas en un mazo. El complemento reemplaza las etiquetas de estilo y conserva las demás.
+Para cambiar el estilo de una selección, seleccioná notas o tarjetas en **Browse**, hacé clic derecho y elegí **Apply Material style…**. El diálogo indica cuántas notas admiten tags de estilo de Material y cuántas se omitirán.
+
+En Anki Desktop, abrí **Herramientas → Material Notes…** y elegí **Apply style…** junto a **New…**. En **Note type**, seleccioná un tipo que use **Dynamic styles (advanced)**. Elegí la apariencia y el alcance, que puede ser todas las notas de ese tipo o solo las que tienen tarjetas en un mazo. El diálogo muestra los estilos actuales y cuántas notas usan cada uno. Las notas centradas se cuentan aparte. Pulsá **Apply style** para reemplazar las etiquetas de estilo y conservar las demás.
 
 Para que el resultado sea predecible, usá **una sola etiqueta de paleta y acabado por nota**. Si agregás más de una, CSS puede combinar sus efectos; el orden de las etiquetas en Anki no decide cuál gana. Podés sumar la etiqueta opcional `note-centered` junto con una etiqueta de estilo.
 

@@ -27,6 +27,8 @@ Ces captures montrent le résultat sur la carte. Le tag s’ajoute dans le champ
 
 Les sections suivantes répertorient les autres tags. Utilisez au maximum un tag valide par catégorie pour chaque note. Vous pouvez combiner plusieurs catégories, par exemple `note-layout-1` et `note-label-option-upper-alpha`, ainsi que des tags visuels comme `note-pink-outlined`.
 
+Dans Anki Desktop, sélectionnez des notes ou des cartes dans **Browse**, faites un clic droit et choisissez **Edit Multiple Choice settings…**. Chaque réglage s’affiche à côté de la valeur par défaut du type de note. Choisissez **Use note type default** pour revenir à cette valeur. Si les notes sélectionnées ont des réglages différents, **Keep each note’s current setting** conserve ces différences. Si la sélection correspond à un seul type de note géré par l’extension, **Edit note type defaults…** ouvre les réglages par défaut de ce type.
+
 ## Réviser avec les raccourcis clavier
 
 Dans Anki sur ordinateur ou dans la démo web, maintenez **Alt** (**Option ⌥** sur Mac) au recto de la carte pour afficher le numéro de chaque option. Tout en maintenant la touche, appuyez sur **1 à 9** pour sélectionner une option selon sa position, ou sur **0** pour la dixième. Les numéros suivent l’ordre d’affichage même si les options sont mélangées. Si plusieurs réponses sont correctes, utilisez le même raccourci pour désélectionner une option.
