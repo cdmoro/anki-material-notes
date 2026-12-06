@@ -15,7 +15,7 @@ const demoSidebar = (prefix, sectionTitle, indexTitle, demos) => ({
 
 export default defineConfig({
   outDir: resolve(configDir, 'dist'),
-  title: 'Material Notes for Anki',
+  title: 'Anki Material Notes',
   description: 'Flexible multiple-choice cards with Material themes and accessible feedback.',
   cleanUrls: true,
   markdown: {
@@ -198,7 +198,6 @@ export default defineConfig({
     ['link', { rel: 'icon', href: '/favicon.ico' }],
   ],
   themeConfig: {
-    siteTitle: 'Material Notes',
     nav: [
       { text: 'Home', link: '/' },
       { text: 'Demos', link: '/demos/' },

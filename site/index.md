@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: Material Notes
+  name: Anki Material Notes
   text: Make study questions clearer, more personal, and easier to review.
   tagline: Create flexible multiple-choice cards with detailed feedback, Material styles, and templates ready to copy into Anki.
   previewAlt: Multiple-choice card showing Mars as the correct answer and Jupiter as the incorrect selection.

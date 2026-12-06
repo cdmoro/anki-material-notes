@@ -32,6 +32,12 @@ Hacé clic derecho sobre las notas seleccionadas y elegí **Apply Material style
 
 ![Ajustes de una nota de opción múltiple y valores predeterminados de su tipo](/screenshots/addon-selected-settings.png)
 
+## Convertir notas Basic
+
+Seleccioná notas de un solo tipo con los campos `Front` y `Back` en **Browse** y elegí **Convert to Material Basic…**. Elegí un estilo y continuá. El complemento crea o reutiliza el tipo de destino y abre **Change Note Type** de Anki con ese destino seleccionado. Material Basic genera una tarjeta. Si las notas tienen una tarjeta invertida, revisá qué tarjeta y qué asignación de campos querés conservar antes de confirmar.
+
+![Diálogo para convertir tres notas con tarjeta invertida al estilo Blue Outlined](/screenshots/addon-convert-basic.png)
+
 ## Actualizar un tipo de nota
 
 Cuando haya una actualización disponible, seleccioná el tipo y pulsá **Upgrade**. **Upgrade CSS only** actualiza la hoja de estilos cuando hay una versión disponible. **Upgrade all** también puede reemplazar HTML y JavaScript personalizados. Las dos opciones conservan el contenido y las etiquetas. Después de cerrar Material Notes, podés deshacer la actualización desde el menú **Editar** de Anki.

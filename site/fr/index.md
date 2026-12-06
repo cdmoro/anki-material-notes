@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: Material Notes
+  name: Anki Material Notes
   text: Créez des questions plus claires, personnelles et faciles à réviser.
   tagline: Créez des cartes à choix multiple flexibles, avec un retour détaillé, des styles Material et des modèles prêts à copier dans Anki.
   previewAlt: Carte à choix multiple qui indique que Mars est la bonne réponse et que Jupiter a été sélectionnée par erreur.

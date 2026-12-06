@@ -790,6 +790,65 @@ class AnkiStyleTests(unittest.TestCase):
         })
         self.assertEqual(set(self.collection.get_note(unselected).tags), set(choice_tags))
 
+    def test_browser_basic_conversion_preselects_material_in_native_dialog(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        browser = QWidget()
+        browser.col = self.collection
+        browser.mw = Mock()
+        browser.editor = Mock()
+        browser.editor.call_after_note_saved.side_effect = lambda callback: callback()
+        source = self.models.by_name("Basic (and reversed card)")
+        note = self.collection.new_note(source)
+        note["Front"], note["Back"] = "Question", "Answer"
+        note.tags = ["study"]
+        self.collection.add_note(note, 1)
+        original_cards = note.cards()
+        browser.selected_notes = lambda: [note.id, note.id]
+
+        class NativeDialog:
+            def __init__(self, parent, mw, note_ids, model_id):
+                self.note_ids = note_ids
+                self._setup_ui(model_id)
+
+            def _setup_ui(self, route):
+                old_id, target_id = map(int, route.split("/"))
+                assert old_id == source["id"]
+                target_ids.append(target_id)
+                assert self.note_ids == [note.id]
+
+        menu = QMenu(browser)
+        target_ids = []
+        addon_globals = self.addon["add_browser_material_actions"].__globals__
+        with patch.dict(addon_globals, {"ChangeNotetypeDialog": NativeDialog}):
+            self.addon["add_browser_material_actions"](browser, menu)
+            action = next(action for action in menu.actions() if not action.isSeparator())
+            self.assertEqual(action.text(), "Convert to Material Basic…")
+            dialog_class = self.addon["ConvertBasicDialog"]
+            with patch.object(dialog_class, "exec", return_value=False):
+                action.trigger()
+            self.assertEqual(target_ids, [])
+            with patch.object(dialog_class, "exec", return_value=True):
+                action.trigger()
+                action.trigger()
+
+        self.assertEqual(len(target_ids), 2)
+        self.assertEqual(target_ids[0], target_ids[1])
+        self.assertEqual(self.collection.get_note(note.id).mid, source["id"])
+        self.assertEqual([card.id for card in self.collection.get_note(note.id).cards()], [card.id for card in original_cards])
+        target = self.models.get(target_ids[0])
+        self.assertTrue(target["mfc_managed_by_addon"])
+        self.assertEqual(target["mfc_kind"], "basic")
+        request = self.models.change_notetype_info(old_notetype_id=source["id"], new_notetype_id=target["id"]).input
+        request.note_ids.append(note.id)
+        request.new_templates[0] = 1
+        request.new_fields[:] = [1, 0]
+        self.models.change_notetype_of_notes(request)
+        converted = self.collection.get_note(note.id)
+        self.assertEqual(converted.fields, ["Answer", "Question"])
+        self.assertEqual(converted.tags, ["study"])
+        self.assertEqual([card.id for card in converted.cards()], [original_cards[1].id])
+
     def test_css_only_and_full_upgrades_can_be_undone(self):
         self.addon["create_note_type"](self.models, "basic", "Quiz", style_application="tags")
         model = self.models.by_name("Quiz")
