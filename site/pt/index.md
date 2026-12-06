@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: Material Notes
+  name: Anki Material Notes
   text: Crie perguntas mais claras, pessoais e fáceis de revisar.
   tagline: Crie cartões flexíveis de múltipla escolha, com feedback detalhado, estilos Material e modelos prontos para copiar no Anki.
   previewAlt: Cartão de múltipla escolha que mostra Marte como a resposta correta e Júpiter como a seleção incorreta.

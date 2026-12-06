@@ -41,6 +41,11 @@ from aqt.qt import (
 )
 from aqt.utils import askUser, openLink, showInfo
 
+try:
+    from aqt.changenotetype import ChangeNotetypeDialog
+except ImportError:
+    ChangeNotetypeDialog = None
+
 MODEL_DIR = Path(__file__).resolve().parent / "models"
 ADDON_VERSION = json.loads((MODEL_DIR.parent / "manifest.json").read_text(encoding="utf-8"))["version"]
 ADDON_CONFIG_KEY = "shuffle_answers_by_default"
@@ -603,6 +608,7 @@ def create_note_type(
         model["mfc_appearance"] = appearance
     record_installed_content(model, kind, css, template)
     models.add(model)
+    return model
 
 
 def is_legacy_basic(model):
@@ -2004,16 +2010,98 @@ def edit_browser_multiple_choice_settings(browser, notes, skipped):
     update_browser_notes(browser, updated)
 
 
+def has_basic_fields(model):
+    return model["type"] == MODEL_STD and {field["name"] for field in model["flds"]} == {"Front", "Back"}
+
+
+def can_convert_basic(model):
+    return (
+        ChangeNotetypeDialog is not None and has_basic_fields(model)
+        and len(model["tmpls"]) in (1, 2)
+        and not model.get("mfc_managed_by_addon") and not supports_multiple_choice_tags(model)
+    )
+
+
+def material_basic_destination(models, appearance):
+    classes = appearance_classes(**appearance)
+    for model in managed_note_types(models):
+        if (
+            has_basic_fields(model) and len(model["tmpls"]) == 1 and note_type_kind(model) == "basic"
+            and model.get("mfc_style_application") == "fixed"
+            and appearance_classes(**normalize_appearance(model.get("mfc_appearance"))) == classes
+        ):
+            return model
+    name = suggest_note_type_name(models, "basic", "fixed", appearance["palette"], appearance["finish"])
+    return create_note_type(models, "basic", name, appearance)
+
+
+class ConvertBasicDialog(QDialog):
+    def __init__(self, parent, source, note_count):
+        super().__init__(parent)
+        self.setWindowTitle("Convert to Material Basic")
+        self.appearance = AppearanceControls(None, allow_anki=False)
+
+        form = QFormLayout()
+        name = QLabel(source["name"])
+        name.setTextFormat(Qt.TextFormat.PlainText)
+        form.addRow("Source note type", name)
+        form.addRow("Notes in scope", QLabel(str(note_count)))
+
+        hint = QLabel(
+            "Material Notes reuses a matching type or creates one. "
+            "Review the mapping in Anki before converting."
+        )
+        hint.setWordWrap(True)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        buttons.addButton("Continue…", QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setDefault(True)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+
+        layout = QVBoxLayout(self)
+        layout.addLayout(form)
+        layout.addWidget(self.appearance)
+        if len(source["tmpls"]) == 2:
+            warning = QLabel("Material Basic has one card template. Anki will remove the card that you leave unmapped.")
+            warning.setWordWrap(True)
+            layout.addWidget(warning)
+        layout.addWidget(hint)
+        layout.addWidget(buttons)
+
+
+def open_basic_conversion(browser, note_ids, source, destination):
+    class MaterialChangeNotetypeDialog(ChangeNotetypeDialog):
+        def _setup_ui(self, notetype_id):
+            # Anki accepts the destination as the second segment of this native route.
+            super()._setup_ui(f"{notetype_id}/{destination['id']}")
+
+    MaterialChangeNotetypeDialog(browser, browser.mw, note_ids, source["id"])
+
+
+def convert_browser_basic_notes(browser, note_ids, source):
+    dialog = ConvertBasicDialog(browser, source, len(note_ids))
+    if not dialog.exec():
+        return
+    try:
+        destination = material_basic_destination(browser.col.models, dialog.appearance.selected_appearance())
+    except (AnkiError, OSError) as error:
+        showInfo(str(error), parent=browser, textFormat="plain")
+        return
+    open_basic_conversion(browser, note_ids, source, destination)
+
+
 def add_browser_material_actions(browser, menu):
     note_ids = set(browser.selected_notes())
     style_notes = []
     choice_notes = []
     compatibility = {}
+    selected_models = {}
     style_types = {}
     for note_id in note_ids:
         note = browser.col.get_note(note_id)
         if note.mid not in compatibility:
             model = note.note_type()
+            selected_models[note.mid] = model
             compatible_style = bool(model and supports_material_style_tags(model))
             compatible_choices = bool(model and supports_multiple_choice_tags(model))
             compatibility[note.mid] = (compatible_style, compatible_choices)
@@ -2024,7 +2112,9 @@ def add_browser_material_actions(browser, menu):
             style_notes.append(note)
         if compatible_choices:
             choice_notes.append(note)
-    if style_notes or choice_notes:
+    source = next(iter(selected_models.values())) if len(selected_models) == 1 else None
+    can_convert = source is not None and can_convert_basic(source)
+    if style_notes or choice_notes or can_convert:
         menu.addSeparator()
     if style_notes:
         models = sorted(style_types.values(), key=lambda model: model["name"].casefold())
@@ -2036,6 +2126,13 @@ def add_browser_material_actions(browser, menu):
         action = menu.addAction("Edit Multiple Choice settings…")
         action.triggered.connect(
             lambda: edit_browser_multiple_choice_settings(browser, choice_notes, len(note_ids) - len(choice_notes))
+        )
+    if can_convert:
+        action = menu.addAction("Convert to Material Basic…")
+        action.triggered.connect(
+            lambda: browser.editor.call_after_note_saved(
+                lambda: convert_browser_basic_notes(browser, sorted(note_ids), source)
+            )
         )
 
 

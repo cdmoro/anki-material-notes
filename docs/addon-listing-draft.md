@@ -22,6 +22,8 @@ Right-click your selection and choose **Apply Material style…** for compatible
 
 ![The Multiple Choice settings dialog for a selected note with a two-column layout](https://anki-material-notes.netlify.app/screenshots/addon-selected-settings.png)
 
+Use **Convert to Material Basic…** to bring existing Front/Back notes into Material Notes. Pick a style, then confirm the conversion in Anki’s **Change Note Type** dialog. The add-on creates or reuses the destination type for you.
+
 When an update is available, **Upgrade** offers a stylesheet-only update when applicable or a full template and stylesheet update. Anki can undo the upgrade from its **Edit** menu.
 
 [Add-on guide and screenshots](https://anki-material-notes.netlify.app/add-on) · [Interactive Multiple Choice demo](https://anki-material-notes.netlify.app/demos/multiple-choice) · [Settings guide](https://anki-material-notes.netlify.app/multiple-choice-settings) · [Source and issue tracker](https://github.com/cdmoro/anki-material-notes)

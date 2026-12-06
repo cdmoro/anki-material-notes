@@ -1,7 +1,7 @@
 ---
 layout: home
 hero:
-  name: Material Notes
+  name: Anki Material Notes
   text: Crea preguntas más claras, personales y fáciles de repasar.
   tagline: Crea tarjetas de opción múltiple flexibles, con feedback detallado, estilos Material y plantillas listas para copiar en Anki.
   previewAlt: Tarjeta de opción múltiple que muestra a Marte como respuesta correcta y a Júpiter como selección incorrecta.

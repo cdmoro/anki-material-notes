@@ -33,6 +33,12 @@ Choose a fixed appearance when every card of the type should look the same. Enab
 
 ![Multiple Choice settings for a selected note showing two columns alongside its one-column default](/screenshots/addon-selected-settings.png)
 
+## Convert Basic notes
+
+Select notes of a single type with only `Front` and `Back` in **Browse**, then choose **Convert to Material Basic…**. Choose a style and continue. The add-on creates or reuses the destination type and opens Anki’s **Change Note Type** dialog with that type selected. Material Basic has one card template. For a reversed note, review which card and field mapping you want to keep before confirming.
+
+![Convert to Material Basic dialog for three reversed notes, with the Blue Outlined style selected](/screenshots/addon-convert-basic.png)
+
 ## Update an existing note type
 
 When an update is available, select the type in **Tools → Material Notes…** and choose **Upgrade**. **Upgrade CSS only** refreshes the stylesheet when a CSS update is available. **Upgrade all** can replace customized HTML and JavaScript as well as CSS. Both options preserve note contents and tags. After closing Material Notes, you can undo the upgrade from Anki’s **Edit** menu.
