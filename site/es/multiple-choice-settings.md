@@ -117,7 +117,11 @@ Las vistas previas usan el modo predeterminado y la misma selección de arriba.
 | `note-vibration-feedback-1` | Desactiva la vibración (predeterminado). |
 | `note-vibration-feedback-2` | Vibra al revelar una tarjeta respondida, si el dispositivo lo admite. | <FeedbackVibrationPreview correct-label="Probar acierto" incorrect-label="Probar error" unsupported-label="La vibración no está disponible en este navegador o app" /> |
 
-La vibración usa dos pulsos con la misma pausa de 105 ms y las mismas duraciones de 70 ms y 175 ms que las notas del sonido. Un acierto usa un pulso corto y otro largo; un error o acierto parcial, uno largo y otro corto. Safari en iOS, incluida la vista web de AnkiMobile, no ofrece `navigator.vibrate()`, así que este ajuste no tiene efecto en iPhone o iPad. Los demás clientes sin API de vibración también lo ignoran.
+La vibración usa dos pulsos con la misma pausa de 105 ms y las mismas duraciones de 70 ms y 175 ms que las notas del sonido. Un acierto usa un pulso corto y otro largo; un error o acierto parcial, uno largo y otro corto.
+
+::: warning Compatibilidad con iPhone y iPad
+Safari en iOS, incluida la vista web de AnkiMobile, no ofrece `navigator.vibrate()`, así que este ajuste no tiene efecto en iPhone o iPad. Los demás clientes sin API de vibración también lo ignoran.
+:::
 
 Las etiquetas terminadas en `-1` eligen explícitamente el primer comportamiento para el orden, la distribución, la corrección, los símbolos, el sonido y la vibración. Por ejemplo, `note-layout-1` fuerza una columna en un tipo de nota configurado con dos. Las etiquetas de rótulo usan nombres descriptivos.
 

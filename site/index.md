@@ -7,7 +7,7 @@ hero:
   previewAlt: Multiple-choice card showing Mars as the correct answer and Jupiter as the incorrect selection.
   actions:
     - theme: brand
-      text: Multiple choice demo
+      text: Multiple choice
       link: /demos/multiple-choice
     - theme: alt
       text: Get the add-on
