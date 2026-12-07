@@ -35,11 +35,11 @@ Clique com o botão direito nas notas selecionadas e escolha **Apply Material st
 
 ## Sugerir layouts para notas existentes
 
-Selecione notas ou cartões de Multiple Choice no **Navegador**, clique com o botão direito e escolha **Suggest layouts…**. Revise os grupos **Binary** e **2 columns**, desmarque as notas que deseja ignorar e escolha **Apply layouts**.
+Selecione notas ou cartões de Multiple Choice no **Navegador**, clique com o botão direito e escolha **Suggest layouts…**. Revise os grupos sugeridos, use os botões para selecionar um grupo inteiro ou marque notas na coluna **Apply**, e escolha **Apply layouts**.
 
-As candidatas ao layout binário têm duas opções e uma resposta correta. Antes de aplicar, confirme que a opção A significa Verdadeiro ou Sim e a opção B significa Falso ou Não. As duas colunas são sugeridas quando as opções são curtas e podem quebrar em linhas. A análise inclui notas em Recall e ignora as que já têm tags de layout.
+As candidatas ao layout binário têm duas opções curtas e uma resposta correta. Antes de aplicar, confirme que ✓ para a opção A e ✕ para a opção B fazem sentido para a pergunta. Para duas colunas, cada opção pode ter até quatro palavras e 15 caracteres, incluindo os espaços. A análise inclui notas em Recall e ignora as que já têm tags de layout.
 
-![Caixa de diálogo com sugestões agrupadas em Binary e 2 columns](/screenshots/addon-suggest-layouts.png)
+![Sugestões com botões por grupo e o layout padrão de cada tipo de nota](/screenshots/addon-suggest-layouts.png)
 
 ## Converter notas Basic
 

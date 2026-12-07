@@ -36,11 +36,11 @@ Choose a fixed appearance when every card of the type should look the same. Enab
 
 ## Suggest layouts for existing notes
 
-Select Multiple Choice notes or cards in **Browse**, right-click, and choose **Suggest layouts…**. Review the notes grouped under **Binary** and **2 columns**, uncheck any you want to skip, and choose **Apply layouts**.
+Select Multiple Choice notes or cards in **Browse**, right-click, and choose **Suggest layouts…**. Review the suggested groups, use the buttons to select a whole group or tick individual notes in the **Apply** column, then choose **Apply layouts**.
 
-Binary candidates have two options and one correct answer. Check that Option A means True or Yes and Option B means False or No before applying. Two-column candidates have short text choices that can wrap. The scan includes Recall notes and leaves notes with existing layout tags out of the suggestions.
+Binary candidates have two short text options and one correct answer. Before applying, check that ✓ for Option A and ✕ for Option B make sense for the question. For two columns, each choice can have at most four words and 15 characters, including spaces. The scan includes Recall notes and leaves notes with existing layout tags out of the suggestions.
 
-![Suggest layouts dialog grouping selected notes under Binary and 2 columns](/screenshots/addon-suggest-layouts.png)
+![Suggested layouts with group selection buttons and each note type’s default layout](/screenshots/addon-suggest-layouts.png)
 
 ## Convert Basic notes
 

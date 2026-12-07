@@ -86,7 +86,7 @@ You can also use tags to override Multiple Choice settings per note. For example
 ![The Material Notes manager with Multiple Choice defaults and decks in use](https://anki-material-notes.netlify.app/screenshots/addon-overview.png)
 
 - **Apply style…** changes styles on existing notes that use dynamic styling. Choose a deck or all notes of that type and review the current styles before applying the change.
-- **Suggest layouts…** scans selected Multiple Choice notes in Browse for Binary or two-column candidates. Choose which suggestions to apply as tags.
+- **Suggest layouts…** scans selected Multiple Choice notes in Browse for one-column, two-column, or Binary candidates. Choose which suggestions to apply as tags.
 - **Convert to Material Basic…** brings existing Front/Back notes into Material Notes. Pick a style, then confirm the conversion in Anki’s **Change Note Type** dialog. You can also create Material-styled Basic note types from scratch.
 - **Upgrade** offers a stylesheet-only update when applicable or a full template and stylesheet update. Anki can undo the upgrade from its **Edit** menu.
 
@@ -113,7 +113,7 @@ You can turn the counter and limit on independently. The audio replay button now
 
 #### Anki Desktop add-on
 
-- **Suggest layouts…** finds Binary and two-column candidates in selected notes in Browse. Review the list before applying layout tags.
+- **Suggest layouts…** finds one-column, two-column, and Binary candidates in selected notes in Browse. Review the list before applying layout tags.
 - **Convert to Material Basic…** creates or reuses a styled Basic type and opens Anki’s built-in conversion dialog for existing Front/Back notes.
 - Configure the new Multiple Choice settings as note type defaults or override them per note in Browse.
 

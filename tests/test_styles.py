@@ -10,7 +10,7 @@ from utils.build_css import GUIDE, ROOT, render_card_setup_sources, style_tags, 
 
 try:
     from anki.collection import Collection
-    from aqt.qt import QApplication, QMenu, QSettings, Qt, QWidget
+    from aqt.qt import QApplication, QMenu, QSettings, QTreeWidget, Qt, QWidget
 except ModuleNotFoundError:
     Collection = None
 
@@ -896,9 +896,22 @@ class AnkiStyleTests(unittest.TestCase):
             return note.id
 
         binary = add_note("Binary setup", ["Yes", "No", "<br>"], "<b>02</b>", ["subject::science"])
-        columns = add_note("Short options", ["<b>Newcastle upon Tyne and nearby towns</b>", "A &amp; B", "London"])
+        columns = add_note("Short options", ["<b>Tower of London</b>", "A &amp; B", "London", "Up in a tree"])
         unchecked = add_note("Uncheck this", ["Yes", "No"], "A B")
         changed = add_note("Changed during review", ["Yes", "No"])
+        other_language = add_note("Japanese options", ["はい", "いいえ"])
+        long_binary = add_note("Long binary options", [
+            "Solicitors’ charges are usually based on how much time they spend on a case",
+            "Solicitors’ charges are based on the value of the case",
+        ])
+        long_columns = [
+            add_note("Big Ben", ["Buckingham Palace", "The Houses of the Parliament", "Trafalgar Square"]),
+            add_note("Jury", ["Randomly from the electoral register", "At a polling station", "By a judge"]),
+            add_note("Voter registration", ["A voter registration form", "A passport", "A letter"]),
+            add_note("Over 15 characters", ["Westminster Hall", "Big Ben", "Hyde Park"]),
+            add_note("Over four words", ["In or out of it", "In a car", "At home"]),
+        ]
+        medium_pair = add_note("Too long for Binary", ["Hampton Court", "London Bridge"])
         long_word = add_note("Long word", ["x" * 25 + " and words", "Short", "Short"])
         three_lines = add_note("Three lines", ["x" * 16 + " " + "y" * 16 + " " + "z" * 13, "Short", "Short"])
         explicit_layout = add_note("Explicit layout", ["Yes", "No"], tags=["note-layout-01"])
@@ -907,29 +920,71 @@ class AnkiStyleTests(unittest.TestCase):
         default_recall = add_note(
             "Recall by default", ["Yes", "No"], note_type=self.models.by_name("Recall quiz"),
         )
+        self.addon["create_note_type"](self.models, "multiple-choice", "Columns quiz", option_layout_default=2)
+        self.addon["create_note_type"](self.models, "multiple-choice", "Binary quiz", option_layout_default=3)
+        column_model = self.models.by_name("Columns quiz")
+        binary_model = self.models.by_name("Binary quiz")
+        list_notes = [
+            add_note("Long option", ["A voter registration form", "A passport"], note_type=column_model),
+            add_note("Media option", ['<img src="example.png">', "London"], note_type=column_model),
+            add_note("Long binary default", ["A voter registration form", "A passport"], note_type=binary_model),
+        ]
+        existing_columns = add_note("Already in columns", ["London", "York", "Bath"], note_type=column_model)
+        existing_binary = add_note("Already binary", ["Yes", "No"], note_type=binary_model)
+        other_list_notes = [long_word, three_lines, long_binary, *long_columns]
         invalid_key = add_note("Invalid answer", ["Yes", "No"], "A C")
         blank_option = add_note("Blank option", ["Yes", "<br>", "London"])
         outside_selection = add_note("Outside selection", ["Yes", "No"])
         browser.selected_notes = lambda: [
             binary, columns, unchecked, changed, long_word, three_lines, explicit_layout, recall, invalid_key, blank_option,
-            default_recall, binary,
+            default_recall, other_language, long_binary, *long_columns, medium_pair, binary,
+            *list_notes, existing_columns, existing_binary,
         ]
         menu = QMenu(browser)
         populate_menu = self.addon["add_browser_material_actions"]
         populate_menu(browser, menu)
 
         def choose_layouts(dialog):
-            self.assertEqual(dialog.selected_layouts(), {
+            self.assertFalse(dialog.selected_layouts())
+            self.assertFalse(dialog.apply_button.isEnabled())
+            self.assertEqual({suggestion.note_id: suggestion.layout for _, suggestion in dialog.rows}, {
                 binary: 3, columns: 2, unchecked: 2, changed: 3, recall: 3, default_recall: 3,
+                other_language: 3, medium_pair: 2, existing_columns: 2, existing_binary: 3,
+                **dict.fromkeys(list_notes + other_list_notes, 1),
             })
-            rows = {suggestion.note_id: row for row, suggestion in dialog.rows}
-            self.assertEqual(rows[columns].parent().text(0), "2 columns (2)")
-            self.assertIn("A & B", rows[columns].text(1))
-            rows[unchecked].parent().setCheckState(0, Qt.CheckState.Unchecked)
-            self.assertEqual(dialog.selected_layouts(), {binary: 3, changed: 3, recall: 3, default_recall: 3})
-            rows[columns].setCheckState(0, Qt.CheckState.Checked)
+            checkboxes = {suggestion.note_id: checkbox for checkbox, suggestion in dialog.rows}
+            tree = dialog.findChild(QTreeWidget)
+            self.assertEqual(tree.headerItem().text(3), "Note type default")
+            columns_group = tree.topLevelItem(1)
+            defaults = {
+                columns_group.child(index).text(1): columns_group.child(index).text(3)
+                for index in range(columns_group.childCount())
+            }
+            self.assertEqual(defaults["Short options"], "1 column")
+            self.assertEqual(defaults["Already in columns"], "2 columns")
+            self.assertEqual(set(dialog.group_buttons), {1, 2, 3})
+            for button, _ in dialog.group_buttons.values():
+                button.click()
+            dialog.group_buttons[1][0].click()
+            for note_id in list_notes:
+                checkboxes[note_id].click()
+            checkboxes[unchecked].click()
             app.processEvents()
-            self.assertEqual(dialog.apply_button.text(), "Apply layouts (5)")
+            self.assertNotIn(unchecked, dialog.selected_layouts())
+            two_columns, _ = dialog.group_buttons[2]
+            two_columns.click()
+            app.processEvents()
+            self.assertIn(unchecked, dialog.selected_layouts())
+            self.assertEqual(two_columns.text(), "Clear: 2 columns")
+            two_columns.click()
+            app.processEvents()
+            self.assertEqual(dialog.selected_layouts(), {
+                binary: 3, changed: 3, recall: 3, default_recall: 3, other_language: 3, existing_binary: 3,
+                **dict.fromkeys(list_notes, 1),
+            })
+            checkboxes[columns].click()
+            app.processEvents()
+            self.assertEqual(dialog.apply_button.text(), "Apply layouts (10)")
             note = self.collection.get_note(changed)
             note.add_tag("Material::note-layout-1")
             self.collection.update_note(note)
@@ -956,13 +1011,22 @@ class AnkiStyleTests(unittest.TestCase):
             "Material::note-layout-3", "Material::note-recall-mode-2",
         })
         self.assertEqual(self.collection.get_note(default_recall).tags, ["Material::note-layout-3"])
-        for note_id in (unchecked, long_word, three_lines, invalid_key, blank_option, outside_selection):
+        self.assertEqual(self.collection.get_note(other_language).tags, ["Material::note-layout-3"])
+        self.assertEqual(self.collection.get_note(existing_binary).tags, ["Material::note-layout-3"])
+        for note_id in list_notes:
+            self.assertEqual(self.collection.get_note(note_id).tags, ["Material::note-layout-1"])
+        for note_id in (
+            unchecked, long_word, three_lines, invalid_key, blank_option, outside_selection,
+            long_binary, *long_columns, medium_pair, existing_columns,
+        ):
             self.assertFalse(self.collection.get_note(note_id).tags)
         self.collection.undo()
         self.assertEqual(self.collection.get_note(binary).tags, ["subject::science"])
         self.assertFalse(self.collection.get_note(columns).tags)
         self.assertEqual(self.collection.get_note(recall).tags, ["Material::note-recall-mode-2"])
         self.assertFalse(self.collection.get_note(default_recall).tags)
+        for note_id in list_notes:
+            self.assertFalse(self.collection.get_note(note_id).tags)
         self.assertEqual(self.collection.get_note(changed).tags, ["Material::note-layout-1"])
 
     def test_browser_basic_conversion_preselects_material_in_native_dialog(self):
