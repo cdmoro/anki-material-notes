@@ -1544,6 +1544,11 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   margin: 0;
 }
 
+.note.front.question-card:is(.note-anki, .Material\:\:note-anki) .question-options [data-choice]:has(input:checked):not(.correct-answer, .wrong-answer) {
+  border-color: color-mix(in srgb, currentColor 75%, transparent);
+  background: color-mix(in srgb, currentColor 22%, var(--canvas, var(--background)));
+}
+
 .note:is(.note-anki, .Material\:\:note-anki) .question-options [data-choice].correct-answer {
   background: var(--feedback-correct-background);
   color: var(--feedback-correct-foreground);
