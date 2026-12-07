@@ -31,9 +31,9 @@ En Anki Desktop, seleccioná notas o tarjetas en **Browse**, hacé clic derecho 
 
 ## Sugerir distribuciones para las notas seleccionadas
 
-En Anki Desktop, seleccioná tarjetas o notas en **Browse**, hacé clic derecho y elegí **Suggest layouts…**. El complemento sugiere **Binary** cuando hay dos opciones completas y una respuesta correcta. Sugiere **2 columns** cuando el texto de cada opción cabe en hasta dos líneas estimadas de 24 caracteres, con saltos entre palabras. Si se cumplen ambos criterios, tiene prioridad Binary.
+En Anki Desktop, seleccioná tarjetas o notas en **Browse**, hacé clic derecho y elegí **Suggest layouts…**. El complemento sugiere **Binary** cuando hay dos opciones de texto de hasta 12 caracteres cada una y una respuesta correcta. Sugiere **2 columns** cuando cada opción tiene como máximo cuatro palabras y 15 caracteres, incluidos los espacios. Se sugiere **1 column** cuando las opciones no encajan en los diseños compactos. Si encajan en ambos, tiene prioridad Binary.
 
-Revisá las preguntas y las opciones, desmarcá las notas que quieras omitir y hacé clic en **Apply layouts**. El complemento omite las notas con una etiqueta de distribución explícita y las que ya usan la distribución sugerida. Las notas en modo Recall pueden recibir una etiqueta de distribución, que se aplica cuando vuelven a MCQs. Para agregar Binary a un tipo de nota anterior, usá **Upgrade note…**.
+Las sugerencias aparecen desmarcadas. **Note type default** muestra el layout predeterminado del tipo de nota de cada fila. Aplicar una sugerencia agrega una etiqueta que tiene prioridad sobre ese valor. Revisá las opciones y usá la columna **Apply** para marcar notas individuales o los botones para seleccionar un grupo entero. Hacé clic en **Apply layouts** para confirmar. El complemento omite las notas con una etiqueta de distribución explícita. Las notas en modo Recall pueden recibir una etiqueta de distribución, que se aplica cuando vuelven a MCQs. Para agregar Binary a un tipo de nota anterior, usá **Upgrade note…**.
 
 ## Repasar con atajos de teclado
 

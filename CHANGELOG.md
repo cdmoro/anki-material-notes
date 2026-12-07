@@ -13,7 +13,7 @@ The counter and limit can be enabled independently and are off by default. The a
 
 ### Anki Desktop add-on
 
-- **Browse → Suggest layouts…** finds candidates for Binary or two columns in selected Multiple Choice notes. Review the suggestions before applying layout tags. Existing layout tags are respected.
+- **Browse → Suggest layouts…** finds candidates for one column, two columns, or Binary in selected Multiple Choice notes. Review the suggestions before applying layout tags. Existing layout tags are respected.
 - **Browse → Convert to Material Basic…** creates or reuses a styled Basic note type and opens Anki’s **Change Note Type** dialog for the selected Front/Back notes.
 - Recall, Binary, the counter, and the selection limit are available as note type defaults and individual overrides in Browse. The website demo also supports these settings in its copyable templates.
 

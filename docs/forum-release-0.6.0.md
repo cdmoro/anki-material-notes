@@ -13,7 +13,7 @@ You can turn the counter and limit on independently. If a question includes audi
 
 ### Anki Desktop add-on
 
-- **Suggest layouts…** reviews the notes you select in Browse and proposes Binary or two columns where they fit. You choose which suggestions to apply.
+- **Suggest layouts…** reviews the notes you select in Browse and proposes one column, two columns, or Binary where they fit. You choose which suggestions to apply.
 - **Convert to Material Basic…** sets up a styled destination for existing Front/Back notes and opens Anki’s built-in conversion dialog.
 
 If you already have a Material Multiple Choice note type, select it under **Tools → Material Notes… → Upgrade → Upgrade all** to get the new card behavior. You can also try the settings and copy the templates from the web demo.

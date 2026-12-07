@@ -7,7 +7,6 @@ from collections import Counter
 from copy import deepcopy
 from html import escape, unescape
 from pathlib import Path
-from textwrap import wrap
 from typing import NamedTuple
 
 from anki.consts import MODEL_STD
@@ -139,7 +138,9 @@ OPTION_LABEL_ALIASES = {
 OPTION_LABELS = set(OPTION_LABEL_CHOICES) | OPTION_LABEL_ALIASES.keys()
 REVIEW_MODE_CHOICES = {False: "MCQs", True: "Recall"}
 OPTION_LAYOUT_CHOICES = {1: "1 column", 2: "2 columns", 3: "Binary"}
-TWO_COLUMN_LINE_LENGTH = 24
+TWO_COLUMN_OPTION_LENGTH = 15
+TWO_COLUMN_OPTION_WORDS = 4
+BINARY_OPTION_LENGTH = 12
 LAYOUT_ANSWER_KEY = re.compile(r"\s*(?:[A-Za-z]|[0-9]+)(?:(?:\s*,\s*|\s+)(?:[A-Za-z]|[0-9]+))*\s*")
 LAYOUT_MEDIA = re.compile(r"<(?:img|audio|video|svg|iframe|object|math)\b|\[sound:|\\\(|\\\[", re.IGNORECASE)
 LAYOUT_LINE_BREAK = re.compile(r"<(?:br\b[^>]*|/(?:div|p|li|tr)\s*)>", re.IGNORECASE)
@@ -2092,6 +2093,7 @@ def supports_multiple_choice_tags(model):
 class LayoutSuggestion(NamedTuple):
     note_id: int
     layout: int
+    default_layout: int
     question: str
     options: tuple[str, ...]
 
@@ -2103,12 +2105,12 @@ def layout_field_text(value, preserve_breaks=True):
     return unescape(re.sub(r"</?[a-z][^>]*>", "", html, flags=re.IGNORECASE))
 
 
-def suggest_note_layout(note, default_layout, supports_binary):
+def suggest_note_layout(note, supports_binary, default_layout):
     if any(tag.casefold().removeprefix("material::").startswith("note-layout-") for tag in note.tags):
         return None
     fields = dict(note.items())
     options = {}
-    fits_two_columns = True
+    compact_text = True
     for letter in "ABCDEFGHIJ":
         raw = fields.get(f"Option {letter}", "")
         visible = layout_field_text(raw)
@@ -2120,12 +2122,7 @@ def suggest_note_layout(note, default_layout, supports_binary):
                 return None
             continue
         options[letter] = text or "[Media]"
-        if fits_two_columns:
-            lines = wrap(text, width=TWO_COLUMN_LINE_LENGTH, break_long_words=False, break_on_hyphens=False)
-            fits_two_columns = (
-                not has_media and "\n" not in visible.strip() and len(lines) <= 2
-                and all(len(line) <= TWO_COLUMN_LINE_LENGTH for line in lines)
-            )
+        compact_text = compact_text and not has_media and "\n" not in visible.strip()
 
     answer_key = layout_field_text(fields.get("Correct Answers", ""), preserve_breaks=False)
     if not LAYOUT_ANSWER_KEY.fullmatch(answer_key):
@@ -2138,18 +2135,23 @@ def suggest_note_layout(note, default_layout, supports_binary):
     if not correct <= options.keys():
         return None
 
-    binary = len(options) == 2 and len(correct) == 1
+    choices = tuple(options.values())
+    binary = (
+        compact_text and supports_binary and len(choices) == 2 and len(correct) == 1
+        and all(len(choice) <= BINARY_OPTION_LENGTH for choice in choices)
+    )
     if binary:
-        if not supports_binary or default_layout == "3":
-            return None
         layout = 3
-    elif fits_two_columns and default_layout != "2":
+    elif compact_text and all(fits_two_column_option(choice) for choice in choices):
         layout = 2
     else:
-        return None
-
+        layout = 1
     question = " ".join(layout_field_text(fields.get("Question", "")).split())
-    return LayoutSuggestion(note.id, layout, question, tuple(options.values()))
+    return LayoutSuggestion(note.id, layout, default_layout, question, choices)
+
+
+def fits_two_column_option(text):
+    return len(text) <= TWO_COLUMN_OPTION_LENGTH and len(text.split()) <= TWO_COLUMN_OPTION_WORDS
 
 
 def scan_layout_suggestions(collection, note_ids):
@@ -2165,8 +2167,8 @@ def scan_layout_suggestions(collection, note_ids):
             if model and supports_multiple_choice_tags(model):
                 front = model["tmpls"][0]["qfmt"]
                 if "mc-two-columns" in front:
-                    defaults = multiple_choice_default_choices(model)
-                    settings = defaults["note-layout"], "mc-binary" in front
+                    default_layout = int(multiple_choice_default_choices(model)["note-layout"])
+                    settings = "mc-binary" in front, default_layout
             settings_by_type[note.mid] = settings
         settings = settings_by_type[note.mid]
         if settings is not None:
@@ -2181,25 +2183,40 @@ class LayoutSuggestionsDialog(QDialog):
         self.setWindowTitle("Suggest layouts")
         self.resize(820, 460)
         self.rows = []
+        self.group_buttons = {}
+        selection_buttons = QHBoxLayout()
 
         tree = QTreeWidget()
-        tree.setHeaderLabels(["Question", "Options"])
-        tree.header().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
-        tree.setUniformRowHeights(True)
-        for layout_id in (3, 2):
+        tree.setHeaderLabels(["Apply", "Question", "Options", "Note type default"])
+        tree.setTreePosition(1)
+        tree.header().setSectionsMovable(False)
+        tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
+        tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        tree.header().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
+        tree.header().setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        tree.header().setStretchLastSection(False)
+        for layout_id, name in OPTION_LAYOUT_CHOICES.items():
             group = [suggestion for suggestion in suggestions if suggestion.layout == layout_id]
             if not group:
                 continue
-            section = QTreeWidgetItem(tree, [f"{OPTION_LAYOUT_CHOICES[layout_id]} ({len(group)})"])
-            section.setFlags(section.flags() | Qt.ItemFlag.ItemIsAutoTristate)
+            section = QTreeWidgetItem(tree, ["", f"{name} ({len(group)})"])
+            checkboxes = []
             for suggestion in sorted(group, key=lambda item: item.question.casefold()):
                 question = suggestion.question or "[No question text]"
                 options = "  ·  ".join(suggestion.options)
-                row = QTreeWidgetItem(section, [question, options])
-                row.setToolTip(0, f"<qt>{escape(question)}</qt>")
-                row.setToolTip(1, "<qt>" + "<br>".join(map(escape, suggestion.options)) + "</qt>")
-                row.setCheckState(0, Qt.CheckState.Checked)
-                self.rows.append((row, suggestion))
+                default_layout = OPTION_LAYOUT_CHOICES[suggestion.default_layout]
+                row = QTreeWidgetItem(section, ["", question, options, default_layout])
+                row.setToolTip(1, f"<qt>{escape(question)}</qt>")
+                row.setToolTip(2, "<qt>" + "<br>".join(map(escape, suggestion.options)) + "</qt>")
+                checkbox = self.add_apply_checkbox(tree, row, f"Apply to {question}")
+                checkboxes.append(checkbox)
+                self.rows.append((checkbox, suggestion))
+            button = QPushButton(f"Select all: {name}")
+            button.setAutoDefault(False)
+            button.clicked.connect(lambda _checked, items=checkboxes: self.toggle_group(items))
+            selection_buttons.addWidget(button)
+            self.group_buttons[layout_id] = (button, checkboxes)
+        selection_buttons.addStretch()
         tree.expandAll()
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
@@ -2210,21 +2227,44 @@ class LayoutSuggestionsDialog(QDialog):
         self.selection_timer = QTimer(self)
         self.selection_timer.setSingleShot(True)
         self.selection_timer.timeout.connect(self.update_apply_button)
-        tree.itemChanged.connect(lambda: self.selection_timer.start(0))
+        for checkbox, _ in self.rows:
+            checkbox.toggled.connect(lambda: self.selection_timer.start(0))
         self.update_apply_button()
 
+        instructions = QLabel(
+            "These notes may fit the suggested layouts. Review the options, then select individual "
+            "notes in the Apply column or use the buttons to select a whole group. "
+            "Applying a layout adds a tag that takes precedence over the note type default."
+        )
+        instructions.setWordWrap(True)
         layout = QVBoxLayout(self)
-        layout.addWidget(QLabel("Review the suggestions and uncheck any notes you want to skip."))
+        layout.addWidget(instructions)
+        layout.addLayout(selection_buttons)
         layout.addWidget(tree)
         layout.addWidget(buttons)
+
+    def add_apply_checkbox(self, tree, item, label):
+        checkbox = QCheckBox()
+        checkbox.setAccessibleName(label)
+        item.setSizeHint(0, checkbox.sizeHint())
+        tree.setItemWidget(item, 0, checkbox)
+        return checkbox
+
+    def toggle_group(self, checkboxes):
+        checked = not all(checkbox.isChecked() for checkbox in checkboxes)
+        for checkbox in checkboxes:
+            checkbox.setChecked(checked)
 
     def selected_layouts(self):
         return {
             suggestion.note_id: suggestion.layout
-            for row, suggestion in self.rows if row.checkState(0) == Qt.CheckState.Checked
+            for checkbox, suggestion in self.rows if checkbox.isChecked()
         }
 
     def update_apply_button(self):
+        for layout_id, (button, checkboxes) in self.group_buttons.items():
+            action = "Clear" if all(checkbox.isChecked() for checkbox in checkboxes) else "Select all"
+            button.setText(f"{action}: {OPTION_LAYOUT_CHOICES[layout_id]}")
         selected = len(self.selected_layouts())
         self.apply_button.setText(f"Apply layouts ({selected})")
         self.apply_button.setEnabled(bool(selected))

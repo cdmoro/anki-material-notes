@@ -31,9 +31,9 @@ No Anki Desktop, selecione notas ou cartões em **Browse**, clique com o botão 
 
 ## Sugerir layouts para as notas selecionadas
 
-No Anki Desktop, selecione cartões ou notas em **Browse**, clique com o botão direito e escolha **Suggest layouts…**. O complemento sugere **Binary** quando há duas opções preenchidas e uma resposta correta. Sugere **2 columns** quando cada opção cabe em até duas linhas estimadas de 24 caracteres, com quebra entre palavras. Binary tem prioridade quando os dois critérios são atendidos.
+No Anki Desktop, selecione cartões ou notas em **Browse**, clique com o botão direito e escolha **Suggest layouts…**. O complemento sugere **Binary** quando há duas opções de até 12 caracteres cada e uma resposta correta. Sugere **2 columns** quando cada opção tem até quatro palavras e 15 caracteres, incluindo os espaços. **1 column** é sugerido quando nenhuma disposição compacta é adequada. Binary tem prioridade quando os dois layouts compactos são adequados.
 
-Confira as perguntas e opções, desmarque as notas que quiser ignorar e clique em **Apply layouts**. O complemento ignora as notas com uma tag de layout explícita e as que já usam o layout sugerido. Notas no modo Recall podem receber uma tag de layout, que entra em vigor quando elas voltam ao modo MCQs. Para adicionar Binary a um tipo de nota antigo, use **Upgrade note…**.
+As sugestões começam desmarcadas. **Note type default** mostra o layout padrão do tipo de nota de cada linha. Aplicar uma sugestão adiciona uma tag que tem prioridade sobre esse padrão. Confira as opções e use a coluna **Apply** para marcar notas ou os botões para selecionar um grupo inteiro. Clique em **Apply layouts** para confirmar. O complemento ignora as notas com uma tag de layout explícita. Notas no modo Recall podem receber uma tag de layout, que entra em vigor quando elas voltam ao modo MCQs. Para adicionar Binary a um tipo de nota antigo, use **Upgrade note…**.
 
 ## Revisar com atalhos de teclado
 

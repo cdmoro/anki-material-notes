@@ -31,9 +31,9 @@ Dans Anki Desktop, sélectionnez des notes ou des cartes dans **Browse**, faites
 
 ## Suggérer des dispositions pour les notes sélectionnées
 
-Dans Anki Desktop, sélectionnez des cartes ou des notes dans **Browse**, faites un clic droit et choisissez **Suggest layouts…**. L’extension suggère **Binary** pour deux options renseignées et une seule bonne réponse. Elle suggère **2 columns** si chaque option tient sur deux lignes estimées de 24 caractères au maximum, avec un retour à la ligne entre les mots. Binary est prioritaire si les deux critères sont remplis.
+Dans Anki Desktop, sélectionnez des cartes ou des notes dans **Browse**, faites un clic droit et choisissez **Suggest layouts…**. L’extension suggère **Binary** pour deux choix de 12 caractères maximum chacun et une seule bonne réponse. Elle suggère **2 columns** si chaque choix contient au plus quatre mots et 15 caractères, espaces compris. **1 column** est suggéré si aucune disposition compacte ne convient. Binary est prioritaire si les deux dispositions compactes conviennent.
 
-Vérifiez les questions et les options, décochez les notes à ignorer et cliquez sur **Apply layouts**. L’extension ignore les notes qui ont déjà un tag de disposition ou utilisent déjà la disposition suggérée. Les notes en mode Recall peuvent recevoir un tag de disposition, qui prend effet à leur retour en mode MCQs. Pour ajouter Binary à un ancien type de note, utilisez **Upgrade note…**.
+Les suggestions sont décochées au départ. **Note type default** affiche la disposition par défaut du type de note de chaque ligne. Appliquer une suggestion ajoute un tag prioritaire sur cette disposition. Vérifiez les choix, puis utilisez la colonne **Apply** pour cocher des notes ou les boutons pour sélectionner un groupe entier. Cliquez sur **Apply layouts** pour confirmer. L’extension ignore les notes qui ont déjà un tag de disposition. Les notes en mode Recall peuvent recevoir un tag de disposition, qui prend effet à leur retour en mode MCQs. Pour ajouter Binary à un ancien type de note, utilisez **Upgrade note…**.
 
 ## Réviser avec les raccourcis clavier
 
