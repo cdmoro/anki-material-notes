@@ -7,8 +7,9 @@
 - **Recall mode** shows the question on the front and reveals the correct answers, plus any explanation or source, on the back.
 - **Binary** adds side-by-side ✓ and ✕ controls for true/false and yes/no questions with two options and one correct answer.
 - **Show selection count** appends a live count such as `(1/2)` to questions with multiple correct answers.
-- **Limit selections** disables unchecked options once the number of selections reaches the number of correct answers. Deselecting an option makes the others available again. The counter and limit are independent and off by default.
-- Question audio appears below the prompt, with the counter the same size as the question text.
+- **Limit selections** disables unchecked options once the number of selections reaches the number of correct answers. Deselecting a choice makes the others available again.
+
+The counter and limit can be enabled independently and are off by default. The audio replay button now sits below the question.
 
 ### Anki Desktop add-on
 

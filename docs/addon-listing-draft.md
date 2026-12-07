@@ -36,11 +36,16 @@ For true/false and yes/no questions, **Binary** shows ✓ for Option A and ✕ f
 
 ![True/false question with ✓ and ✕ controls](https://anki-material-notes.netlify.app/screenshots/mc-layout-binary.png)
 
-### Recall answers and control selections
+### Practice active recall
 
 **Recall** shows the question on the front and reveals only the correct answers on the back, with any explanation and source.
 
-For questions with more than one correct answer, turn on **Show selection count** for a live counter such as `(1/2)`. Turn on **Limit selections** to disable other options once you’ve selected the expected number. Deselect a choice to enable them again. You can enable each setting independently.
+### Selection counter and limit
+
+For questions with more than one correct answer, you can enable either or both settings.
+
+- **Show selection count** adds a live count such as `(1/2)` next to the question.
+- **Limit selections** disables unchecked options once you’ve selected the expected number. Deselect a choice to make the others available again.
 
 ![Question with two selections, a counter at (2/2), and the other two options disabled](https://anki-material-notes.netlify.app/screenshots/mc-selection-count-limit.png)
 
@@ -97,14 +102,16 @@ Choose **Anki** in the appearance picker. You still get the same interactive ans
 
 ### 0.6.0
 
-**Multiple Choice note type**
+#### Multiple Choice note type
 
 - **Recall mode** keeps the question visible and reveals only the correct answers, plus any explanation and source.
 - **Binary layout** adds ✓ and ✕ controls for true/false and yes/no questions.
-- **Selection counter and limit** are independent controls for questions with multiple correct answers. Display a count such as `(1/2)`, cap selections at the number of correct answers, or use both.
-- **Question audio** plays from a replay control below the prompt.
+- **Show selection count** adds a live count such as `(1/2)` to questions with multiple correct answers.
+- **Limit selections** disables unchecked options once you’ve selected the expected number. Deselect a choice to enable them again.
 
-**Anki Desktop add-on**
+You can turn the counter and limit on independently. The audio replay button now sits below the question.
+
+#### Anki Desktop add-on
 
 - **Suggest layouts…** finds Binary and two-column candidates in selected notes in Browse. Review the list before applying layout tags.
 - **Convert to Material Basic…** creates or reuses a styled Basic type and opens Anki’s built-in conversion dialog for existing Front/Back notes.
