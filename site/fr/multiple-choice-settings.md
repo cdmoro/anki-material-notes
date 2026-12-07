@@ -29,6 +29,12 @@ Les sections suivantes répertorient les autres tags. Utilisez au maximum un tag
 
 Dans Anki Desktop, sélectionnez des notes ou des cartes dans **Browse**, faites un clic droit et choisissez **Edit Multiple Choice settings…**. Chaque réglage s’affiche à côté de la valeur par défaut du type de note. Choisissez **Use note type default** pour revenir à cette valeur. Si les notes sélectionnées ont des réglages différents, **Keep each note’s current setting** conserve ces différences. Si la sélection correspond à un seul type de note géré par l’extension, **Edit note type defaults…** ouvre les réglages par défaut de ce type.
 
+## Suggérer des dispositions pour les notes sélectionnées
+
+Dans Anki Desktop, sélectionnez des cartes ou des notes dans **Browse**, faites un clic droit et choisissez **Suggest layouts…**. L’extension suggère **Binary** pour deux options renseignées et une seule bonne réponse. Elle suggère **2 columns** si chaque option tient sur deux lignes estimées de 24 caractères au maximum, avec un retour à la ligne entre les mots. Binary est prioritaire si les deux critères sont remplis.
+
+Vérifiez les questions et les options, décochez les notes à ignorer et cliquez sur **Apply layouts**. L’extension ignore les notes qui ont déjà un tag de disposition ou utilisent déjà la disposition suggérée. Les notes en mode Recall peuvent recevoir un tag de disposition, qui prend effet à leur retour en mode MCQs. Pour ajouter Binary à un ancien type de note, utilisez **Upgrade note…**.
+
 ## Réviser avec les raccourcis clavier
 
 Dans Anki sur ordinateur ou dans la démo web, maintenez **Alt** (**Option ⌥** sur Mac) au recto de la carte pour afficher le numéro de chaque option. Tout en maintenant la touche, appuyez sur **1 à 9** pour sélectionner une option selon sa position, ou sur **0** pour la dixième. Les numéros suivent l’ordre d’affichage même si les options sont mélangées. Si plusieurs réponses sont correctes, utilisez le même raccourci pour désélectionner une option.
@@ -40,6 +46,26 @@ Relâchez **Alt** ou **Option** pour masquer les numéros. Dans Anki sur ordinat
 ## Tags disponibles
 
 Utilisez au maximum un tag valide par catégorie pour chaque note.
+
+### Mode de rappel actif (Recall mode)
+
+| Tag | Description |
+| --- | --- |
+| `note-recall-mode-1` | Utilise la révision habituelle des QCM (par défaut). |
+| `note-recall-mode-2` | Affiche uniquement la question au recto et révèle uniquement les bonnes réponses au verso. |
+
+Utilisez ce mode pour essayer de retrouver la réponse avant de l’afficher. Le verso affiche aussi **Explanation** et **Source** si ces champs sont renseignés. Vous pouvez appliquer le tag dans **Parcourir → Edit Multiple Choice settings…**. Pour les types de notes existants, utilisez **Upgrade note…** pour mettre à jour les modèles et le CSS. Pour activer Recall pour tout le type de note, choisissez **Mode → Recall** dans **Note settings…**. Pour modifier une note, utilisez les tags ci-dessus.
+
+### Limite et compteur de sélections
+
+| Tag | Description |
+| --- | --- |
+| `note-limit-selections-1` | Autorise un nombre quelconque de sélections (par défaut). |
+| `note-limit-selections-2` | Désactive les options non cochées lorsque le nombre de sélections atteint celui des bonnes réponses. Décochez une option pour réactiver les autres. |
+| `note-show-selection-count-1` | Masque le compteur de sélections (par défaut). |
+| `note-show-selection-count-2` | Ajoute à la fin de la question un compteur comme `(0/2)` qui se met à jour à chaque sélection. |
+
+Réglez **Limit selections** et **Show selection count** indépendamment dans **Note settings…**. Ces deux réglages s’appliquent uniquement au recto des QCM comportant plusieurs bonnes réponses. Si seul le compteur est activé, il peut afficher `(3/2)`.
 
 ### Mélange des options
 
@@ -54,6 +80,9 @@ Utilisez au maximum un tag valide par catégorie pour chaque note.
 | --- | --- | --- |
 | `note-layout-1` | Affiche les options sur une colonne. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
 | `note-layout-2` | Affiche les options sur deux colonnes. | <span class="feedback-preview feedback-preview-layout-2" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-layout-3` | Affiche ✓ et ✕ côte à côte. | <span class="feedback-preview feedback-preview-layout-2 feedback-preview-binary" aria-hidden="true"><i>✓</i><i data-correct>✕</i></span> |
+
+La disposition **Binary** (`note-layout-3`) s’applique aux cartes qui ont exactement deux options et une seule bonne réponse. Saisissez la réponse affirmative (Vrai ou Oui) dans Option A et la réponse négative (Faux ou Non) dans Option B. Les options restent dans cet ordre même lorsque le mélange est activé. Le texte de chaque option sert de libellé accessible et la palette de retour indique le résultat. Les autres cartes s’affichent sur une colonne. Lorsque Recall est activé, le recto masque les deux boutons et le verso affiche le texte de la bonne réponse.
 
 ### Libellés des options
 
@@ -125,7 +154,7 @@ La vibration suit le rythme des deux notes, avec la même pause de 105 ms et les
 Safari sur iOS, y compris la vue web utilisée par AnkiMobile, ne fournit pas `navigator.vibrate()` : ce réglage n’a donc aucun effet sur iPhone ou iPad. Les autres clients sans API de vibration l’ignorent aussi.
 :::
 
-Les tags qui se terminent par `-1` sélectionnent explicitement le premier comportement pour le mélange, la disposition, le retour, les symboles, le son et la vibration. Par exemple, `note-layout-1` impose une colonne à un type de note réglé sur deux colonnes. Les tags de libellé portent des noms descriptifs.
+Les tags qui se terminent par `-1` sélectionnent explicitement le premier comportement pour le rappel, le mélange, la disposition, le retour, les symboles, le son et la vibration. Par exemple, `note-layout-1` impose une colonne à un type de note réglé sur deux colonnes. Les tags de libellé portent des noms descriptifs.
 
 ## Fonctionnement du retour sur les réponses
 
@@ -164,9 +193,12 @@ Ouvrez **Cartes… → Modèle du recto** pour modifier les réglages du type de
 
 | Propriété | Valeur par défaut | Valeurs acceptées |
 | --- | --- | --- |
+| `recallMode` | `false` | `false` affiche les options et `true` active Recall. |
 | `shuffleOptions` | `false` | `true` mélange les options et `false` conserve leur ordre. |
+| `limitSelections` | `false` | `true` limite les sélections au nombre de bonnes réponses. |
+| `showSelectionCount` | `false` | `true` affiche le compteur de sélections. |
 | `optionLabels` | `"none"` | Utilisez le suffixe d’un tag `note-label-option-…`, par exemple `"upper-alpha"` pour les lettres ou `"decimal"` pour les chiffres. |
-| `optionLayout` | `1` | `1` ou `2` colonnes. |
+| `optionLayout` | `1` | `1` pour une colonne, `2` pour deux colonnes ou `3` pour Binary. |
 | `answerFeedback` | `"correct-and-errors"` | `1`, `2` ou `3` (ou `"correct-and-errors"`, `"all"` ou `"mistakes"`), selon les tags de retour 1, 2 et 3. |
 | `feedbackPalette` | `"green-red"` | `1`, `2` ou `3` (ou `"green-red"`, `"blue-orange"` ou `"monochrome"`), selon la palette. |
 | `feedbackSymbols` | `"none"` | `"none"`, `"symbols"` ou `"emoji"`. L’ancienne valeur booléenne `showFeedbackSymbols` reste prise en charge sur les modèles existants. |
@@ -179,11 +211,11 @@ Le son utilise l’API Web Audio et se joue une fois à l’affichage du verso q
 
 Dans nos essais avec AnkiMobile, le son n’a été confirmé qu’avec le bouton de silencieux de l’iPhone désactivé. **Autoplay in Silent Mode** et **Always Duck Background** peuvent ne pas s’appliquer aux sons Web Audio ; leur activation n’a pas rétabli le son lors de nos essais. Consultez les [préférences d’AnkiMobile](https://docs.ankimobile.net/preferences.html).
 
-Si une valeur est manquante ou non prise en charge, la carte utilise la valeur par défaut du tableau pour ce réglage. Par exemple, `"optionLayout": 3` rétablit une colonne. Si l’objet JSON contient une erreur de syntaxe, toutes les valeurs du tableau s’appliquent. Les tags valides gardent la priorité.
+Si une valeur est manquante ou non prise en charge, la carte utilise la valeur par défaut du tableau pour ce réglage. Par exemple, `"optionLayout": 4` rétablit une colonne. Si l’objet JSON contient une erreur de syntaxe, toutes les valeurs du tableau s’appliquent. Les tags valides gardent la priorité.
 
-Respectez l’orthographe exacte des tags ci-dessus. Les valeurs non prises en charge, comme `note-layout-3` et `note-answer-feedback-234523`, sont ignorées. Plusieurs tags valides pour un même réglage rétablissent la valeur du type de note. L’ordre des tags n’a pas d’effet et les tags valides des autres catégories restent actifs.
+Respectez l’orthographe exacte des tags ci-dessus. Les valeurs non prises en charge, comme `note-layout-4` et `note-answer-feedback-234523`, sont ignorées. Plusieurs tags valides pour un même réglage rétablissent la valeur du type de note. L’ordre des tags n’a pas d’effet et les tags valides des autres catégories restent actifs.
 
-Les cartes réservent les préfixes `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-` et `note-vibration-feedback-`. Le modèle exclut ces tags des classes CSS, même si la valeur est incorrecte. Vous pouvez les associer à des tags de style comme `note-pink-outlined` et `note-centered` et utiliser le préfixe facultatif `Material::`.
+Les cartes réservent les préfixes `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-`, `note-limit-selections-`, `note-show-selection-count-`, `note-vibration-feedback-` et `note-recall-mode-`. Le modèle exclut ces tags des classes CSS, même si la valeur est incorrecte. Vous pouvez les associer à des tags de style comme `note-pink-outlined` et `note-centered` et utiliser le préfixe facultatif `Material::`.
 
 ## Exemples
 

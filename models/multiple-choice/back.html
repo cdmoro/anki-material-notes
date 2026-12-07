@@ -42,8 +42,9 @@
             const back = backs[backs.length - 1];
             if (!back) return;
             const tagsRaw = "{{Tags}}";
-            const reservedConfig = /^note-(?:layout|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|vibration-feedback|shuffle-options)(?:-|$)/;
+            const reservedConfig = /^note-(?:layout|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|vibration-feedback|shuffle-options|recall-mode|limit-selections|show-selection-count)(?:-|$)/;
             const front = back.querySelector("[data-mc-front]");
+            if (front?.mcRecallMode && back.dataset.mcFeedbackRendered === "true") return;
             const defaults = front?.mcDefaults ?? {};
             const tagTokens = Array.from(new Set([
                 ...back.classList,
@@ -62,7 +63,9 @@
             const defaultPalette = palettes.includes(configuredPalette) ? configuredPalette : palettes[0];
             back.dataset.mcFeedbackPalette = paletteTags.length === 1
                 ? paletteTags[0] : defaultPalette;
-            const feedbackSymbols = back.querySelector(".question-options ol")?.dataset.mcFeedbackSymbols || "none";
+            const list = back.querySelector(".question-options ol");
+            const binary = list?.classList.contains("mc-binary");
+            const feedbackSymbols = list?.dataset.mcFeedbackSymbols || "none";
             const key = back.querySelector("#choice-answer-key");
             const options = Array.from(back.querySelectorAll(".question-options [data-choice]"));
             const raw = key.textContent;
@@ -84,9 +87,21 @@
                 ? feedbackModes[Number(matches[0][1]) - 1]
                 : defaultFeedback;
             if (!correct.size) {
+                if (front?.mcRecallMode) front.querySelector(".question-options")?.remove();
                 feedback.hidden = false;
                 feedback.textContent = "Check Correct Answers. Enter letters (A or A,C) or option numbers (1 or 1,4), separated by commas or spaces.";
                 try { Persistence.setItem("mc", null); } catch (_) {}
+                return;
+            }
+            if (front?.mcRecallMode) {
+                const choices = front.querySelector(".question-options");
+                choices.querySelector("ol").classList.add("mc-recall-answers");
+                options.forEach(option => {
+                    if (correct.has(option.dataset.choice)) option.removeAttribute("data-choice");
+                    else option.remove();
+                });
+                choices.hidden = false;
+                back.dataset.mcFeedbackRendered = "true";
                 return;
             }
 
@@ -106,10 +121,9 @@
                 : configuredVibration === 1 || configuredVibration === "1";
             const exactMatch = selected.size > 0 && selected.size === correct.size
                 && Array.from(correct).every(choice => selected.has(choice));
-            if (saved && Array.isArray(saved.order)) {
+            if (!binary && list && Array.isArray(saved?.order)) {
                 const byLetter = new Map(options.map(option => [option.dataset.choice, option]));
-                const list = options[0]?.parentElement;
-                if (list) saved.order.filter(letter => byLetter.has(letter)).forEach(letter => list.appendChild(byLetter.get(letter)));
+                saved.order.filter(letter => byLetter.has(letter)).forEach(letter => list.appendChild(byLetter.get(letter)));
             }
             options.forEach(option => {
                 const letter = option.dataset.choice;
@@ -135,6 +149,9 @@
                 if (input) {
                     input.checked = wasSelected;
                     input.disabled = true;
+                    if (binary && (highlightCorrect || highlightWrong)) {
+                        input.setAttribute("aria-description", highlightCorrect ? "Correct" : "Incorrect");
+                    }
                 }
             });
             back.dataset.mcFeedbackRendered = "true";

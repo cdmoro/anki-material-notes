@@ -4,9 +4,10 @@ Créez et gérez des types de note Basic et des cartes interactives à choix mul
 
 ## Installer le module
 
-1. Téléchargez `material-notes.ankiaddon` depuis les [versions GitHub](https://github.com/cdmoro/anki-material-notes/releases/latest).
-2. Dans Anki Desktop, ouvrez **Outils → Extensions → Installer depuis un fichier…**, puis sélectionnez le fichier.
-3. Redémarrez Anki et ouvrez **Outils → Material Notes…**.
+1. Dans Anki Desktop, ouvrez **Outils → Extensions → Acquérir des extensions…** et saisissez le code `960490398` d’[AnkiWeb](https://ankiweb.net/shared/info/960490398).
+2. Redémarrez Anki et ouvrez **Outils → Material Notes…**.
+
+Vous pouvez aussi télécharger le fichier depuis les [versions GitHub](https://github.com/cdmoro/anki-material-notes/releases/latest) et choisir **Installer depuis un fichier…**.
 
 ![Fenêtre Material Notes avec les types de note et leurs paquets](/screenshots/addon-overview.png)
 
@@ -16,7 +17,7 @@ Choisissez **New… → Basic** pour les cartes question-réponse ou **New… �
 
 ![Boîte de dialogue de création d’un type de note à choix multiple](/screenshots/addon-create.png)
 
-Dans **Settings… → Multiple Choice defaults**, réglez le mélange, le nombre de colonnes, les libellés et le retour sur les réponses. Consultez le [guide des réglages](/fr/multiple-choice-settings) pour connaître toutes les options.
+Dans **Settings… → Multiple Choice defaults**, réglez le mode de révision, la disposition sur une ou deux colonnes ou binaire, le compteur et la limite, le mélange, les libellés et la correction. Consultez le [guide des réglages](/fr/multiple-choice-settings) pour connaître les valeurs disponibles.
 
 ![Onglet des réglages par défaut des cartes à choix multiple](/screenshots/addon-defaults.png)
 
@@ -32,6 +33,14 @@ Faites un clic droit sur les notes sélectionnées et choisissez **Apply Materia
 
 ![Réglages d’une note à choix multiple à côté des valeurs par défaut de son type](/screenshots/addon-selected-settings.png)
 
+## Suggérer des dispositions pour les notes existantes
+
+Sélectionnez des notes ou des cartes de Multiple Choice dans le **Navigateur**, faites un clic droit et choisissez **Suggest layouts…**. Vérifiez les groupes **Binary** et **2 columns**, décochez les notes à ignorer, puis choisissez **Apply layouts**.
+
+Les candidates à la disposition binaire ont deux choix et une seule bonne réponse. Avant d’appliquer la disposition, vérifiez que l’option A signifie Vrai ou Oui et que l’option B signifie Faux ou Non. Les deux colonnes sont suggérées pour des choix courts qui peuvent passer à la ligne. L’analyse inclut les notes en mode Recall et ignore celles qui ont déjà des tags de disposition.
+
+![Boîte de dialogue avec suggestions regroupées sous Binary et 2 columns](/screenshots/addon-suggest-layouts.png)
+
 ## Convertir des notes Basic
 
 Dans **Browse**, sélectionnez des notes d’un même type avec les champs `Front` et `Back`, puis choisissez **Convert to Material Basic…**. Choisissez un style et continuez. Le module crée ou réutilise le type de destination et ouvre **Change Note Type** dans Anki avec ce type déjà sélectionné. Material Basic génère une seule carte. Pour les notes avec une carte inversée, vérifiez la carte et la correspondance des champs à conserver avant de confirmer.
@@ -41,6 +50,8 @@ Dans **Browse**, sélectionnez des notes d’un même type avec les champs `Fron
 ## Mettre à jour un type de note
 
 Lorsqu’une mise à jour est disponible, sélectionnez le type et cliquez sur **Upgrade**. **Upgrade CSS only** met à jour la feuille de style lorsqu’une mise à jour CSS est disponible. **Upgrade all** peut également remplacer le HTML et le JavaScript personnalisés. Les deux options préservent le contenu et les tags des notes. Après avoir fermé Material Notes, vous pouvez annuler la mise à jour depuis le menu **Édition** d’Anki.
+
+Pour ajouter les nouveaux comportements de Multiple Choice à un type de note existant, choisissez **Upgrade all** afin de mettre à jour les modèles et le CSS.
 
 ![Confirmation avec les options de mise à jour du CSS et de mise à jour complète](/screenshots/addon-upgrade.png)
 

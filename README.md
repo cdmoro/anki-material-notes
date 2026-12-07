@@ -2,14 +2,16 @@
 
 Create Basic cards and interactive Multiple Choice cards for Anki Desktop. Use the add-on to create and edit note types, or copy the templates from the web demo and use them on their own.
 
-[Try Multiple Choice](https://anki-material-notes.netlify.app/demos/multiple-choice) · [Documentation](https://anki-material-notes.netlify.app/) · [Downloads](https://github.com/cdmoro/anki-material-notes/releases)
+[Get it on AnkiWeb](https://ankiweb.net/shared/info/960490398) · [Try Multiple Choice](https://anki-material-notes.netlify.app/demos/multiple-choice) · [Documentation](https://anki-material-notes.netlify.app/) · [Changelog](CHANGELOG.md)
 
 ![Multiple Choice answer card in two columns with green and red feedback in light and dark mode](docs/screenshots/mc-cover-light-dark.png)
 
 ## Multiple Choice
 
 - **Build quizzes with one or several correct answers.** Set up 2–10 option fields with the add-on. Leave unused fields blank to show a different number of choices on each card.
-- **Change the order and layout.** Shuffle the choices on each review and arrange them in one or two columns.
+- **Practice active recall.** Add `Material::note-recall-mode-2` to see the question first and reveal only the correct choices.
+- **Change the order and layout.** Shuffle the choices, arrange them in one or two columns, or use Binary with ✓ and ✕ for true/false and yes/no questions.
+- **Set a selection counter or limit.** Show a live count such as `(1/2)`, cap the number of selections at the number of correct answers, or enable both.
 - **Choose option labels.** Use letters (A–D), numbers (1–4), Roman numerals, or another supported writing system. You can also hide labels.
 - **Make feedback easy to distinguish.** Use green/red, blue/orange, or monochrome outlines. Show ✓ and ✕ or emojis, and optionally play a sound when the answer is revealed.
 - **Choose from 30 appearances.** Pick a Material palette, a country flag, one of six Ribbon patterns, or Anki’s native look.
@@ -17,6 +19,14 @@ Create Basic cards and interactive Multiple Choice cards for Anki Desktop. Use t
 
 <details>
 <summary>See more screenshots</summary>
+
+### Review modes
+
+| Binary | Selection counter and limit |
+| --- | --- |
+| ![True/false question with ✓ and ✕ controls](docs/screenshots/mc-layout-binary.png) | ![Question with two selected answers and the other options disabled](docs/screenshots/mc-selection-count-limit.png) |
+
+[Recall front](docs/screenshots/mc-recall-front.png) · [Recall answer](docs/screenshots/mc-recall-back.png)
 
 ### Single and multiple answers
 
@@ -60,10 +70,12 @@ Open the two-column example in [light mode](docs/screenshots/mc-layout-two-colum
 
 ## Get started
 
-- **With the add-on.** Download `material-notes.ankiaddon` from [GitHub Releases](https://github.com/cdmoro/anki-material-notes/releases). In Anki Desktop, open **Tools → Add-ons → Install from file…** and select the downloaded file. Restart Anki, open **Tools → Material Notes…**, and select **New…** above the note type list.
+- **With the add-on.** In Anki Desktop, open **Tools → Add-ons → Get Add-ons…** and enter code `960490398` from [AnkiWeb](https://ankiweb.net/shared/info/960490398). Restart Anki, open **Tools → Material Notes…**, and select **New…**. An installable file is also available on [GitHub Releases](https://github.com/cdmoro/anki-material-notes/releases).
 - **With copyable templates.** Pick a card in the [demos](https://anki-material-notes.netlify.app/demos/) and follow **Copy this card to Anki** to set up the fields and copy the front, back, and styling.
 
 Enter questions and answers directly in Anki’s fields. Use optional HTML in a field for specific visual details such as pills or custom layouts.
+
+In Browse, **Suggest layouts…** helps you review Binary and two-column candidates in existing Multiple Choice notes. **Convert to Material Basic…** prepares a styled destination type for existing Front/Back notes. See the [add-on guide](https://anki-material-notes.netlify.app/add-on).
 
 ## Guides
 

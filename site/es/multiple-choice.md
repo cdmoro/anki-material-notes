@@ -8,6 +8,22 @@ Elegí el tema **Anki** para usar la apariencia nativa. Mantiene los botones de 
 
 Anki muestra botones de opción cuando hay una sola respuesta correcta y casillas cuando hay varias. En el reverso se conservan tus selecciones. El modo de corrección determina qué aciertos, omisiones y errores se resaltan.
 
+## Modo de recuerdo activo
+
+Intentá responder de memoria antes de dar vuelta la tarjeta. El frente muestra solo la pregunta. El reverso revela las respuestas correctas junto con la explicación y la fuente, si están completas. Agregá `Material::note-recall-mode-2` para activarlo en una nota o `Material::note-recall-mode-1` para usar el repaso habitual.
+
+En la [demo interactiva](./demos/multiple-choice), abrí **Ajustes de opción múltiple** y elegí **Recuerdo** en **Modo**.
+
+## Diseño binario y controles de selección
+
+Usá **Binary** para preguntas de verdadero o falso y de sí o no. Poné Verdadero o Sí en la opción A y Falso o No en la B.
+
+![Diseño binario para una pregunta de verdadero o falso](/screenshots/mc-layout-binary.png)
+
+En preguntas con varias respuestas correctas, podés mostrar un contador como `(1/2)`, limitar la cantidad de selecciones o activar ambas funciones. Configuralas en los valores predeterminados del tipo de nota o por nota.
+
+![Contador con dos opciones seleccionadas y dos deshabilitadas](/screenshots/mc-selection-count-limit.png)
+
 ## Agregar más opciones de respuesta
 
 **Un mismo tipo de nota puede tener preguntas con distinta cantidad de opciones.** Completá siempre **Option A** y **Option B**. Dejá vacíos los campos de opción que no uses. Anki solo muestra un bloque condicional como <code v-pre>{{#Option E}}…{{/Option E}}</code> cuando el campo tiene contenido. Así, una nota con dos opciones muestra dos filas aunque el tipo de nota tenga diez campos de opción.
@@ -34,7 +50,9 @@ Si ampliás un tipo de nota gestionado por el complemento, guardá una copia de 
 Al crear o editar un tipo de nota, podés configurar estos ajustes.
 
 - Orden fijo o mezcla de las opciones.
-- Distribución en una o dos columnas.
+- Modo de repaso, incluido Recall.
+- Distribución en una o dos columnas o diseño binario.
+- Contador y límite de selecciones.
 - Rótulos con letras, números u otros sistemas de numeración.
 - Modo de corrección de las respuestas.
 - Paleta verde y roja, azul y naranja o monocromática.

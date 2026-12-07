@@ -10,7 +10,7 @@ from utils.build_css import GUIDE, ROOT, render_card_setup_sources, style_tags, 
 
 try:
     from anki.collection import Collection
-    from aqt.qt import QApplication, QMenu, QSettings, QWidget
+    from aqt.qt import QApplication, QMenu, QSettings, Qt, QWidget
 except ModuleNotFoundError:
     Collection = None
 
@@ -276,7 +276,7 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertNotIn("Shuffle Options", field_descriptions)
         self.assertNotIn("Option Layout", field_descriptions)
         self.assertIn('validChoice("shuffle-options", 2)', model["tmpls"][0]["qfmt"])
-        self.assertIn('validChoice("layout", 2)', model["tmpls"][0]["qfmt"])
+        self.assertIn('validChoice("layout", 3)', model["tmpls"][0]["qfmt"])
         self.assertIn("note-label-option-", model["tmpls"][0]["qfmt"])
         self.assertIn("note-answer-feedback", model["tmpls"][0]["afmt"])
         self.assertIn('const tagsRaw = "{{Tags}}";', model["tmpls"][0]["qfmt"])
@@ -437,6 +437,84 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(saved["tmpls"][0]["qfmt"], template["qfmt"].replace('"none"', '"upper-alpha"', 1))
         self.assertEqual(saved["mfc_option_labels"], "upper-alpha")
         self.assertEqual(upgrade(saved, packaged_css)[0], "up to date")
+
+    def test_recall_default_refreshes_older_templates_and_can_be_disabled(self):
+        name = "Recall Multiple Choice"
+        self.addon["create_note_type"](self.models, "multiple-choice", name)
+        model = self.models.by_name(name)
+        template = model["tmpls"][0]
+        template["qfmt"] = template["qfmt"].replace('        "recallMode": false,\n', "")
+        template["qfmt"] = template["qfmt"].replace("defaults.recallMode", "false")
+        self.addon["record_installed_content"](model, "multiple-choice", model["css"], template)
+        self.models.save(model)
+
+        edit = self.addon["edit_note_type_settings"]
+        default_choices = self.addon["multiple_choice_default_choices"]
+        confirm = Mock(return_value=False)
+        for enabled, tag in ((True, "2"), (False, "1")):
+            result = edit(
+                self.models, self.models.by_name(name), None, "fixed", False, 4,
+                "correct-and-errors", "none", 1, confirm, recall_mode=enabled,
+            )
+            self.assertEqual(result, "updated")
+            saved = self.models.by_name(name)
+            self.assertIn("defaults.recallMode", saved["tmpls"][0]["qfmt"])
+            self.assertEqual(default_choices(saved)["note-recall-mode"], tag)
+        confirm.assert_not_called()
+
+    def test_selection_defaults_upgrade_older_templates_independently(self):
+        for setting, prop, family in (
+            ("limit_selections", "limitSelections", "note-limit-selections"),
+            ("show_selection_count", "showSelectionCount", "note-show-selection-count"),
+        ):
+            with self.subTest(setting=setting):
+                name = f"Multiple Choice {setting}"
+                self.addon["create_note_type"](self.models, "multiple-choice", name)
+                model = self.models.by_name(name)
+                template = model["tmpls"][0]
+                template["qfmt"] = template["qfmt"].replace(f'        "{prop}": false,\n', "")
+                template["qfmt"] = template["qfmt"].replace(f"defaults.{prop}", "false")
+                model["css"] = "/* Older stylesheet */"
+                self.addon["record_installed_content"](model, "multiple-choice", model["css"], template)
+                self.models.save(model)
+
+                confirm = Mock(return_value=False)
+                result = self.addon["edit_note_type_settings"](
+                    self.models, model, None, "fixed", False, 4, "correct-and-errors",
+                    "none", 1, confirm, **{setting: True},
+                )
+                self.assertEqual(result, "updated")
+                saved = self.models.by_name(name)
+                defaults = self.addon["read_multiple_choice_defaults"](saved["tmpls"][0]["qfmt"])
+                self.assertIs(defaults["limitSelections"], setting == "limit_selections")
+                self.assertIs(defaults["showSelectionCount"], setting == "show_selection_count")
+                self.assertIn(f"defaults.{prop}", saved["tmpls"][0]["qfmt"])
+                self.assertEqual(self.addon["multiple_choice_default_choices"](saved)[family], "2")
+                confirm.assert_not_called()
+
+    def test_binary_layout_refreshes_older_templates_and_styles(self):
+        name = "Binary Multiple Choice"
+        self.addon["create_note_type"](self.models, "multiple-choice", name)
+        model = self.models.by_name(name)
+        template = model["tmpls"][0]
+        template["qfmt"] = template["qfmt"].replace('"mc-binary"', '"legacy-layout"')
+        model["css"] = "/* Older stylesheet without Binary */"
+        self.addon["record_installed_content"](model, "multiple-choice", model["css"], template)
+        self.models.save(model)
+
+        confirm = Mock(return_value=False)
+        result = self.addon["edit_note_type_settings"](
+            self.models, self.models.by_name(name), None, "fixed", False, 4,
+            "correct-and-errors", "none", 3, confirm,
+        )
+        self.assertEqual(result, "updated")
+        confirm.assert_not_called()
+
+        saved = self.models.by_name(name)
+        self.assertIn('"mc-binary"', saved["tmpls"][0]["qfmt"])
+        self.assertIn('"optionLayout": 3', saved["tmpls"][0]["qfmt"])
+        self.assertIn(".mc-binary", saved["css"])
+        self.assertEqual(self.addon["multiple_choice_default_choices"](saved)["note-layout"], "3")
 
     def test_multiple_choice_emoji_mode_refreshes_older_css(self):
         self.addon["create_note_type"](self.models, "multiple-choice", "Multiple Choice")
@@ -723,7 +801,9 @@ class AnkiStyleTests(unittest.TestCase):
         browser.selected_notes = lambda: [dynamic, fixed, quiz, quiz]
         populate_menu(browser, menu)
         actions = [action for action in menu.actions() if not action.isSeparator()]
-        self.assertEqual([action.text() for action in actions], ["Apply Material style…", "Edit Multiple Choice settings…"])
+        self.assertEqual([action.text() for action in actions], [
+            "Apply Material style…", "Edit Multiple Choice settings…", "Suggest layouts…",
+        ])
 
         def choose_style(dialog):
             self.assertEqual(dialog.note_count.text(), "1")
@@ -738,8 +818,11 @@ class AnkiStyleTests(unittest.TestCase):
 
         def choose_tags(dialog):
             self.assertFalse(dialog.apply_button.isEnabled())
+            recall = dialog.settings["note-recall-mode"]
             layout = dialog.settings["note-layout"]
             shuffle = dialog.settings["note-shuffle-options"]
+            self.assertEqual(recall.currentText(), "Use note type default")
+            self.assertEqual(dialog.default_labels["note-recall-mode"].text(), "MCQs")
             self.assertEqual(layout.currentText(), "2 columns")
             self.assertEqual(dialog.default_labels["note-layout"].text(), "1 column")
             self.assertEqual(shuffle.currentText(), "Use note type default")
@@ -757,6 +840,7 @@ class AnkiStyleTests(unittest.TestCase):
             self.assertEqual(dialog.default_labels["note-layout"].text(), "2 columns")
             self.assertEqual(dialog.selected_settings(), {"note-layout": ""})
             shuffle.setCurrentIndex(shuffle.findData("2"))
+            recall.setCurrentIndex(recall.findData("2"))
             self.assertTrue(dialog.apply_button.isEnabled())
             return True
 
@@ -779,16 +863,107 @@ class AnkiStyleTests(unittest.TestCase):
             patch.object(self.addon["EditNoteTypeDialog"], "exec", edit_defaults),
             patch.dict(populate_menu.__globals__, {"CollectionOp": collection_op, "mw": main_window}),
         ):
-            for action in actions:
+            for action in actions[:2]:
                 action.trigger()
         main_window.reset.assert_called_once()
 
         self.assertEqual(set(self.collection.get_note(dynamic).tags), {"Material::note-blue-base", "subject::science"})
         self.assertEqual(set(self.collection.get_note(fixed).tags), set(style_tags))
         self.assertEqual(set(self.collection.get_note(quiz).tags), {
-            "Material::note-shuffle-options-2", "note-sound-feedback-2", "subject::science",
+            "Material::note-shuffle-options-2", "Material::note-recall-mode-2",
+            "note-sound-feedback-2", "subject::science",
         })
         self.assertEqual(set(self.collection.get_note(unselected).tags), set(choice_tags))
+
+    def test_browser_layout_suggestions_apply_checked_notes_as_one_undo(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        browser = QWidget()
+        browser.col = self.collection
+        browser.editor = Mock()
+        browser.editor.call_after_note_saved.side_effect = lambda callback: callback()
+        self.addon["create_note_type"](self.models, "multiple-choice", "Quiz")
+        model = self.models.by_name("Quiz")
+
+        def add_note(question, options, key="A", tags=(), note_type=model):
+            note = self.collection.new_note(note_type)
+            note["Question"] = question
+            for letter, value in zip("ABCD", options):
+                note[f"Option {letter}"] = value
+            note["Correct Answers"] = key
+            note.tags = list(tags)
+            self.collection.add_note(note, 1)
+            return note.id
+
+        binary = add_note("Binary setup", ["Yes", "No", "<br>"], "<b>02</b>", ["subject::science"])
+        columns = add_note("Short options", ["<b>Newcastle upon Tyne and nearby towns</b>", "A &amp; B", "London"])
+        unchecked = add_note("Uncheck this", ["Yes", "No"], "A B")
+        changed = add_note("Changed during review", ["Yes", "No"])
+        long_word = add_note("Long word", ["x" * 25 + " and words", "Short", "Short"])
+        three_lines = add_note("Three lines", ["x" * 16 + " " + "y" * 16 + " " + "z" * 13, "Short", "Short"])
+        explicit_layout = add_note("Explicit layout", ["Yes", "No"], tags=["note-layout-01"])
+        recall = add_note("Recall", ["Yes", "No"], tags=["Material::note-recall-mode-2"])
+        self.addon["create_note_type"](self.models, "multiple-choice", "Recall quiz", recall_mode=True)
+        default_recall = add_note(
+            "Recall by default", ["Yes", "No"], note_type=self.models.by_name("Recall quiz"),
+        )
+        invalid_key = add_note("Invalid answer", ["Yes", "No"], "A C")
+        blank_option = add_note("Blank option", ["Yes", "<br>", "London"])
+        outside_selection = add_note("Outside selection", ["Yes", "No"])
+        browser.selected_notes = lambda: [
+            binary, columns, unchecked, changed, long_word, three_lines, explicit_layout, recall, invalid_key, blank_option,
+            default_recall, binary,
+        ]
+        menu = QMenu(browser)
+        populate_menu = self.addon["add_browser_material_actions"]
+        populate_menu(browser, menu)
+
+        def choose_layouts(dialog):
+            self.assertEqual(dialog.selected_layouts(), {
+                binary: 3, columns: 2, unchecked: 2, changed: 3, recall: 3, default_recall: 3,
+            })
+            rows = {suggestion.note_id: row for row, suggestion in dialog.rows}
+            self.assertEqual(rows[columns].parent().text(0), "2 columns (2)")
+            self.assertIn("A & B", rows[columns].text(1))
+            rows[unchecked].parent().setCheckState(0, Qt.CheckState.Unchecked)
+            self.assertEqual(dialog.selected_layouts(), {binary: 3, changed: 3, recall: 3, default_recall: 3})
+            rows[columns].setCheckState(0, Qt.CheckState.Checked)
+            app.processEvents()
+            self.assertEqual(dialog.apply_button.text(), "Apply layouts (5)")
+            note = self.collection.get_note(changed)
+            note.add_tag("Material::note-layout-1")
+            self.collection.update_note(note)
+            return True
+
+        def query_op(*, parent, op, success):
+            return Mock(with_progress=lambda _: Mock(run_in_background=lambda: success(op(self.collection))))
+
+        def collection_op(parent, operation):
+            return Mock(run_in_background=lambda: operation(self.collection))
+
+        with (
+            patch.object(self.addon["LayoutSuggestionsDialog"], "exec", choose_layouts),
+            patch.dict(populate_menu.__globals__, {"CollectionOp": collection_op, "QueryOp": query_op}),
+        ):
+            next(action for action in menu.actions() if action.text() == "Suggest layouts…").trigger()
+
+        browser.editor.call_after_note_saved.assert_called_once()
+        self.assertEqual(set(self.collection.get_note(binary).tags), {"Material::note-layout-3", "subject::science"})
+        self.assertEqual(self.collection.get_note(columns).tags, ["Material::note-layout-2"])
+        self.assertEqual(self.collection.get_note(changed).tags, ["Material::note-layout-1"])
+        self.assertEqual(self.collection.get_note(explicit_layout).tags, ["note-layout-01"])
+        self.assertEqual(set(self.collection.get_note(recall).tags), {
+            "Material::note-layout-3", "Material::note-recall-mode-2",
+        })
+        self.assertEqual(self.collection.get_note(default_recall).tags, ["Material::note-layout-3"])
+        for note_id in (unchecked, long_word, three_lines, invalid_key, blank_option, outside_selection):
+            self.assertFalse(self.collection.get_note(note_id).tags)
+        self.collection.undo()
+        self.assertEqual(self.collection.get_note(binary).tags, ["subject::science"])
+        self.assertFalse(self.collection.get_note(columns).tags)
+        self.assertEqual(self.collection.get_note(recall).tags, ["Material::note-recall-mode-2"])
+        self.assertFalse(self.collection.get_note(default_recall).tags)
+        self.assertEqual(self.collection.get_note(changed).tags, ["Material::note-layout-1"])
 
     def test_browser_basic_conversion_preselects_material_in_native_dialog(self):
         app = QApplication.instance() or QApplication([])

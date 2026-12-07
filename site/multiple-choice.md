@@ -8,6 +8,22 @@ Choose the **Anki** appearance from the style selector when you want these inter
 
 Anki shows radio buttons when one choice is correct and checkboxes when multiple choices are correct. On the answer side, your selections remain visible while the card highlights correct answers, missed answers, and incorrect selections.
 
+## Recall mode
+
+Try to answer from memory before revealing the card. Recall mode shows only the question on the front. The back reveals the correct choices with the explanation and source, when provided. Enable it on a note with `Material::note-recall-mode-2`, or use `Material::note-recall-mode-1` for regular Multiple Choice review.
+
+In the [interactive demo](./demos/multiple-choice), open **Multiple choice settings** and select **Recall** under **Mode**.
+
+## Binary layout and selection controls
+
+Use **Binary** for true/false and yes/no questions. Put True or Yes in Option A and False or No in Option B.
+
+![Binary layout for a true/false question](/screenshots/mc-layout-binary.png)
+
+For questions with multiple correct answers, show a live counter such as `(1/2)`, limit how many choices can be selected, or enable both. Configure these options in the note type defaults or override them per note.
+
+![Selection count showing two selected answers and two disabled choices](/screenshots/mc-selection-count-limit.png)
+
 ## Add more answer options
 
 **One note type can have questions with different numbers of choices.** Always fill in **Option A** and **Option B**. Leave any unused option fields empty. Anki only renders a conditional block such as <code v-pre>{{#Option E}}…{{/Option E}}</code> when that field has content, so a note with two answers shows two rows even if the note type has ten option fields.
@@ -34,12 +50,15 @@ If you extend a note type managed by the add-on, keep a copy of your custom temp
 When creating or editing a note type, choose defaults for:
 
 - Shuffling options.
-- One- or two-column layout.
+- Review mode, including Recall.
+- One column, two columns, or Binary.
+- Selection counter and limit.
 - Option labels, including letters, numbers, and other numbering systems.
 - Answer feedback mode.
 - Feedback palette: green/red, blue/orange, or monochrome.
 - Optional ✓ and ✕ feedback symbols, or a playful 🥳 and 🤔 emoji mode.
 - Optional sound when revealing the answer.
+- Optional vibration when revealing the answer on supported devices.
 
 Monochrome feedback uses solid and dashed outlines to distinguish correct and incorrect options without relying on color. Blue/orange is an alternative to green/red. Layout, labels, feedback mode, palette, symbols, sound, and shuffle can each be overridden per note with Anki tags.
 

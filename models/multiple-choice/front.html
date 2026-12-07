@@ -3,7 +3,10 @@
      Supported values: https://github.com/cdmoro/anki-material-notes/blob/main/docs/multiple-choice-settings.md -->
 <template data-mc-defaults>
     {
+        "recallMode": false,
         "shuffleOptions": false,
+        "limitSelections": false,
+        "showSelectionCount": false,
         "optionLabels": "none",
         "optionLayout": 1,
         "answerFeedback": "correct-and-errors",
@@ -14,7 +17,9 @@
     }
 </template>
 <div class="note front question-card {{Tags}}" data-mc-front>
-    <div class="body question front-content">{{Question}}</div>
+    <div class="body question front-content flex flex-col">
+        <div class="mc-question-content">{{Question}}</div>
+    </div>
     <div id="answer" class="choice-answer-anchor" data-mc-answer-anchor aria-hidden="true"></div>
     <div class="body question-options">
         <ol type="A">
@@ -62,17 +67,13 @@
         if (!root || root.dataset.mcInitialized) return;
         root.dataset.mcInitialized = "true";
 
-        const options = Array.from(root.querySelectorAll("[data-choice]"));
-        root.mcTagTokens = Array.from(new Set([
-            ...root.classList,
-            ..."{{Tags}}".trim().split(/\s+/).filter(Boolean),
-        ].map(token => token.replace(/^Material::/, ""))));
         const tagsRaw = "{{Tags}}";
-        const reservedConfig = /^note-(?:layout|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|vibration-feedback|shuffle-options)(?:-|$)/;
+        const reservedConfig = /^note-(?:layout|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|vibration-feedback|shuffle-options|recall-mode|limit-selections|show-selection-count)(?:-|$)/;
         const tagTokens = Array.from(new Set([
             ...root.classList,
             ...tagsRaw.trim().split(/\s+/).filter(Boolean),
         ].map(token => token.replace(/^Material::/, ""))));
+        root.mcTagTokens = tagTokens;
         const validChoice = (family, max) => {
             const matches = tagTokens.map(token => new RegExp(`^note-${family}-(\\d+)$`).exec(token))
                 .filter(match => match && Number(match[1]) >= 1 && Number(match[1]) <= max);
@@ -87,11 +88,46 @@
             try { defaults = JSON.parse(config.content.textContent) ?? {}; } catch (_) {}
         }
         root.mcDefaults = defaults;
+        const isAnswerSide = Boolean(root.closest("[data-mc-back]"));
+        const question = root.querySelector(".question");
+        const questionContent = question.querySelector(".mc-question-content");
+        questionContent.querySelectorAll(".replay-button, .replaybutton, .soundLink, audio").forEach(player => {
+            if (questionContent.contains(player)) question.append(player);
+        });
+        window.materialNotesShortcutListeners?.abort();
+        const stateKey = "mc";
+        const recallTags = tagTokens.filter(token => /^note-recall-mode-[12]$/.test(token));
+        root.mcRecallMode = recallTags.length === 1
+            ? recallTags[0] === "note-recall-mode-2" : defaults.recallMode === true;
+        if (root.mcRecallMode) {
+            const choices = root.querySelector(".question-options");
+            if (isAnswerSide) choices.hidden = true;
+            else {
+                root.setAttribute("data-mc-recall-front", "");
+                choices.remove();
+            }
+            try { Persistence.setItem(stateKey, null); } catch (_) {}
+            return;
+        }
+
+        const options = Array.from(root.querySelectorAll("[data-choice]"));
+        const answerKey = root.querySelector("[data-mc-answer-key]").textContent;
+        const available = new Set(options.map(option => option.dataset.choice));
+        const answerPattern = /^\s*(?:[A-Z]|\d+)(?:(?:\s*,\s*|\s+)(?:[A-Z]|\d+))*\s*$/i;
+        const answerTokens = answerKey.trim() && answerPattern.test(answerKey)
+            ? answerKey.toUpperCase().match(/[A-Z]|\d+/g) || [] : [];
+        const correct = new Set(answerTokens.map(token => {
+            if (/^[A-Z]$/.test(token)) return token;
+            const number = Number(token);
+            return number >= 1 && number <= 10 ? String.fromCharCode(64 + number) : null;
+        }).filter(choice => choice && available.has(choice)));
+        const multiple = correct.size > 1;
+        const optionLayout = validChoice("layout", 3) || defaults.optionLayout;
+        const binary = optionLayout === 3 && options.length === 2 && correct.size === 1;
         const shuffleTag = validChoice("shuffle-options", 2);
-        const shuffle = shuffleTag ? shuffleTag === 2 : defaults.shuffleOptions === true;
+        const shuffle = !binary && (shuffleTag ? shuffleTag === 2 : defaults.shuffleOptions === true);
         const vibrationTag = validChoice("vibration-feedback", 2);
         defaults.vibrationFeedback = vibrationTag ? vibrationTag - 1 : defaults.vibrationFeedback;
-        const stateKey = "mc";
         const symbolsTag = validChoice("feedback-symbols", 3);
         const legacySymbols = defaults.showFeedbackSymbols;
         const configuredSymbols = typeof defaults.feedbackSymbols === "boolean"
@@ -106,8 +142,6 @@
         const { optionLabels } = defaults;
         const labelStyle = labelTag || (optionLabels === "letters" ? "upper-alpha"
             : optionLabels === "numbers" ? "decimal" : labelStyles.includes(optionLabels) ? optionLabels : "none");
-        const isAnswerSide = Boolean(root.closest("[data-mc-back]"));
-        window.materialNotesShortcutListeners?.abort();
         const signature = [
             root.querySelector(".question")?.textContent.trim() || "",
             ...options.map(option => `${option.dataset.choice}:${option.textContent.trim()}`).sort()
@@ -121,7 +155,7 @@
         let saved;
         try { saved = isAnswerSide ? Persistence.getItem(stateKey) : null; } catch (_) { saved = null; }
         const canonicalOrder = options.map(option => option.dataset.choice).sort();
-        let order = saved && Array.isArray(saved.order) ? saved.order : canonicalOrder;
+        let order = !binary && Array.isArray(saved?.order) ? saved.order : canonicalOrder;
         if (!isAnswerSide && shuffle) {
             let lastOrder;
             try { lastOrder = Persistence.getItem(lastOrderKey); } catch (_) {}
@@ -148,32 +182,47 @@
         const list = root.querySelector("ol");
         list.classList.add("mc-labeled");
         list.style.setProperty("--mc-list-style", labelStyle);
-        const optionLayout = validChoice("layout", 2) || defaults.optionLayout;
-        list.classList.toggle("mc-show-feedback-symbols", feedbackSymbols !== "none");
-        list.dataset.mcFeedbackSymbols = feedbackSymbols;
-        list.classList.toggle("mc-two-columns", optionLayout === 2);
-        list.classList.toggle("mc-no-labels", labelStyle === "none");
+        list.classList.toggle("mc-show-feedback-symbols", !binary && feedbackSymbols !== "none");
+        list.dataset.mcFeedbackSymbols = binary ? "none" : feedbackSymbols;
+        list.classList.toggle("mc-binary", binary);
+        list.classList.toggle("mc-two-columns", binary || optionLayout === 2);
+        list.classList.toggle("mc-no-labels", binary || labelStyle === "none");
         order.filter(letter => byLetter.has(letter)).forEach(letter => list.appendChild(byLetter.get(letter)));
         const stopReviewTap = event => event.stopPropagation();
         if (!isAnswerSide) {
             // Keep taps between options from showing the answer in AnkiMobile.
             list.addEventListener("touchend", stopReviewTap, { passive: true });
         }
-        const answerKey = root.querySelector("[data-mc-answer-key]").textContent;
-        const available = new Set(options.map(option => option.dataset.choice));
-        const answerPattern = /^\s*(?:[A-Z]|\d+)(?:(?:\s*,\s*|\s+)(?:[A-Z]|\d+))*\s*$/i;
-        const answerTokens = answerKey.trim() && answerPattern.test(answerKey)
-            ? answerKey.toUpperCase().match(/[A-Z]|\d+/g) || [] : [];
-        const correct = new Set(answerTokens.map(token => {
-            if (/^[A-Z]$/.test(token)) return token;
-            const number = Number(token);
-            return number >= 1 && number <= 10 ? String.fromCharCode(64 + number) : null;
-        }).filter(choice => choice && available.has(choice)));
-        const multiple = correct.size > 1;
         // Anki reruns FrontSide inside the back. Restore there, but start every
         // newly presented front with no answers selected.
         const selected = new Set(isAnswerSide ? saved?.selected || [] : []);
-        options.forEach(option => {
+        const limitTag = validChoice("limit-selections", 2);
+        const countTag = validChoice("show-selection-count", 2);
+        const limitSelections = !isAnswerSide && multiple && (limitTag ? limitTag === 2 : defaults.limitSelections === true);
+        const showSelectionCount = !isAnswerSide && multiple && (countTag ? countTag === 2 : defaults.showSelectionCount === true);
+        let selectionCount;
+        if (showSelectionCount) {
+            selectionCount = document.createElement("span");
+            selectionCount.className = "mc-selection-count";
+            selectionCount.setAttribute("aria-live", "polite");
+            // Keep the counter in the final text block when Anki wraps the field in divs.
+            const lastTextPart = block => {
+                const part = Array.from(block.childNodes).reverse().find(node => node.textContent.trim());
+                return part?.matches?.("div, p") ? lastTextPart(part) : part;
+            };
+            const endOfQuestion = lastTextPart(questionContent);
+            if (endOfQuestion) endOfQuestion.after(selectionCount);
+            else questionContent.append(selectionCount);
+        }
+        const updateSelection = () => {
+            if (selectionCount) selectionCount.textContent = `(${selected.size}/${correct.size})`;
+            if (!limitSelections) return;
+            inputs.forEach(input => {
+                input.disabled = selected.size >= correct.size && !input.checked;
+                byLetter.get(input.value).toggleAttribute("data-mc-selection-disabled", input.disabled);
+            });
+        };
+        const inputs = options.map(option => {
             const input = document.createElement("input");
             input.type = multiple ? "checkbox" : "radio";
             input.name = "mc-answer";
@@ -184,6 +233,7 @@
                 input.addEventListener("change", () => {
                     if (!multiple) selected.clear();
                     if (input.checked) selected.add(input.value); else selected.delete(input.value);
+                    updateSelection();
                     try { Persistence.setItem(stateKey, { order, selected: Array.from(selected) }); } catch (_) {}
                 });
                 // Preserve native selection while stopping AnkiMobile's show-answer gesture.
@@ -194,6 +244,13 @@
             content.className = "mc-option-content";
             content.append(...Array.from(option.childNodes));
             label.append(input, content);
+            if (binary) {
+                input.setAttribute("aria-label", content.textContent.trim() || (input.value === "A" ? "Yes" : "No"));
+                const icon = document.createElement("span");
+                icon.className = "mc-binary-icon";
+                icon.setAttribute("aria-hidden", "true");
+                label.append(icon);
+            }
             option.replaceChildren(label);
             if (!isAnswerSide) {
                 const badge = document.createElement("span");
@@ -201,8 +258,10 @@
                 badge.setAttribute("aria-hidden", "true");
                 option.append(badge);
             }
+            return input;
         });
         if (!isAnswerSide) {
+            updateSelection();
             const controller = new AbortController();
             window.materialNotesShortcutListeners = controller;
             const { signal } = controller;
@@ -223,9 +282,9 @@
                 if (digit === undefined || event.repeat) return;
                 const index = digit === "0" ? 9 : Number(digit) - 1;
                 const input = list.children[index]?.querySelector("input");
-                if (!input || input.disabled) return;
+                if (!input) return;
                 event.preventDefault();
-                input.click();
+                if (!input.disabled) input.click();
             }, { signal });
             window.addEventListener("keyup", event => {
                 // A webview may still report Alt as held on the modifier's own keyup.
