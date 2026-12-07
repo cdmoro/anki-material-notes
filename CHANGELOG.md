@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0
+
+### Multiple Choice note type
+
+- **Recall mode** shows the question on the front and reveals the correct answers, plus any explanation or source, on the back.
+- **Binary** adds side-by-side ✓ and ✕ controls for true/false and yes/no questions with two options and one correct answer.
+- **Show selection count** appends a live count such as `(1/2)` to questions with multiple correct answers.
+- **Limit selections** disables unchecked options once the number of selections reaches the number of correct answers. Deselecting an option makes the others available again. The counter and limit are independent and off by default.
+- Question audio appears below the prompt, with the counter the same size as the question text.
+
+### Anki Desktop add-on
+
+- **Browse → Suggest layouts…** finds candidates for Binary or two columns in selected Multiple Choice notes. Review the suggestions before applying layout tags. Existing layout tags are respected.
+- **Browse → Convert to Material Basic…** creates or reuses a styled Basic note type and opens Anki’s **Change Note Type** dialog for the selected Front/Back notes.
+- Recall, Binary, the counter, and the selection limit are available as note type defaults and individual overrides in Browse. The website demo also supports these settings in its copyable templates.
+
 ## 0.5.1
 
 - Adds a note type picker, deck scope, and a summary of current styles to **Apply style…**.

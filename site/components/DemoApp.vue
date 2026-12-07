@@ -144,6 +144,7 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useData, withBase } from 'vitepress'
 import { version } from '../../manifest.json'
 import { playFeedbackSound } from '../../src/js/feedback-sounds.js'
+import { initializeMaterialNotesDemo } from '../../src/js/main.js'
 import '../../src/styles/_page.css'
 import '../../models/styles.css'
 
@@ -226,8 +227,8 @@ onMounted(async () => {
     stylesheet.href = `/models/styles.css?v=${version}`
     document.head.append(stylesheet)
   }
-  for (const src of ['/src/js/card-setup-sources.js', '/src/js/main.js', '/src/js/demo-locales.js']) {
-    await new Promise((resolve, reject) => {
+  function loadDemoScript(src) {
+    return new Promise((resolve, reject) => {
       const script = document.createElement('script')
       script.async = false
       script.src = `${src}?v=${version}`
@@ -238,6 +239,10 @@ onMounted(async () => {
       console.error('Material Notes demo failed to initialize:', error)
     })
   }
+  await loadDemoScript('/src/js/card-setup-sources.js')
+  if (!demoCard.value) return
+  initializeMaterialNotesDemo(demoCard.value)
+  await loadDemoScript('/src/js/demo-locales.js')
 })
 
 onBeforeUnmount(() => {

@@ -1,5 +1,4 @@
-(function initializeMaterialNotesDemo() {
-const card = document.querySelector(".material-demo");
+export function initializeMaterialNotesDemo(card) {
 const examples = card.querySelectorAll(".card-example");
 const notes = card.querySelectorAll(".card-example .note");
 const colorSelect = document.querySelector("#color");
@@ -7,6 +6,7 @@ const finishes = document.querySelectorAll("[data-finish]");
 const templatePreviews = new Map();
 const codeHighlightObservers = new WeakMap();
 const optionCountPreference = "note-mc-option-count";
+const answerModePreference = "note-mc-answer-mode";
 const optionLabelPreference = "note-mc-option-labels";
 const answerFeedbackPreference = "note-mc-answer-feedback";
 const feedbackPalettePreference = "note-mc-feedback-palette";
@@ -15,6 +15,13 @@ const soundFeedbackPreference = "note-mc-sound-feedback";
 const vibrationFeedbackPreference = "note-mc-vibration-feedback";
 const optionLayoutPreference = "note-mc-option-layout";
 const shuffleDefaultPreference = "note-mc-shuffle-default";
+const recallModePreference = "note-mc-recall-mode";
+const selectionPreferenceKeys = {
+    limitSelections: "note-mc-limit-selections",
+    showSelectionCount: "note-mc-show-selection-count",
+};
+const selectionSettings = Object.fromEntries(Object.entries(selectionPreferenceKeys)
+    .map(([setting, key]) => [setting, readPreference(key) === "true"]));
 const savedOptionCount = Number(readPreference(optionCountPreference));
 const initialOptionCount = Number.isInteger(savedOptionCount) && savedOptionCount >= 2 && savedOptionCount <= 10
     ? savedOptionCount : 4;
@@ -22,8 +29,9 @@ const savedAnswerFeedback = readPreference(answerFeedbackPreference);
 const savedOptionLayout = readPreference(optionLayoutPreference)
     ?? readPreference("note-mc2-option-layout-multiple-choice-2")
     ?? readPreference("note-mc2-option-layout-multiple-choice-2-single");
-let currentOptionLayout = savedOptionLayout === "2" ? "2" : "1";
+let currentOptionLayout = ["1", "2", "3"].includes(savedOptionLayout) ? savedOptionLayout : "1";
 let currentShuffleDefault = readPreference(shuffleDefaultPreference) === "true";
+let recallMode = readPreference(recallModePreference) === "true";
 let currentAnswerFeedback = ["correct-and-errors", "all", "mistakes"].includes(savedAnswerFeedback)
     ? savedAnswerFeedback : "correct-and-errors";
 const savedFeedbackPalette = readPreference(feedbackPalettePreference);
@@ -113,7 +121,9 @@ function updateTemplatePreviews() {
                 (_, start, defaults, end) => {
                     const settings = {
                         ...JSON.parse(defaults),
+                        recallMode,
                         shuffleOptions: currentShuffleDefault,
+                        ...selectionSettings,
                         optionLabels: selectedOptionLabelStyle(),
                         optionLayout: Number(currentOptionLayout),
                         answerFeedback: currentAnswerFeedback,
@@ -274,6 +284,10 @@ function normalizeMultipleChoiceAnswers(raw, available) {
     }).filter(choice => choice && available.has(choice));
 }
 
+function usesBinaryLayout(example, layout = currentOptionLayout) {
+    return layout === "3" && example.dataset.mcSelection === "single";
+}
+
 function resetMultipleChoicePreview(example) {
     const back = example.querySelector(".choice-answer-card");
     delete back.dataset.mcSoundFeedbackPlayed;
@@ -282,12 +296,14 @@ function resetMultipleChoicePreview(example) {
     const previousOrder = Array.from(list.querySelectorAll("[data-choice]"));
     const canonicalOrder = [...previousOrder].sort((a, b) => a.dataset.choice.localeCompare(b.dataset.choice));
     // Trim before shuffling so the required options and their correct answers stay visible.
-    const count = selectedOptionCount();
+    const binary = usesBinaryLayout(example);
+    const count = binary ? 2 : selectedOptionCount();
+    setMultipleChoiceSample(example, binary ? "binary" : example.dataset.mcSelection);
     const options = canonicalOrder.slice(0, count);
     const available = new Set(options.map(option => option.dataset.choice));
     const answers = example.querySelector('[data-example-field="Correct Answers"]').textContent;
     const correctCount = new Set(normalizeMultipleChoiceAnswers(answers, available)).size;
-    if (currentShuffleDefault) {
+    if (currentShuffleDefault && !binary) {
         for (let index = options.length - 1; index > 0; index--) {
             const other = Math.floor(Math.random() * (index + 1));
             [options[index], options[other]] = [options[other], options[index]];
@@ -303,6 +319,12 @@ function resetMultipleChoicePreview(example) {
         const input = option.querySelector("input");
         input.checked = false;
         input.type = correctCount > 1 ? "checkbox" : "radio";
+        if (binary) {
+            input.setAttribute("aria-label", option.querySelector(".mc-option-content").textContent);
+            card.closest(".demo-page")?.translateDemoTree?.(input);
+        } else {
+            input.removeAttribute("aria-label");
+        }
     });
     list.append(...options, ...canonicalOrder.slice(count));
 }
@@ -312,16 +334,46 @@ function updateMultipleChoicePreview(showAnswer) {
         const back = example.querySelector(".choice-answer-card");
         back.dataset.mcFeedbackPalette = currentFeedbackPalette;
         const optionList = example.querySelector(".question-options ol");
-        optionList.classList.toggle("mc-show-feedback-symbols", feedbackSymbols !== "none");
-        optionList.dataset.mcFeedbackSymbols = feedbackSymbols;
-        const count = selectedOptionCount();
+        const binary = usesBinaryLayout(example);
+        const count = binary ? 2 : selectedOptionCount();
         const answers = example.querySelector('[data-example-field="Correct Answers"]')?.textContent.trim() || "";
         const allOptions = Array.from(example.querySelectorAll("[data-choice]"));
         const options = allOptions.slice(0, count);
-        allOptions.forEach((option, index) => { option.hidden = index >= count; });
         const available = new Set(options.map(option => option.dataset.choice));
         const correct = new Set(normalizeMultipleChoiceAnswers(answers, available));
         const selected = multipleChoicePreviewSelections.get(example.id) || new Set();
+        const interactiveMultiple = !recallMode && !showAnswer && correct.size > 1;
+        const limitSelections = interactiveMultiple && selectionSettings.limitSelections;
+        if (limitSelections && selected.size > correct.size) {
+            Array.from(selected).slice(correct.size).forEach(choice => selected.delete(choice));
+        }
+        const selectionCount = example.querySelector(".mc-selection-count");
+        selectionCount.hidden = !interactiveMultiple || !selectionSettings.showSelectionCount;
+        selectionCount.textContent = selectionCount.hidden ? "" : `(${selected.size}/${correct.size})`;
+        const recallPreview = example.querySelector("[data-mc-recall-preview]");
+        optionList.closest(".question-card").toggleAttribute("data-mc-recall-front", recallMode && !showAnswer);
+        optionList.parentElement.hidden = recallMode;
+        recallPreview.hidden = !recallMode || !showAnswer;
+        example.querySelector("[data-mc-binary-help]").hidden = currentOptionLayout !== "3" || binary;
+        optionList.classList.toggle("mc-binary", binary);
+        optionList.classList.toggle("mc-two-columns", binary || currentOptionLayout === "2");
+        optionList.classList.toggle("mc-no-labels", binary || selectedOptionLabelStyle() === "none");
+        allOptions.forEach((option, index) => { option.hidden = index >= count; });
+        if (recallMode) {
+            optionList.classList.remove("mc-shortcuts-visible");
+            const correctOptions = options.filter(option => showAnswer && correct.has(option.dataset.choice))
+                .sort((a, b) => a.dataset.choice.localeCompare(b.dataset.choice));
+            recallPreview.querySelector("ol").replaceChildren(...correctOptions.map(option => {
+                const item = document.createElement("li");
+                const content = option.querySelector(".mc-option-content");
+                item.append(...Array.from(content.childNodes, node => node.cloneNode(true)));
+                return item;
+            }));
+            return;
+        }
+
+        optionList.classList.toggle("mc-show-feedback-symbols", !binary && feedbackSymbols !== "none");
+        optionList.dataset.mcFeedbackSymbols = binary ? "none" : feedbackSymbols;
         const exactMatch = selected.size > 0 && selected.size === correct.size
             && Array.from(correct).every(choice => selected.has(choice));
         allOptions.forEach(option => {
@@ -334,7 +386,14 @@ function updateMultipleChoicePreview(showAnswer) {
             option.classList.toggle("wrong-answer", showAnswer && highlightWrong);
             option.classList.toggle("missed-answer", showAnswer && !selectedChoice && isCorrect);
             option.querySelector(".mc-feedback-symbol")?.remove();
-            if (showAnswer && !option.hidden && feedbackSymbols !== "none" && (highlightCorrect || highlightWrong)) {
+            const input = option.querySelector("input");
+            if (binary && showAnswer && (highlightCorrect || highlightWrong)) {
+                input.setAttribute("aria-description", highlightCorrect ? "Correct" : "Incorrect");
+                card.closest(".demo-page")?.translateDemoTree?.(input);
+            } else {
+                input.removeAttribute("aria-description");
+            }
+            if (!binary && showAnswer && !option.hidden && feedbackSymbols !== "none" && (highlightCorrect || highlightWrong)) {
                 const symbol = document.createElement("span");
                 symbol.className = "mc-feedback-symbol";
                 symbol.setAttribute("role", "img");
@@ -373,16 +432,36 @@ function updateMultipleChoicePreview(showAnswer) {
                 try { vibrate.call(window.navigator, exactMatch ? [70, 105, 175] : [175, 105, 70]); } catch (_) {}
             }
         }
-        options.forEach(option => {
+        allOptions.forEach(option => {
             const input = option.querySelector("input");
-            if (!input) return;
-            if (showAnswer) input.checked = selected.has(option.dataset.choice);
-            input.disabled = showAnswer;
+            input.checked = selected.has(option.dataset.choice);
+            const limited = limitSelections && selected.size >= correct.size && !input.checked;
+            input.disabled = showAnswer || limited;
+            option.toggleAttribute("data-mc-selection-disabled", limited);
         });
         const feedback = example.querySelector("[data-mc-feedback]");
         if (feedback) feedback.hidden = true;
     });
 }
+
+const reviewModeButtons = card.querySelectorAll("[data-mc-mode]");
+function updateReviewModeButtons() {
+    reviewModeButtons.forEach(button => {
+        button.setAttribute("aria-pressed", button.dataset.mcMode === (recallMode ? "recall" : "mcqs"));
+    });
+}
+updateReviewModeButtons();
+reviewModeButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        if (button.getAttribute("aria-pressed") === "true") return;
+        recallMode = button.dataset.mcMode === "recall";
+        savePreference(recallModePreference, String(recallMode));
+        updateReviewModeButtons();
+        document.querySelectorAll(".multiple-choice-js-example").forEach(resetMultipleChoicePreview);
+        updateMultipleChoicePreview(!card.classList.contains("front-side"));
+        updateTemplatePreviews();
+    });
+});
 
 const optionLabelSelects = document.querySelectorAll("[data-mc-label-select]");
 optionLabelSelects.forEach(select => {
@@ -401,7 +480,9 @@ optionCountSelects.forEach(select => {
     select.addEventListener("change", () => {
         optionCountSelects.forEach(other => { other.value = select.value; });
         savePreference(optionCountPreference, select.value);
-        document.querySelectorAll(".multiple-choice-js-example").forEach(resetMultipleChoicePreview);
+        card.querySelectorAll(".multiple-choice-js-example").forEach(example => {
+            if (!usesBinaryLayout(example)) resetMultipleChoicePreview(example);
+        });
         updateMultipleChoicePreview(card.classList.contains("front-side") === false);
         updateTemplatePreviews();
         updateMultipleChoiceFields();
@@ -420,12 +501,18 @@ answerFeedbackSelects.forEach(select => {
     });
 });
 
-const feedbackPaletteSelects = document.querySelectorAll("[data-mc-feedback-palette-select]");
-feedbackPaletteSelects.forEach(select => {
-    select.value = currentFeedbackPalette;
-    select.addEventListener("change", () => {
-        currentFeedbackPalette = select.value;
-        feedbackPaletteSelects.forEach(other => { other.value = currentFeedbackPalette; });
+const feedbackPaletteButtons = card.querySelectorAll("button[data-mc-feedback-palette]");
+function updateFeedbackPaletteButtons() {
+    feedbackPaletteButtons.forEach(button => {
+        button.setAttribute("aria-pressed", button.dataset.mcFeedbackPalette === currentFeedbackPalette);
+    });
+}
+updateFeedbackPaletteButtons();
+feedbackPaletteButtons.forEach(button => {
+    button.addEventListener("click", () => {
+        if (button.getAttribute("aria-pressed") === "true") return;
+        currentFeedbackPalette = button.dataset.mcFeedbackPalette;
+        updateFeedbackPaletteButtons();
         savePreference(feedbackPalettePreference, currentFeedbackPalette);
         updateMultipleChoicePreview(!card.classList.contains("front-side"));
         updateTemplatePreviews();
@@ -444,58 +531,29 @@ feedbackSymbolSelects.forEach(select => {
     });
 });
 
-const soundFeedbackSelects = document.querySelectorAll("[data-mc-sound-feedback-select]");
-soundFeedbackSelects.forEach(select => {
-    select.value = String(soundFeedback);
-    select.addEventListener("change", () => {
-        soundFeedback = select.value === "1" ? 1 : 0;
-        soundFeedbackSelects.forEach(other => { other.value = String(soundFeedback); });
+const soundFeedbackToggle = card.querySelector("[data-mc-sound-feedback-toggle]");
+if (soundFeedbackToggle) {
+    soundFeedbackToggle.checked = soundFeedback === 1;
+    soundFeedbackToggle.addEventListener("change", () => {
+        soundFeedback = Number(soundFeedbackToggle.checked);
         savePreference(soundFeedbackPreference, String(soundFeedback));
         document.querySelectorAll(".multiple-choice-js-example .choice-answer-card").forEach(back => { delete back.dataset.mcSoundFeedbackPlayed; });
         updateMultipleChoicePreview(!card.classList.contains("front-side"));
         updateTemplatePreviews();
     });
-});
+}
 
-const vibrationFeedbackSelects = document.querySelectorAll("[data-mc-vibration-feedback-select]");
-vibrationFeedbackSelects.forEach(select => {
-    select.value = String(vibrationFeedback);
-    select.addEventListener("change", () => {
-        vibrationFeedback = select.value === "1" ? 1 : 0;
-        vibrationFeedbackSelects.forEach(other => { other.value = String(vibrationFeedback); });
+const vibrationFeedbackToggle = card.querySelector("[data-mc-vibration-feedback-toggle]");
+if (vibrationFeedbackToggle) {
+    vibrationFeedbackToggle.checked = vibrationFeedback === 1;
+    vibrationFeedbackToggle.addEventListener("change", () => {
+        vibrationFeedback = Number(vibrationFeedbackToggle.checked);
         savePreference(vibrationFeedbackPreference, String(vibrationFeedback));
         document.querySelectorAll(".multiple-choice-js-example .choice-answer-card").forEach(back => { delete back.dataset.mcVibrationFeedbackPlayed; });
         updateMultipleChoicePreview(!card.classList.contains("front-side"));
         updateTemplatePreviews();
     });
-});
-
-const vibrationSupportMessage = "Vibration is unavailable in this browser or app.";
-const refreshVibrationSupport = () => {
-    const supported = typeof window.navigator?.vibrate === "function";
-    document.querySelectorAll("[data-mc-vibration-support]").forEach(status => {
-        status.textContent = supported ? "" : vibrationSupportMessage;
-    });
-};
-refreshVibrationSupport();
-window.addEventListener("pageshow", refreshVibrationSupport);
-document.querySelectorAll("[data-mc-vibration-preview]").forEach(button => {
-    button.addEventListener("click", () => {
-        const vibrate = window.navigator?.vibrate;
-        const status = button.closest(".mc-feedback-preview-control")?.querySelector("[data-mc-vibration-support]");
-        if (typeof vibrate !== "function") {
-            if (status) status.textContent = vibrationSupportMessage;
-            return;
-        }
-        try {
-            const correct = button.dataset.mcVibrationPreview === "correct";
-            const accepted = vibrate.call(window.navigator, correct ? [70, 105, 175] : [175, 105, 70]);
-            if (status) status.textContent = accepted === false ? vibrationSupportMessage : "";
-        } catch (_) {
-            if (status) status.textContent = vibrationSupportMessage;
-        }
-    });
-});
+}
 
 const shuffleToggle = card.querySelector("[data-mc-shuffle-toggle]");
 if (shuffleToggle) {
@@ -509,30 +567,68 @@ if (shuffleToggle) {
     });
 }
 
+card.querySelectorAll("[data-mc-selection-setting]").forEach(toggle => {
+    const setting = toggle.dataset.mcSelectionSetting;
+    toggle.checked = selectionSettings[setting];
+    toggle.addEventListener("change", () => {
+        selectionSettings[setting] = toggle.checked;
+        savePreference(selectionPreferenceKeys[setting], String(toggle.checked));
+        updateMultipleChoicePreview(!card.classList.contains("front-side"));
+        updateTemplatePreviews();
+    });
+});
+
+const selectionButtons = document.querySelectorAll("[data-mc-selection]");
+function applyAnswerMode(example, mode) {
+    example.dataset.mcSelection = mode;
+    selectionButtons.forEach(button => {
+        button.setAttribute("aria-pressed", button.dataset.mcSelection === mode);
+    });
+}
+
+function saveAnswerMode(mode) {
+    savePreference(answerModePreference, mode);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("answers")) {
+        url.searchParams.set("answers", mode);
+        window.history.replaceState(window.history.state, "", url);
+    }
+}
+
 const optionLayoutButtons = card.querySelectorAll("[data-mc-layout]");
 function updateOptionLayout() {
     optionLayoutButtons.forEach(button => {
         button.setAttribute("aria-pressed", button.dataset.mcLayout === currentOptionLayout);
     });
-    card.querySelectorAll(".multiple-choice-js-example .question-options ol").forEach(list => {
-        list.classList.toggle("mc-two-columns", currentOptionLayout === "2");
-    });
 }
 updateOptionLayout();
 optionLayoutButtons.forEach(button => {
     button.addEventListener("click", () => {
+        const previousLayout = currentOptionLayout;
         currentOptionLayout = button.dataset.mcLayout;
         savePreference(optionLayoutPreference, currentOptionLayout);
         updateOptionLayout();
+        card.querySelectorAll(".multiple-choice-js-example").forEach(example => {
+            const wasBinary = usesBinaryLayout(example, previousLayout);
+            if (currentOptionLayout === "3" && example.dataset.mcSelection === "multiple") {
+                applyAnswerMode(example, "single");
+                saveAnswerMode("single");
+            }
+            if (wasBinary !== usesBinaryLayout(example)) {
+                resetMultipleChoicePreview(example);
+            }
+        });
+        updateMultipleChoicePreview(!card.classList.contains("front-side"));
+        updateMultipleChoiceFields();
         updateTemplatePreviews();
     });
 });
 
 function updateMultipleChoiceLabels(style) {
-    document.querySelectorAll(".multiple-choice-js-example .question-options ol").forEach(list => {
+    document.querySelectorAll(".multiple-choice-js-example .question-options ol:not(.mc-recall-answers)").forEach(list => {
         list.style.listStyleType = style;
         list.style.setProperty("--mc-list-style", style);
-        list.classList.toggle("mc-no-labels", style === "none");
+        list.classList.toggle("mc-no-labels", list.classList.contains("mc-binary") || style === "none");
     });
     templatePreviews.forEach(({ code, content, raw }, note) => {
         if (!raw && note.closest(".multiple-choice-js-example")) {
@@ -556,6 +652,13 @@ function ensureMultipleChoicePreviewOptions(example) {
 }
 
 const multipleChoiceSamples = {
+    binary: {
+        question: "Venus is known as the Red Planet.",
+        options: ["True", "False"],
+        answers: "B",
+        explanation: "Mars is known as the Red Planet. Iron minerals on its surface give it a reddish appearance.",
+        source: "Solar system quiz · True or false",
+    },
     single: {
         question: "Which planet is known as the Red Planet?",
         options: ["Venus", "Mars", "Jupiter", "Mercury", "Earth", "Saturn", "Uranus", "Neptune", "Kepler-22b", "Proxima Centauri b"],
@@ -586,13 +689,6 @@ function setMultipleChoiceSample(example, mode) {
 
 function updateMultipleChoiceFields() {
     const count = selectedOptionCount();
-    document.querySelectorAll(".multiple-choice-js-example [data-example-field^='Option ']").forEach(field => {
-        const index = field.dataset.exampleField.charCodeAt(7) - 65;
-        field.hidden = index >= count;
-    });
-    document.querySelectorAll(".multiple-choice-js-example .question-options li[data-example-if]").forEach(field => {
-        field.hidden = field.dataset.exampleIf.charCodeAt(7) - 65 >= count;
-    });
     document.querySelectorAll(".multiple-choice-js-example .example-fields").forEach(panel => {
         const example = panel.closest(".card-example");
         const fields = new Map(Array.from(example.querySelectorAll("[data-example-field]"),
@@ -645,7 +741,10 @@ document.querySelectorAll(".multiple-choice-js-example").forEach(example => {
         const content = document.createElement("span");
         content.className = "mc-option-content";
         content.append(...Array.from(option.childNodes));
-        label.append(input, content);
+        const icon = document.createElement("span");
+        icon.className = "mc-binary-icon";
+        icon.setAttribute("aria-hidden", "true");
+        label.append(input, content, icon);
         option.replaceChildren(label);
         const badge = document.createElement("span");
         badge.className = "mc-shortcut-badge";
@@ -658,7 +757,7 @@ document.querySelectorAll(".multiple-choice-js-example").forEach(example => {
             hideShortcuts();
             return;
         }
-        if (!card.classList.contains("front-side") || event.defaultPrevented || event.isComposing
+        if (recallMode || !card.classList.contains("front-side") || event.defaultPrevented || event.isComposing
             || event.ctrlKey || event.metaKey || event.shiftKey) return;
         const target = event.target;
         if (target.isContentEditable || target.closest?.("textarea, select, input:not([type=radio], [type=checkbox])")) return;
@@ -669,26 +768,24 @@ document.querySelectorAll(".multiple-choice-js-example").forEach(example => {
         const option = list.children[index];
         if (!option || option.hidden) return;
         const input = option.querySelector("input");
-        if (!input || input.disabled) return;
         event.preventDefault();
-        input.click();
+        if (!input.disabled) input.click();
     });
     window.addEventListener("keyup", event => {
         if (event.key === "Alt" || /^Alt(?:Left|Right)$/.test(event.code) || !event.altKey) hideShortcuts();
     }, { capture: true });
     window.addEventListener("blur", hideShortcuts);
-    const selectionButtons = document.querySelectorAll("[data-mc-selection]");
-    function applySelection(mode) {
-        setMultipleChoiceSample(example, mode);
-        selectionButtons.forEach(button => {
-            button.setAttribute("aria-pressed", button.dataset.mcSelection === mode);
-        });
-    }
-    applySelection(new URLSearchParams(window.location.search).get("answers") === "multiple" ? "multiple" : "single");
+    const url = new URL(window.location.href);
+    const linkedMode = url.searchParams.get("answers");
+    const savedMode = readPreference(answerModePreference);
+    const initialMode = linkedMode === "single" || linkedMode === "multiple" ? linkedMode : savedMode;
+    applyAnswerMode(example, initialMode === "multiple" ? "multiple" : "single");
     selectionButtons.forEach(button => {
         button.addEventListener("click", () => {
             if (button.getAttribute("aria-pressed") === "true") return;
-            applySelection(button.dataset.mcSelection);
+            const mode = button.dataset.mcSelection;
+            saveAnswerMode(mode);
+            applyAnswerMode(example, mode);
             resetMultipleChoicePreview(example);
             setAnswerVisible(false);
             updateMultipleChoiceFields();
@@ -720,7 +817,8 @@ function templateContent(html) {
 function readExampleTemplates(preview) {
     const back = preview.cloneNode(true);
     back.querySelectorAll(".mc-base-default").forEach(note => note.classList.remove("mc-base-default"));
-    back.querySelectorAll(".mc-feedback-symbol, .mc-shortcut-badge").forEach(indicator => indicator.remove());
+    back.querySelectorAll(".mc-feedback-symbol, .mc-shortcut-badge, .mc-selection-count")
+        .forEach(indicator => indicator.remove());
     const front = back.querySelector(".note.front");
     const fields = [];
 
@@ -1083,4 +1181,4 @@ document.querySelectorAll(".multiple-choice-js-example").forEach(resetMultipleCh
 setAnswerVisible(showAnswer);
 updateMultipleChoiceFields();
 updateTemplatePreviews();
-})();
+}

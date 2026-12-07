@@ -1,31 +1,115 @@
-Create interactive multiple-choice cards in Anki Desktop, with configurable feedback and your choice of Material styling or Anki’s familiar look. Review with your keyboard, shuffle answer choices, and adjust individual questions directly from Browse.
+Create interactive multiple-choice cards (MCQs) for Anki. Use the same note type for single-answer and multiple-answer questions, then customize the layout, labels, feedback, and appearance for your deck or for individual questions.
+
+The add-on helps you create and manage note types in **Anki Desktop**. The cards work independently of the add-on, so you can review them on desktop or on mobile after syncing with AnkiWeb.
 
 ![A multiple-choice answer card in light and dark mode](https://anki-material-notes.netlify.app/screenshots/mc-cover-light-dark.png)
 
+**Want to create cards without installing the add-on?** Open the interactive demo and follow **Copy this card to Anki** to set up the fields and copy the front template, back template, and stylesheet into Anki.
+
+[Try the interactive demo and copy the templates](https://anki-material-notes.netlify.app/demos/multiple-choice)
+
 ## Build the questions your deck needs
 
-- **One or several correct answers.** The same note type uses radio buttons for a single correct answer and checkboxes for several.
-- **Two to ten option fields.** Configure how many fields your note type has and fill only the ones a question needs. Add an explanation or source for extra context.
-- **Flexible review.** Shuffle options, choose one or two columns, and show letters, numbers, or labels from other writing systems. On Anki Desktop, hold **Alt** (**Option ⌥** on Mac) and press a number to select an answer.
-- **Accessible feedback.** Choose from three feedback modes and green/red, blue/orange, or monochrome feedback. Add symbols, emoji, short sounds, or vibration on supported devices.
-- **Material or Anki styling.** Try color and country palettes, Base, Filled, Outlined, and Ribbon finishes, or the Anki appearance for Multiple Choice. The add-on also creates Material-styled Basic notes.
+Use radio buttons for a single correct answer or checkboxes for several. Configure **two to ten option fields** for the note type and fill only the ones each question needs. Add an explanation or source for extra context.
 
-## Manage your note types in Anki
+![Single-answer question with radio buttons](https://anki-material-notes.netlify.app/screenshots/mc-selection-single.png)
 
-Open **Tools → Material Notes…** and select **New…** to create a note type with its fields, templates, and stylesheet ready to use. Open **Settings…** to edit the defaults for that type, or use **Apply style…** to change styles on existing notes that use dynamic styling. Choose a deck or all notes of that type and review the current styles before applying the change.
+### One column, two columns, or Binary
 
-![The Material Notes manager with Multiple Choice defaults and decks in use](https://anki-material-notes.netlify.app/screenshots/addon-overview.png)
+Use a **one-column list** for longer answers or put shorter choices side by side in **two columns**. Here’s the same question in both layouts.
 
-## Edit selected notes from Browse
+| One-column list | Two-column layout |
+| --- | --- |
+| ![One-column list with the answer choices stacked vertically](https://anki-material-notes.netlify.app/screenshots/mc-feedback-green-red.png) | ![Two-column layout with the answer choices side by side](https://anki-material-notes.netlify.app/screenshots/mc-layout-two-columns.png) |
 
-Right-click your selection and choose **Apply Material style…** for compatible styled notes or **Edit Multiple Choice settings…** to change settings such as layout, labels, and feedback. The editor shows each current setting beside the note type default. You can change just one setting or return it to its default without memorizing any tag names.
+Shuffle answers and display letters, numbers, labels from other writing systems, or no labels.
+
+| Letter labels | Number labels |
+| --- | --- |
+| ![Answer choices labeled with letters](https://anki-material-notes.netlify.app/screenshots/mc-labels-letters.jpg) | ![Answer choices labeled with numbers](https://anki-material-notes.netlify.app/screenshots/mc-labels-numbers.jpg) |
+
+On Anki Desktop, hold **Alt** (**Option ⌥** on Mac) and press a number to select an answer.
+
+![Keyboard shortcut badges on a two-column question](https://anki-material-notes.netlify.app/screenshots/mc-keyboard-shortcuts.jpg)
+
+For true/false and yes/no questions, **Binary** shows ✓ for Option A and ✕ for Option B.
+
+![True/false question with ✓ and ✕ controls](https://anki-material-notes.netlify.app/screenshots/mc-layout-binary.png)
+
+### Recall answers and control selections
+
+**Recall** shows the question on the front and reveals only the correct answers on the back, with any explanation and source.
+
+For questions with more than one correct answer, turn on **Show selection count** for a live counter such as `(1/2)`. Turn on **Limit selections** to disable other options once you’ve selected the expected number. Deselect a choice to enable them again. You can enable each setting independently.
+
+![Question with two selections, a counter at (2/2), and the other two options disabled](https://anki-material-notes.netlify.app/screenshots/mc-selection-count-limit.png)
+
+## Choose how answers are marked
+
+Three feedback modes let you control what gets highlighted when you reveal the answer. Choose classic green/red, blue/orange, or monochrome with solid and dashed outlines. Add symbols or emoji, and optionally play a short sound or use vibration on supported devices.
+
+| Blue and orange | Monochrome outlines | Emoji feedback |
+| --- | --- | --- |
+| ![Blue and orange answer feedback](https://anki-material-notes.netlify.app/screenshots/mc-feedback-blue-orange.png) | ![Monochrome feedback with solid and dashed outlines](https://anki-material-notes.netlify.app/screenshots/mc-feedback-monochrome.png) | ![Answer feedback with emoji](https://anki-material-notes.netlify.app/screenshots/mc-feedback-emoji.png) |
+
+## Style your cards
+
+Choose from Material color palettes and country designs. Here’s the same pink palette in **Base**, **Filled**, and **Outlined**.
+
+| Pink Base | Pink Filled | Pink Outlined |
+| --- | --- | --- |
+| ![Pink palette with the Base finish](https://anki-material-notes.netlify.app/screenshots/mc-theme-pink-base.png) | ![Pink palette with the Filled finish](https://anki-material-notes.netlify.app/screenshots/mc-theme-pink-filled.png) | ![Pink palette with the Outlined finish](https://anki-material-notes.netlify.app/screenshots/mc-theme-pink-outlined.png) |
+
+The **Ribbon** finish adds a colored or patterned strip, like the flag along the top of this United Kingdom card.
+
+![Multiple-answer question with a United Kingdom palette and flag ribbon](https://anki-material-notes.netlify.app/screenshots/mc-theme-uk.png)
+
+## Set defaults and customize individual questions
+
+Open **Tools → Material Notes… → New…** to create a note type with its fields, card templates, and stylesheet ready to use. **Settings…** lets you change the defaults for that type. You can also edit Multiple Choice defaults in the front template.
+
+![Multiple Choice defaults in the note type settings](https://anki-material-notes.netlify.app/screenshots/addon-defaults.png)
+
+In **Browse**, right-click selected notes and choose **Edit Multiple Choice settings…** to change layout, labels, feedback, and other settings. The editor shows each current setting beside the note type default. You can change just one setting or return it to its default without memorizing any tag names. Choose **Apply Material style…** from the same menu to change the appearance of compatible notes.
 
 ![The Multiple Choice settings dialog for a selected note with a two-column layout](https://anki-material-notes.netlify.app/screenshots/addon-selected-settings.png)
 
-Use **Convert to Material Basic…** to bring existing Front/Back notes into Material Notes. Pick a style, then confirm the conversion in Anki’s **Change Note Type** dialog. The add-on creates or reuses the destination type for you.
+You can also use tags to override Multiple Choice settings per note. For example, keep one column as the default and give just the questions with short answers two columns.
 
-When an update is available, **Upgrade** offers a stylesheet-only update when applicable or a full template and stylesheet update. Anki can undo the upgrade from its **Edit** menu.
+## Manage your note types in Anki
 
-[Add-on guide and screenshots](https://anki-material-notes.netlify.app/add-on) · [Interactive Multiple Choice demo](https://anki-material-notes.netlify.app/demos/multiple-choice) · [Settings guide](https://anki-material-notes.netlify.app/multiple-choice-settings) · [Source and issue tracker](https://github.com/cdmoro/anki-material-notes)
+![The Material Notes manager with Multiple Choice defaults and decks in use](https://anki-material-notes.netlify.app/screenshots/addon-overview.png)
 
-The desktop add-on sets up and manages note types. You can also copy the templates and stylesheet from the demo and use those cards without installing the add-on.
+- **Apply style…** changes styles on existing notes that use dynamic styling. Choose a deck or all notes of that type and review the current styles before applying the change.
+- **Suggest layouts…** scans selected Multiple Choice notes in Browse for Binary or two-column candidates. Choose which suggestions to apply as tags.
+- **Convert to Material Basic…** brings existing Front/Back notes into Material Notes. Pick a style, then confirm the conversion in Anki’s **Change Note Type** dialog. You can also create Material-styled Basic note types from scratch.
+- **Upgrade** offers a stylesheet-only update when applicable or a full template and stylesheet update. Anki can undo the upgrade from its **Edit** menu.
+
+## Prefer the familiar Anki look?
+
+Choose **Anki** in the appearance picker. You still get the same interactive answers, layouts, labels, and feedback settings. The water-sports question from the Ribbon example looks like this with the Anki theme.
+
+![The water-sports question with Anki’s familiar styling and checkboxes](https://anki-material-notes.netlify.app/screenshots/mc-theme-anki.png)
+
+[Add-on guide and screenshots](https://anki-material-notes.netlify.app/add-on) · [Settings guide](https://anki-material-notes.netlify.app/multiple-choice-settings) · [Source and issue tracker](https://github.com/cdmoro/anki-material-notes)
+
+## Changelog
+
+### 0.6.0
+
+**Multiple Choice note type**
+
+- **Recall mode** keeps the question visible and reveals only the correct answers, plus any explanation and source.
+- **Binary layout** adds ✓ and ✕ controls for true/false and yes/no questions.
+- **Selection counter and limit** are independent controls for questions with multiple correct answers. Display a count such as `(1/2)`, cap selections at the number of correct answers, or use both.
+- **Question audio** plays from a replay control below the prompt.
+
+**Anki Desktop add-on**
+
+- **Suggest layouts…** finds Binary and two-column candidates in selected notes in Browse. Review the list before applying layout tags.
+- **Convert to Material Basic…** creates or reuses a styled Basic type and opens Anki’s built-in conversion dialog for existing Front/Back notes.
+- Configure the new Multiple Choice settings as note type defaults or override them per note in Browse.
+
+For existing Material Multiple Choice note types, select the type in **Tools → Material Notes… → Upgrade → Upgrade all** to install the new templates and CSS.
+
+[Full release history](https://github.com/cdmoro/anki-material-notes/blob/main/CHANGELOG.md)

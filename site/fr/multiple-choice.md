@@ -8,6 +8,22 @@ Choisissez l’apparence **Anki** pour utiliser le thème natif. Elle conserve l
 
 Anki affiche des boutons radio lorsqu’il y a une seule bonne réponse et des cases à cocher lorsqu’il y en a plusieurs. Vos choix restent visibles au verso. Le mode de retour détermine quels choix corrects, oubliés ou incorrects sont mis en évidence.
 
+## Mode de rappel actif
+
+Essayez de retrouver la réponse de mémoire avant de retourner la carte. Le recto affiche uniquement la question. Le verso révèle les bonnes réponses ainsi que l’explication et la source si elles sont renseignées. Ajoutez `Material::note-recall-mode-2` pour activer ce mode sur une note ou `Material::note-recall-mode-1` pour le mode QCM habituel.
+
+Dans la [démo interactive](./demos/multiple-choice), ouvrez **Réglages du choix multiple** et sélectionnez **Rappel** sous **Mode**.
+
+## Disposition binaire et réglages de sélection
+
+Utilisez **Binary** pour les questions vrai ou faux et oui ou non. Placez Vrai ou Oui dans l’option A et Faux ou Non dans l’option B.
+
+![Disposition binaire pour une question vrai ou faux](/screenshots/mc-layout-binary.png)
+
+Pour les questions à plusieurs bonnes réponses, vous pouvez afficher un compteur comme `(1/2)`, limiter le nombre de sélections ou activer les deux réglages. Configurez-les dans les valeurs par défaut du type de note ou pour chaque note.
+
+![Compteur avec deux options sélectionnées et deux désactivées](/screenshots/mc-selection-count-limit.png)
+
 ## Ajouter des options de réponse
 
 **Un même type de note peut servir à des questions comportant un nombre différent d’options.** Renseignez toujours **Option A** et **Option B**. Laissez vides les champs d’option inutilisés. Anki affiche un bloc conditionnel comme <code v-pre>{{#Option E}}…{{/Option E}}</code> seulement si le champ contient du texte. Une note à deux options affiche donc deux lignes, même si son type comporte dix champs d’option.
@@ -34,7 +50,9 @@ Si vous ajoutez des options à un type de note géré par l’extension, gardez 
 Lors de la création ou de la modification d’un type de note, vous pouvez définir les réglages suivants.
 
 - Ordre fixe ou mélange des options.
-- Disposition sur une ou deux colonnes.
+- Mode de révision, dont Recall.
+- Disposition sur une ou deux colonnes ou binaire.
+- Compteur et limite de sélections.
 - Libellés avec des lettres, des chiffres ou d’autres systèmes de numération.
 - Mode de retour sur les réponses.
 - Palette vert et rouge, bleu et orange ou monochrome.

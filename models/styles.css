@@ -1,4 +1,4 @@
-/* Material Multiple Choice Cards · Carlos Bonadeo · 0.5.1
+/* Material Multiple Choice Cards · Carlos Bonadeo · 0.6.0
  * https://github.com/cdmoro/anki-material-notes
  * Generated from src/styles/ by make build-css.
  */
@@ -816,6 +816,14 @@ body.card {
   border-bottom: 1px solid var(--hr-color);
 }
 
+.note .mc-question-content {
+  max-inline-size: 100%;
+}
+
+.note .mc-question-content:empty {
+  display: none;
+}
+
 .note.front.question-card > .question-options {
   --control-color: var(--font-color);
   color: var(--font-color);
@@ -864,6 +872,19 @@ body.card {
 .note .question-results ol {
   margin: 0;
   padding-inline-start: 2em;
+}
+
+.note .question-options ol.mc-recall-answers {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.note:is(.note-anki, .Material\:\:note-anki, .note-centered, .Material\:\:note-centered) .question-options ol.mc-recall-answers {
+  text-align: center;
+}
+
+.note .mc-recall-answers > li + li {
+  margin-block-start: .5em;
 }
 
 .note .question-options ol:is(.mc-labeled, .mc2-labeled) {
@@ -994,12 +1015,26 @@ body.card {
   pointer-events: none;
 }
 
+.note .mc-selection-count {
+  margin-inline-start: .35em;
+  white-space: nowrap;
+}
+
+.note .question-options [data-mc-selection-disabled] {
+  opacity: .55;
+}
+
+.note .question-options [data-mc-selection-disabled],
+.note .question-options [data-mc-selection-disabled] label {
+  cursor: default;
+}
+
 .note:not(:is(.note-anki, .Material\\:\\:note-anki)) ol:is(.mc-two-columns, .mc2-two-columns) .mc-shortcut-badge {
   inset-block-start: .55rem;
   inset-inline-end: .55rem;
 }
 
-.note .mc-shortcuts-visible > [data-choice]:not([hidden]):nth-child(-n + 10) > .mc-shortcut-badge {
+.note .mc-shortcuts-visible > [data-choice]:not([hidden], [data-mc-selection-disabled]):nth-child(-n + 10) > .mc-shortcut-badge {
   display: grid;
 }
 
@@ -1327,6 +1362,10 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   color: inherit;
 }
 
+.note.front.question-card[data-mc-recall-front] > .question {
+  border-bottom: 0;
+}
+
 .note:is(.note-anki, .Material\:\:note-anki) .question-options,
 .note:is(.note-anki, .Material\:\:note-anki) .question-results,
 .note:is(.note-anki, .Material\:\:note-anki) .text-block,
@@ -1361,11 +1400,6 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
 .note:is(.note-anki, .Material\:\:note-anki) .text-block + .text-block,
 .note:is(.note-anki, .Material\:\:note-anki) .question-source {
   margin-top: .8em;
-}
-
-.note:is(.note-anki, .Material\:\:note-anki) :is(.subtitle, .text-sm, .text-md) {
-  font: inherit;
-  opacity: 1;
 }
 
 .note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled):not(:is(.mc-two-columns, .mc2-two-columns)) {
@@ -1564,10 +1598,9 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   outline-offset: -1px;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) :is(.mc-feedback-symbol, .mc2-feedback-symbol) {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options {
   --mc-feedback-cross-shape: polygon(0 9%, 9% 0, 50% 41%, 91% 0, 100% 9%, 59% 50%, 100% 91%, 91% 100%, 50% 59%, 9% 100%, 0 91%, 41% 50%);
   --mc-feedback-check-shape: polygon(3% 44%, 11% 34%, 37% 72%, 90% 3%, 98% 14%, 37% 93%);
-  inset-inline-end: .3em;
 }
 
 .note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns) :is(.mc-feedback-symbol, .mc2-feedback-symbol) {
@@ -1614,11 +1647,15 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
 
 .wrong-answer > :is(.mc-feedback-symbol, .mc2-feedback-symbol)::before {
   position: absolute;
+  content: "";
+}
+
+.wrong-answer > :is(.mc-feedback-symbol, .mc2-feedback-symbol)::before,
+.mc-binary [data-choice="B"] .mc-binary-icon {
   width: .7em;
   height: .7em;
   background: currentColor;
   clip-path: var(--mc-feedback-cross-shape, polygon(0 15%, 15% 0, 50% 35%, 85% 0, 100% 15%, 65% 50%, 100% 85%, 85% 100%, 50% 65%, 15% 100%, 0 85%, 35% 50%));
-  content: "";
 }
 
 .wrong-answer > :is(.mc-feedback-symbol, .mc2-feedback-symbol)::after {
@@ -1626,11 +1663,15 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
 }
 
 .correct-answer > :is(.mc-feedback-symbol, .mc2-feedback-symbol)::before {
+  content: "";
+}
+
+.correct-answer > :is(.mc-feedback-symbol, .mc2-feedback-symbol)::before,
+.mc-binary [data-choice="A"] .mc-binary-icon {
   width: .85em;
   height: .65em;
   background: currentColor;
   clip-path: var(--mc-feedback-check-shape, polygon(0 47%, 13% 31%, 37% 65%, 87% 0, 100% 17%, 37% 100%));
-  content: "";
 }
 
 :is(.mc-feedback-symbol, .mc2-feedback-symbol):is(.mc-feedback-emoji, .mc2-feedback-emoji) {
@@ -1654,6 +1695,42 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
 
 .note .question-source a {
   text-decoration: underline;
+}
+
+/* Binary choices use the two-column tiles with only a polarity icon visible. */
+.note .question-options .mc-binary-icon {
+  display: none;
+}
+
+.note .question-options ol.mc-two-columns.mc-binary label {
+  padding: .75em;
+  align-items: center;
+}
+
+.note .question-options ol.mc-two-columns.mc-binary .mc-option-content {
+  display: none;
+}
+
+.note .question-options ol.mc-two-columns.mc-binary input {
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.note .question-options ol.mc-two-columns.mc-binary > [data-choice]:has(input:checked):not(.correct-answer, .wrong-answer) {
+  box-shadow: inset 0 0 0 2px var(--font-color);
+}
+
+.note .question-options ol.mc-two-columns.mc-binary > [data-choice]:has(input:focus-visible) {
+  outline: 2px solid var(--font-color);
+  outline-offset: 2px;
+}
+
+.note .question-options ol.mc-two-columns.mc-binary .mc-binary-icon {
+  display: block;
+  color: var(--mc-feedback-accent, currentColor);
+  font-size: 3.6em;
+  pointer-events: none;
 }
 
 /* Audio */

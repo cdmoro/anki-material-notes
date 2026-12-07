@@ -4,9 +4,10 @@ Create Basic and interactive Multiple Choice note types in Anki Desktop. Manage 
 
 ## Install
 
-1. Download `material-notes.ankiaddon` from [GitHub Releases](https://github.com/cdmoro/anki-material-notes/releases/latest).
-2. In Anki Desktop, open **Tools → Add-ons → Install from file…** and select the downloaded file.
-3. Restart Anki and open **Tools → Material Notes…**.
+1. In Anki Desktop, open **Tools → Add-ons → Get Add-ons…** and enter `960490398` from [AnkiWeb](https://ankiweb.net/shared/info/960490398).
+2. Restart Anki and open **Tools → Material Notes…**.
+
+You can also download the installable file from [GitHub Releases](https://github.com/cdmoro/anki-material-notes/releases/latest) and choose **Install from file…**.
 
 ![Material Notes manager showing note types, Multiple Choice defaults, and the decks that use the selected type](/screenshots/addon-overview.png)
 
@@ -16,7 +17,7 @@ Select **New…** and choose **Basic** or **Multiple Choice**. For Multiple Choi
 
 ![Create Material note type dialog with Multiple Choice selected](/screenshots/addon-create.png)
 
-Open **Settings… → Multiple Choice defaults** to set shuffling, one or two columns, option labels, answer feedback, feedback palette, symbols, sounds, and vibration. Notes that use the type’s defaults pick up the changes. Read the [Multiple Choice settings guide](/multiple-choice-settings) for the available values and their effects.
+Choose the review mode, one column, two columns or Binary, selection counter and limit, shuffling, option labels, and answer feedback in **Settings… → Multiple Choice defaults**. See the [Multiple Choice settings guide](/multiple-choice-settings) for the available values.
 
 ![Note type settings with the Multiple Choice defaults tab open](/screenshots/addon-defaults.png)
 
@@ -33,6 +34,14 @@ Choose a fixed appearance when every card of the type should look the same. Enab
 
 ![Multiple Choice settings for a selected note showing two columns alongside its one-column default](/screenshots/addon-selected-settings.png)
 
+## Suggest layouts for existing notes
+
+Select Multiple Choice notes or cards in **Browse**, right-click, and choose **Suggest layouts…**. Review the notes grouped under **Binary** and **2 columns**, uncheck any you want to skip, and choose **Apply layouts**.
+
+Binary candidates have two options and one correct answer. Check that Option A means True or Yes and Option B means False or No before applying. Two-column candidates have short text choices that can wrap. The scan includes Recall notes and leaves notes with existing layout tags out of the suggestions.
+
+![Suggest layouts dialog grouping selected notes under Binary and 2 columns](/screenshots/addon-suggest-layouts.png)
+
 ## Convert Basic notes
 
 Select notes of a single type with only `Front` and `Back` in **Browse**, then choose **Convert to Material Basic…**. Choose a style and continue. The add-on creates or reuses the destination type and opens Anki’s **Change Note Type** dialog with that type selected. Material Basic has one card template. For a reversed note, review which card and field mapping you want to keep before confirming.
@@ -42,6 +51,8 @@ Select notes of a single type with only `Front` and `Back` in **Browse**, then c
 ## Update an existing note type
 
 When an update is available, select the type in **Tools → Material Notes…** and choose **Upgrade**. **Upgrade CSS only** refreshes the stylesheet when a CSS update is available. **Upgrade all** can replace customized HTML and JavaScript as well as CSS. Both options preserve note contents and tags. After closing Material Notes, you can undo the upgrade from Anki’s **Edit** menu.
+
+For the new Multiple Choice behaviors on an existing note type, choose **Upgrade all** to install both templates and CSS.
 
 ![Upgrade confirmation with stylesheet-only and full upgrade choices](/screenshots/addon-upgrade.png)
 

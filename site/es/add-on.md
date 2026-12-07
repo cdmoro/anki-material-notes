@@ -4,9 +4,10 @@ Creá y administrá tipos de nota Basic y de opción múltiple interactiva en An
 
 ## Instalar
 
-1. Descargá `material-notes.ankiaddon` desde [GitHub Releases](https://github.com/cdmoro/anki-material-notes/releases/latest).
-2. En Anki Desktop, abrí **Herramientas → Complementos → Instalar desde archivo…** y elegí el archivo.
-3. Reiniciá Anki y abrí **Herramientas → Material Notes…**.
+1. En Anki Desktop, abrí **Herramientas → Complementos → Obtener complementos…** e ingresá el código `960490398` de [AnkiWeb](https://ankiweb.net/shared/info/960490398).
+2. Reiniciá Anki y abrí **Herramientas → Material Notes…**.
+
+También podés descargar el archivo de las [versiones de GitHub](https://github.com/cdmoro/anki-material-notes/releases/latest) y elegir **Instalar desde archivo…**.
 
 ![Ventana de Material Notes con los tipos de nota y sus mazos](/screenshots/addon-overview.png)
 
@@ -16,7 +17,7 @@ Elegí **New… → Basic** para tarjetas de pregunta y respuesta o **New… →
 
 ![Diálogo para crear un tipo de nota de opción múltiple](/screenshots/addon-create.png)
 
-En **Settings… → Multiple Choice defaults** podés cambiar la mezcla de opciones, el número de columnas, las etiquetas y el feedback. Consultá la [guía de ajustes](/es/multiple-choice-settings) para ver todos los valores disponibles.
+En **Settings… → Multiple Choice defaults** podés configurar el modo de repaso, el diseño de una o dos columnas o binario, el contador y el límite de selecciones, el orden, los rótulos y la corrección. Consultá la [guía de ajustes](/es/multiple-choice-settings) para ver los valores disponibles.
 
 ![Pestaña de ajustes predeterminados de opción múltiple](/screenshots/addon-defaults.png)
 
@@ -32,6 +33,14 @@ Hacé clic derecho sobre las notas seleccionadas y elegí **Apply Material style
 
 ![Ajustes de una nota de opción múltiple y valores predeterminados de su tipo](/screenshots/addon-selected-settings.png)
 
+## Sugerir diseños para notas existentes
+
+Seleccioná notas o tarjetas de Multiple Choice en **Explorar**, hacé clic derecho y elegí **Suggest layouts…**. Revisá los grupos **Binary** y **2 columns**, desmarcá las notas que quieras omitir y elegí **Apply layouts**.
+
+Las candidatas al diseño binario tienen dos opciones y una respuesta correcta. Antes de aplicarlo, comprobá que la opción A sea Verdadero o Sí y la B, Falso o No. Para dos columnas, las opciones deben ser breves y poder ajustarse en varias líneas. El análisis incluye notas en Recall y omite las que ya tienen etiquetas de diseño.
+
+![Diálogo con sugerencias agrupadas en Binary y 2 columns](/screenshots/addon-suggest-layouts.png)
+
 ## Convertir notas Basic
 
 Seleccioná notas de un solo tipo con los campos `Front` y `Back` en **Browse** y elegí **Convert to Material Basic…**. Elegí un estilo y continuá. El complemento crea o reutiliza el tipo de destino y abre **Change Note Type** de Anki con ese destino seleccionado. Material Basic genera una tarjeta. Si las notas tienen una tarjeta invertida, revisá qué tarjeta y qué asignación de campos querés conservar antes de confirmar.
@@ -41,6 +50,8 @@ Seleccioná notas de un solo tipo con los campos `Front` y `Back` en **Browse** 
 ## Actualizar un tipo de nota
 
 Cuando haya una actualización disponible, seleccioná el tipo y pulsá **Upgrade**. **Upgrade CSS only** actualiza la hoja de estilos cuando hay una versión disponible. **Upgrade all** también puede reemplazar HTML y JavaScript personalizados. Las dos opciones conservan el contenido y las etiquetas. Después de cerrar Material Notes, podés deshacer la actualización desde el menú **Editar** de Anki.
+
+Para incorporar los nuevos comportamientos de Multiple Choice a un tipo de nota existente, elegí **Upgrade all** para actualizar las plantillas y el CSS.
 
 ![Confirmación con las opciones de actualizar solo el CSS o actualizar todo](/screenshots/addon-upgrade.png)
 

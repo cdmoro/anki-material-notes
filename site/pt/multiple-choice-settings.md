@@ -29,6 +29,12 @@ As seções abaixo listam as outras tags. Use no máximo uma tag válida por cat
 
 No Anki Desktop, selecione notas ou cartões em **Browse**, clique com o botão direito e escolha **Edit Multiple Choice settings…**. Cada controle mostra a configuração atual ao lado do padrão do tipo de nota. Escolha **Use note type default** para voltar a esse padrão. Se as notas selecionadas tiverem configurações diferentes, **Keep each note’s current setting** preserva essas diferenças. Se a seleção corresponder a um único tipo de nota gerenciado pelo complemento, **Edit note type defaults…** abre as configurações padrão desse tipo.
 
+## Sugerir layouts para as notas selecionadas
+
+No Anki Desktop, selecione cartões ou notas em **Browse**, clique com o botão direito e escolha **Suggest layouts…**. O complemento sugere **Binary** quando há duas opções preenchidas e uma resposta correta. Sugere **2 columns** quando cada opção cabe em até duas linhas estimadas de 24 caracteres, com quebra entre palavras. Binary tem prioridade quando os dois critérios são atendidos.
+
+Confira as perguntas e opções, desmarque as notas que quiser ignorar e clique em **Apply layouts**. O complemento ignora as notas com uma tag de layout explícita e as que já usam o layout sugerido. Notas no modo Recall podem receber uma tag de layout, que entra em vigor quando elas voltam ao modo MCQs. Para adicionar Binary a um tipo de nota antigo, use **Upgrade note…**.
+
 ## Revisar com atalhos de teclado
 
 No Anki para computador ou na demonstração web, segure **Alt** (**Option ⌥** no Mac) na frente do cartão para ver o número de cada opção. Mantendo a tecla pressionada, use **1 a 9** para selecionar pela posição ou **0** para a décima opção. Os números seguem a ordem visível mesmo quando as opções são embaralhadas. Se houver várias respostas corretas, pressione o mesmo atalho para desmarcar uma opção.
@@ -40,6 +46,26 @@ Solte **Alt** ou **Option** para ocultar os números. No Anki para computador, v
 ## Tags disponíveis
 
 Use no máximo uma tag válida de cada categoria por nota.
+
+### Modo de recordação ativa (Recall mode)
+
+| Tag | Descrição |
+| --- | --- |
+| `note-recall-mode-1` | Usa a revisão normal de múltipla escolha (padrão). |
+| `note-recall-mode-2` | Mostra apenas a pergunta na frente e revela somente as respostas corretas no verso. |
+
+Use este modo para tentar lembrar a resposta antes de revelá-la. O verso também mostra **Explanation** e **Source** quando preenchidos. Você pode aplicar a tag em **Navegar → Edit Multiple Choice settings…**. Para tipos de nota existentes, use **Upgrade note…** para atualizar os modelos e o CSS. Para ativar Recall em todo o tipo de nota, escolha **Mode → Recall** em **Note settings…**. Para alterar uma nota, use as tags acima.
+
+### Limite e contador de seleções
+
+| Tag | Descrição |
+| --- | --- |
+| `note-limit-selections-1` | Permite selecionar qualquer quantidade de opções (padrão). |
+| `note-limit-selections-2` | Desabilita as opções não marcadas ao atingir a quantidade de respostas corretas. Desmarque uma opção para habilitar as demais. |
+| `note-show-selection-count-1` | Oculta o contador de seleções (padrão). |
+| `note-show-selection-count-2` | Mostra um contador como `(0/2)` no fim da pergunta e o atualiza conforme as seleções mudam. |
+
+Configure **Limit selections** e **Show selection count** separadamente em **Note settings…**. Os dois controles se aplicam apenas à frente dos cartões de múltipla escolha com mais de uma resposta correta. Com apenas o contador ativo, é possível ver `(3/2)`.
 
 ### Embaralhamento
 
@@ -54,6 +80,9 @@ Use no máximo uma tag válida de cada categoria por nota.
 | --- | --- | --- |
 | `note-layout-1` | Exibe as opções em uma coluna. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
 | `note-layout-2` | Exibe as opções em duas colunas. | <span class="feedback-preview feedback-preview-layout-2" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-layout-3` | Mostra ✓ e ✕ lado a lado. | <span class="feedback-preview feedback-preview-layout-2 feedback-preview-binary" aria-hidden="true"><i>✓</i><i data-correct>✕</i></span> |
+
+O layout **Binary** (`note-layout-3`) se aplica a cartões com exatamente duas opções e uma resposta correta. Preencha Option A com a resposta afirmativa (Verdadeiro ou Sim) e Option B com a negativa (Falso ou Não). As opções mantêm essa ordem mesmo quando o embaralhamento está ativo. O texto de cada opção serve como rótulo acessível e a paleta de feedback indica o resultado. Os demais cartões usam uma coluna. Com Recall ativo, a frente oculta os dois botões e o verso mostra o texto da resposta correta.
 
 ### Rótulos das opções
 
@@ -125,7 +154,7 @@ A vibração segue o ritmo das duas notas, com o mesmo intervalo de 105 ms e as 
 O Safari no iOS, inclusive a visualização web usada pelo AnkiMobile, não oferece `navigator.vibrate()`, então essa configuração não funciona no iPhone ou iPad. Outros clientes sem API de vibração também a ignoram.
 :::
 
-Tags terminadas em `-1` selecionam explicitamente o primeiro comportamento para embaralhamento, layout, feedback, símbolos, som e vibração. Por exemplo, `note-layout-1` força uma coluna em um tipo de nota com padrão de duas colunas. As tags de rótulo usam nomes descritivos.
+Tags terminadas em `-1` selecionam explicitamente o primeiro comportamento para recordação ativa, embaralhamento, layout, feedback, símbolos, som e vibração. Por exemplo, `note-layout-1` força uma coluna em um tipo de nota com padrão de duas colunas. As tags de rótulo usam nomes descritivos.
 
 ## Como funciona o feedback das respostas
 
@@ -164,9 +193,12 @@ Abra **Cartões… → Modelo da frente** para editar as configurações do tipo
 
 | Propriedade | Padrão | Valores aceitos |
 | --- | --- | --- |
+| `recallMode` | `false` | `false` mostra as opções e `true` ativa o Recall. |
 | `shuffleOptions` | `false` | `true` embaralha as opções e `false` mantém a ordem da lista. |
+| `limitSelections` | `false` | `true` limita as seleções à quantidade de respostas corretas. |
+| `showSelectionCount` | `false` | `true` exibe o contador de seleções. |
 | `optionLabels` | `"none"` | Use o sufixo de uma tag `note-label-option-…`, como `"upper-alpha"` para letras ou `"decimal"` para números. |
-| `optionLayout` | `1` | `1` ou `2` colunas. |
+| `optionLayout` | `1` | `1` para uma coluna, `2` para duas colunas ou `3` para Binary. |
 | `answerFeedback` | `"correct-and-errors"` | `1`, `2` ou `3` (ou `"correct-and-errors"`, `"all"` ou `"mistakes"`), de acordo com as tags de feedback 1, 2 e 3. |
 | `feedbackPalette` | `"green-red"` | `1`, `2` ou `3` (ou `"green-red"`, `"blue-orange"` ou `"monochrome"`), de acordo com a paleta. |
 | `feedbackSymbols` | `"none"` | `"none"`, `"symbols"` ou `"emoji"`. O valor booleano antigo `showFeedbackSymbols` ainda funciona em modelos existentes. |
@@ -179,11 +211,11 @@ O som usa a API Web Audio e toca uma vez ao mostrar o verso se houver alguma op�
 
 Nos nossos testes com AnkiMobile, o som só foi confirmado com o interruptor de silêncio do iPhone desligado. **Autoplay in Silent Mode** e **Always Duck Background** podem não se aplicar a sons Web Audio; ativá-los não fez o som tocar nos nossos testes. Consulte as [preferências do AnkiMobile](https://docs.ankimobile.net/preferences.html).
 
-Quando um valor estiver ausente ou for incompatível, o cartão usará o padrão da tabela para esse ajuste. Por exemplo, `"optionLayout": 3` volta para uma coluna. Se houver erro de sintaxe no JSON, todos os padrões da tabela serão usados. As tags válidas continuam tendo prioridade.
+Quando um valor estiver ausente ou for incompatível, o cartão usará o padrão da tabela para esse ajuste. Por exemplo, `"optionLayout": 4` volta para uma coluna. Se houver erro de sintaxe no JSON, todos os padrões da tabela serão usados. As tags válidas continuam tendo prioridade.
 
-Escreva as tags exatamente como mostrado acima. Valores incompatíveis como `note-layout-3` e `note-answer-feedback-234523` são ignorados. Se uma nota tiver várias tags válidas para o mesmo ajuste, será usado o padrão do tipo de nota. A ordem das tags não afeta o resultado, e tags válidas de outras categorias continuam funcionando.
+Escreva as tags exatamente como mostrado acima. Valores incompatíveis como `note-layout-4` e `note-answer-feedback-234523` são ignorados. Se uma nota tiver várias tags válidas para o mesmo ajuste, será usado o padrão do tipo de nota. A ordem das tags não afeta o resultado, e tags válidas de outras categorias continuam funcionando.
 
-Os cartões reservam os prefixos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-` e `note-vibration-feedback-`. O modelo exclui essas tags das classes CSS mesmo quando o valor está incorreto. Você pode combiná-las com tags de estilo como `note-pink-outlined` e `note-centered` e usar o prefixo opcional `Material::`.
+Os cartões reservam os prefixos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-`, `note-limit-selections-`, `note-show-selection-count-`, `note-vibration-feedback-` e `note-recall-mode-`. O modelo exclui essas tags das classes CSS mesmo quando o valor está incorreto. Você pode combiná-las com tags de estilo como `note-pink-outlined` e `note-centered` e usar o prefixo opcional `Material::`.
 
 ## Exemplos
 

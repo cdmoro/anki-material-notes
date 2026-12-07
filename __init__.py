@@ -5,13 +5,15 @@ import json
 import re
 from collections import Counter
 from copy import deepcopy
-from html import escape
+from html import escape, unescape
 from pathlib import Path
+from textwrap import wrap
+from typing import NamedTuple
 
 from anki.consts import MODEL_STD
-from anki.errors import AnkiError
+from anki.errors import AnkiError, NotFoundError
 from aqt import gui_hooks, mw
-from aqt.operations import CollectionOp
+from aqt.operations import CollectionOp, QueryOp
 from aqt.qt import (
     QAction,
     QApplication,
@@ -22,6 +24,7 @@ from aqt.qt import (
     QFormLayout,
     QGridLayout,
     QGroupBox,
+    QHeaderView,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -35,6 +38,8 @@ from aqt.qt import (
     QSplitter,
     QTabWidget,
     QTimer,
+    QTreeWidget,
+    QTreeWidgetItem,
     Qt,
     QVBoxLayout,
     QWidget,
@@ -49,6 +54,9 @@ except ImportError:
 MODEL_DIR = Path(__file__).resolve().parent / "models"
 ADDON_VERSION = json.loads((MODEL_DIR.parent / "manifest.json").read_text(encoding="utf-8"))["version"]
 ADDON_CONFIG_KEY = "shuffle_answers_by_default"
+RECALL_MODE_CONFIG_KEY = "multiple_choice_recall_mode"
+LIMIT_SELECTIONS_CONFIG_KEY = "multiple_choice_limit_selections"
+SHOW_SELECTION_COUNT_CONFIG_KEY = "multiple_choice_show_selection_count"
 OPTION_LAYOUT_CONFIG_KEY = "multiple_choice_option_layout_default"
 NOTE_TYPES = json.loads((MODEL_DIR / "presets.json").read_text(encoding="utf-8"))
 DOCUMENTATION_URL = "https://anki-material-notes.netlify.app/"
@@ -129,9 +137,18 @@ OPTION_LABEL_ALIASES = {
     "decimal": OPTION_LABELS_NUMBERS,
 }
 OPTION_LABELS = set(OPTION_LABEL_CHOICES) | OPTION_LABEL_ALIASES.keys()
+REVIEW_MODE_CHOICES = {False: "MCQs", True: "Recall"}
+OPTION_LAYOUT_CHOICES = {1: "1 column", 2: "2 columns", 3: "Binary"}
+TWO_COLUMN_LINE_LENGTH = 24
+LAYOUT_ANSWER_KEY = re.compile(r"\s*(?:[A-Za-z]|[0-9]+)(?:(?:\s*,\s*|\s+)(?:[A-Za-z]|[0-9]+))*\s*")
+LAYOUT_MEDIA = re.compile(r"<(?:img|audio|video|svg|iframe|object|math)\b|\[sound:|\\\(|\\\[", re.IGNORECASE)
+LAYOUT_LINE_BREAK = re.compile(r"<(?:br\b[^>]*|/(?:div|p|li|tr)\s*)>", re.IGNORECASE)
 MULTIPLE_CHOICE_TAG_SETTINGS = (
+    ("Mode", "note-recall-mode", {"1": REVIEW_MODE_CHOICES[False], "2": REVIEW_MODE_CHOICES[True]}),
     ("Shuffle options", "note-shuffle-options", {"1": "Keep listed order", "2": "Shuffle"}),
-    ("Option layout", "note-layout", {"1": "1 column", "2": "2 columns"}),
+    ("Limit selections", "note-limit-selections", {"1": "Disabled", "2": "Enabled"}),
+    ("Show selection count", "note-show-selection-count", {"1": "Disabled", "2": "Enabled"}),
+    ("Option layout", "note-layout", {str(value): label for value, label in OPTION_LAYOUT_CHOICES.items()}),
     ("Option labels", "note-label-option", {
         **{key: label for key, label in OPTION_LABEL_CHOICES.items() if key not in OPTION_LABEL_ALIASES.values()},
         **{key: OPTION_LABEL_CHOICES[value] for key, value in OPTION_LABEL_ALIASES.items()},
@@ -150,9 +167,12 @@ MULTIPLE_CHOICE_DEFAULTS_BLOCK = re.compile(
     r"(<template data-mc(?:2)?-defaults>\s*)(.*?)(\s*</template>)", re.DOTALL
 )
 MULTIPLE_CHOICE_DEFAULT_FIELDS = (
+    ("recallMode", "mfc_recall_mode", REVIEW_MODE_CHOICES, False),
     ("shuffleOptions", "mfc_shuffle_default", (False, True), False),
+    ("limitSelections", "mfc_limit_selections", (False, True), False),
+    ("showSelectionCount", "mfc_show_selection_count", (False, True), False),
     ("optionLabels", "mfc_option_labels", OPTION_LABELS, OPTION_LABELS_NONE),
-    ("optionLayout", "mfc_option_layout_default", (1, 2), 1),
+    ("optionLayout", "mfc_option_layout_default", OPTION_LAYOUT_CHOICES, 1),
     ("answerFeedback", "mfc_answer_coloring", ANSWER_COLORING_LABELS, ANSWER_COLORING_CORRECT_AND_ERRORS),
     ("feedbackPalette", "mfc_feedback_palette", FEEDBACK_PALETTE_LABELS, DEFAULT_FEEDBACK_PALETTE),
     ("feedbackSymbols", "mfc_feedback_symbols", FEEDBACK_SYMBOL_MODES, "none"),
@@ -198,11 +218,28 @@ def option_labels_picker(value=OPTION_LABELS_NONE):
     return picker
 
 
+def review_mode_picker(recall_mode):
+    picker = QComboBox()
+    for value, label in REVIEW_MODE_CHOICES.items():
+        picker.addItem(label, value)
+    picker.setCurrentIndex(picker.findData(recall_mode is True))
+    picker.setToolTip("Recall hides all options on the front and reveals only the correct answers on the back.")
+    return picker
+
+
 def multiple_choice_defaults_group(dialog):
     group = QGroupBox("Multiple Choice defaults", dialog)
     layout = QFormLayout(group)
     layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+    layout.addRow("Mode", dialog.recall_mode)
+    dialog.limit_selections.setToolTip("Limit selections to the number of correct answers when there is more than one.")
+    layout.addRow("Limit selections", dialog.limit_selections)
+    dialog.show_selection_count.setToolTip("Append a count such as (0/2) to the question when there is more than one correct answer.")
+    layout.addRow("Show selection count", dialog.show_selection_count)
     layout.addRow("Shuffle answers", dialog.shuffle_default)
+    dialog.option_layout_default.setToolTip(
+        "Binary shows ✓ for Option A and ✕ for Option B on cards with two options and one correct answer."
+    )
     layout.addRow("Option layout", dialog.option_layout_default)
     layout.addRow("Answer feedback", dialog.answer_coloring)
     layout.addRow("Feedback palette", dialog.feedback_palette)
@@ -439,6 +476,8 @@ def template_content(
     answer_coloring=ANSWER_COLORING_CORRECT_AND_ERRORS,
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none", sound_feedback=0, vibration_feedback=0,
+    recall_mode=False,
+    limit_selections=False, show_selection_count=False,
 ):
     classes = [] if style_application == "tags" else appearance_classes(**(appearance or {}))
     if style_application != "fixed":
@@ -450,9 +489,12 @@ def template_content(
     }
     if preset.get("front") == "multiple-choice/front.html":
         defaults = {
+            "recallMode": recall_mode is True,
             "shuffleOptions": bool(shuffle_default),
+            "limitSelections": limit_selections is True,
+            "showSelectionCount": show_selection_count is True,
             "optionLabels": option_labels,
-            "optionLayout": option_layout_default if option_layout_default in (1, 2) else 1,
+            "optionLayout": option_layout_default if option_layout_default in OPTION_LAYOUT_CHOICES else 1,
             "answerFeedback": answer_coloring,
             "feedbackPalette": normalize_feedback_palette(feedback_palette),
             "feedbackSymbols": feedback_symbols if feedback_symbols in FEEDBACK_SYMBOL_MODES else ("symbols" if feedback_symbols is True else "none"),
@@ -522,9 +564,13 @@ def multiple_choice_default_choices(model):
     if not isinstance(label, str) or label not in OPTION_LABELS:
         label = OPTION_LABELS_NONE
     symbols = settings.get("mfc_feedback_symbols", "none")
+    layout = settings.get("mfc_option_layout_default")
     return {
+        "note-recall-mode": "2" if settings.get("mfc_recall_mode") is True else "1",
         "note-shuffle-options": "2" if settings.get("mfc_shuffle_default") is True else "1",
-        "note-layout": "2" if settings.get("mfc_option_layout_default") == 2 else "1",
+        "note-limit-selections": "2" if settings.get("mfc_limit_selections") is True else "1",
+        "note-show-selection-count": "2" if settings.get("mfc_show_selection_count") is True else "1",
+        "note-layout": str(layout if layout in OPTION_LAYOUT_CHOICES else 1),
         "note-label-option": {value: alias for alias, value in OPTION_LABEL_ALIASES.items()}.get(label, label),
         "note-answer-feedback": {
             ANSWER_COLORING_CORRECT_AND_ERRORS: "1", ANSWER_COLORING_ALL: "2", ANSWER_COLORING_MISTAKES: "3",
@@ -566,6 +612,8 @@ def create_note_type(
     option_count=None, answer_coloring=ANSWER_COLORING_CORRECT_AND_ERRORS,
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none", sound_feedback=0, vibration_feedback=0,
+    recall_mode=False,
+    limit_selections=False, show_selection_count=False,
 ):
     preset = NOTE_TYPES[kind]
     if answer_coloring not in ANSWER_COLORING_LABELS:
@@ -590,6 +638,9 @@ def create_note_type(
         feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
         sound_feedback=sound_feedback,
         vibration_feedback=vibration_feedback,
+        recall_mode=recall_mode,
+        limit_selections=limit_selections,
+        show_selection_count=show_selection_count,
     ))
     models.addTemplate(model, template)
     model["css"] = css
@@ -597,13 +648,16 @@ def create_note_type(
     model["mfc_shuffle_default"] = bool(shuffle_default)
     if count is not None:
         model["mfc_option_count"] = count
+        model["mfc_recall_mode"] = recall_mode is True
+        model["mfc_limit_selections"] = limit_selections is True
+        model["mfc_show_selection_count"] = show_selection_count is True
         model["mfc_answer_coloring"] = answer_coloring
         model["mfc_feedback_palette"] = normalize_feedback_palette(feedback_palette)
         model["mfc_feedback_symbols"] = feedback_symbols if feedback_symbols in FEEDBACK_SYMBOL_MODES else ("symbols" if feedback_symbols is True else "none")
         model["mfc_sound_feedback"] = sound_feedback if sound_feedback in (0, 1) else 0
         model["mfc_vibration_feedback"] = vibration_feedback if vibration_feedback in (0, 1) else 0
         model["mfc_option_labels"] = option_labels
-        model["mfc_option_layout_default"] = option_layout_default if option_layout_default in (1, 2) else 1
+        model["mfc_option_layout_default"] = option_layout_default if option_layout_default in OPTION_LAYOUT_CHOICES else 1
     if appearance:
         model["mfc_appearance"] = appearance
     record_installed_content(model, kind, css, template)
@@ -724,6 +778,9 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
     feedback_symbols = settings.get("mfc_feedback_symbols", "none")
     sound_feedback = settings.get("mfc_sound_feedback", 0)
     vibration_feedback = settings.get("mfc_vibration_feedback", 0)
+    recall_mode = settings.get("mfc_recall_mode") is True
+    limit_selections = settings.get("mfc_limit_selections") is True
+    show_selection_count = settings.get("mfc_show_selection_count") is True
     if feedback_symbols is True:
         feedback_symbols = "symbols"
     if feedback_symbols not in FEEDBACK_SYMBOL_MODES:
@@ -736,6 +793,9 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
         feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
         sound_feedback=sound_feedback,
         vibration_feedback=vibration_feedback,
+        recall_mode=recall_mode,
+        limit_selections=limit_selections,
+        show_selection_count=show_selection_count,
     )
     latest_template_hash = content_hash(latest["qfmt"], latest["afmt"])
     templates_match = (
@@ -774,9 +834,12 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
         updated["mfc_feedback_symbols"] = feedback_symbols
         updated["mfc_sound_feedback"] = sound_feedback
         updated["mfc_vibration_feedback"] = vibration_feedback
+        updated["mfc_recall_mode"] = recall_mode is True
+        updated["mfc_limit_selections"] = limit_selections is True
+        updated["mfc_show_selection_count"] = show_selection_count is True
         updated["mfc_option_labels"] = option_labels
         option_layout_default = settings.get("mfc_option_layout_default", 1)
-        if option_layout_default not in (1, 2):
+        if option_layout_default not in OPTION_LAYOUT_CHOICES:
             option_layout_default = 1
         updated["mfc_option_layout_default"] = option_layout_default
     updated["mfc_managed_by_addon"] = True
@@ -812,6 +875,21 @@ def save_multiple_choice_defaults(models, model, requested, latest):
     )
     if needs_feedback_css and ".mc-show-feedback-symbols" not in model["css"]:
         return False
+    if changes.get("optionLayout") == 3 and (
+        ".mc-binary" not in model["css"] or '"mc-binary"' not in installed["qfmt"]
+    ):
+        return False
+
+    if changes.get("recallMode") is True and "defaults.recallMode" not in installed["qfmt"]:
+        return False
+    if changes.get("limitSelections") is True and (
+        "defaults.limitSelections" not in installed["qfmt"] or "data-mc-selection-disabled" not in model["css"]
+    ):
+        return False
+    if changes.get("showSelectionCount") is True and (
+        "defaults.showSelectionCount" not in installed["qfmt"] or ".mc-selection-count" not in model["css"]
+    ):
+        return False
 
     updated = deepcopy(model)
     updated["tmpls"][0]["qfmt"] = render_multiple_choice_defaults(installed["qfmt"], {**defaults, **changes})
@@ -832,7 +910,8 @@ def edit_note_type_settings(
     models, model, appearance, style_application, shuffle_default, option_count,
     answer_coloring, option_labels, option_layout_default, confirm_overwrite,
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none",
-    sound_feedback=0, vibration_feedback=0, confirm_remove_options=None,
+    sound_feedback=0, vibration_feedback=0, recall_mode=False,
+    limit_selections=False, show_selection_count=False, confirm_remove_options=None,
 ):
     kind = note_type_kind(model)
     if kind not in NOTE_TYPES or model["type"] != MODEL_STD:
@@ -844,7 +923,7 @@ def edit_note_type_settings(
         answer_coloring = ANSWER_COLORING_ALL
     if option_labels not in OPTION_LABELS:
         option_labels = OPTION_LABELS_NONE
-    if option_layout_default not in (1, 2):
+    if option_layout_default not in OPTION_LAYOUT_CHOICES:
         option_layout_default = 1
     feedback_palette = normalize_feedback_palette(feedback_palette)
     if feedback_symbols is True:
@@ -884,6 +963,9 @@ def edit_note_type_settings(
         updated["mfc_feedback_symbols"] = feedback_symbols
         updated["mfc_sound_feedback"] = sound_feedback
         updated["mfc_vibration_feedback"] = vibration_feedback
+        updated["mfc_recall_mode"] = recall_mode is True
+        updated["mfc_limit_selections"] = limit_selections is True
+        updated["mfc_show_selection_count"] = show_selection_count is True
         updated["mfc_option_labels"] = option_labels
         updated["mfc_option_layout_default"] = option_layout_default
 
@@ -894,6 +976,9 @@ def edit_note_type_settings(
         feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
         sound_feedback=sound_feedback,
         vibration_feedback=vibration_feedback,
+        recall_mode=recall_mode,
+        limit_selections=limit_selections,
+        show_selection_count=show_selection_count,
     )
     if (
         is_multiple_choice and option_count == current_count and len(model["tmpls"]) == 1
@@ -1069,10 +1154,10 @@ class CreateNoteTypeDialog(QDialog):
         self.shuffle_default = QCheckBox()
         self.shuffle_default.setChecked(bool(QSettings("Material Notes", "Material Notes").value(ADDON_CONFIG_KEY, False, type=bool)))
         self.option_layout_default = QComboBox()
-        self.option_layout_default.addItem("1 column", 1)
-        self.option_layout_default.addItem("2 columns", 2)
+        for value, label in OPTION_LAYOUT_CHOICES.items():
+            self.option_layout_default.addItem(label, value)
         configured_layout = QSettings("Material Notes", "Material Notes").value(OPTION_LAYOUT_CONFIG_KEY, 1, type=int)
-        self.option_layout_default.setCurrentIndex(max(0, self.option_layout_default.findData(configured_layout if configured_layout in (1, 2) else 1)))
+        self.option_layout_default.setCurrentIndex(max(0, self.option_layout_default.findData(configured_layout)))
         self.answer_coloring = QComboBox()
         for value, label in ANSWER_COLORING_LABELS.items():
             self.answer_coloring.addItem(label, value)
@@ -1080,6 +1165,11 @@ class CreateNoteTypeDialog(QDialog):
             self.answer_coloring.findData(configured_answer_coloring())
         )
         settings = QSettings("Material Notes", "Material Notes")
+        self.recall_mode = review_mode_picker(settings.value(RECALL_MODE_CONFIG_KEY, False, type=bool))
+        self.limit_selections = QCheckBox()
+        self.limit_selections.setChecked(settings.value(LIMIT_SELECTIONS_CONFIG_KEY, False, type=bool))
+        self.show_selection_count = QCheckBox()
+        self.show_selection_count.setChecked(settings.value(SHOW_SELECTION_COUNT_CONFIG_KEY, False, type=bool))
         self.feedback_palette = feedback_palette_picker(
             settings.value(FEEDBACK_PALETTE_CONFIG_KEY, DEFAULT_FEEDBACK_PALETTE, type=str)
         )
@@ -1178,6 +1268,9 @@ class CreateNoteTypeDialog(QDialog):
             feedback_symbols = self.feedback_symbols.currentData()
             sound_feedback = int(self.sound_feedback.isChecked())
             vibration_feedback = int(self.vibration_feedback.isChecked())
+            recall_mode = self.recall_mode.currentData()
+            limit_selections = self.limit_selections.isChecked()
+            show_selection_count = self.show_selection_count.isChecked()
             appearance = self.appearance.selected_appearance()
             create_note_type(
                 self.models, self.kind.currentData(), name, appearance, style_application,
@@ -1189,6 +1282,9 @@ class CreateNoteTypeDialog(QDialog):
                 feedback_palette=feedback_palette, feedback_symbols=feedback_symbols,
                 sound_feedback=sound_feedback,
                 vibration_feedback=vibration_feedback,
+                recall_mode=recall_mode,
+                limit_selections=limit_selections,
+                show_selection_count=show_selection_count,
             )
             if self.kind.currentData() == MULTIPLE_CHOICE_KIND:
                 settings = QSettings("Material Notes", "Material Notes")
@@ -1197,6 +1293,9 @@ class CreateNoteTypeDialog(QDialog):
                 settings.setValue(FEEDBACK_SYMBOLS_CONFIG_KEY, feedback_symbols)
                 settings.setValue(SOUND_FEEDBACK_CONFIG_KEY, sound_feedback)
                 settings.setValue(VIBRATION_FEEDBACK_CONFIG_KEY, vibration_feedback)
+                settings.setValue(RECALL_MODE_CONFIG_KEY, recall_mode)
+                settings.setValue(LIMIT_SELECTIONS_CONFIG_KEY, limit_selections)
+                settings.setValue(SHOW_SELECTION_COUNT_CONFIG_KEY, show_selection_count)
         except (AnkiError, OSError) as error:
             showInfo(str(error), parent=self, textFormat="plain")
             return
@@ -1235,6 +1334,11 @@ class EditNoteTypeDialog(QDialog):
         self.shuffle_default = QCheckBox()
         settings = multiple_choice_template_settings(model)
         self.shuffle_default.setChecked(bool(settings.get("mfc_shuffle_default", False)))
+        self.recall_mode = review_mode_picker(settings.get("mfc_recall_mode"))
+        self.limit_selections = QCheckBox()
+        self.limit_selections.setChecked(settings.get("mfc_limit_selections") is True)
+        self.show_selection_count = QCheckBox()
+        self.show_selection_count.setChecked(settings.get("mfc_show_selection_count") is True)
 
         self.answer_coloring = QComboBox()
         for value, label in ANSWER_COLORING_LABELS.items():
@@ -1258,10 +1362,10 @@ class EditNoteTypeDialog(QDialog):
         self.vibration_feedback.setToolTip("Uses the device vibration API when available.")
         self.option_labels = option_labels_picker(settings.get("mfc_option_labels", OPTION_LABELS_NONE))
         self.option_layout_default = QComboBox()
-        self.option_layout_default.addItem("1 column", 1)
-        self.option_layout_default.addItem("2 columns", 2)
+        for value, label in OPTION_LAYOUT_CHOICES.items():
+            self.option_layout_default.addItem(label, value)
         layout_default = settings.get("mfc_option_layout_default", 1)
-        self.option_layout_default.setCurrentIndex(max(0, self.option_layout_default.findData(layout_default if layout_default in (1, 2) else 1)))
+        self.option_layout_default.setCurrentIndex(max(0, self.option_layout_default.findData(layout_default)))
 
         note_group = QGroupBox("Note type")
         note_layout = QFormLayout(note_group)
@@ -1350,6 +1454,9 @@ class EditNoteTypeDialog(QDialog):
                 feedback_symbols=self.feedback_symbols.currentData(),
                 sound_feedback=int(self.sound_feedback.isChecked()),
                 vibration_feedback=int(self.vibration_feedback.isChecked()),
+                recall_mode=self.recall_mode.currentData(),
+                limit_selections=self.limit_selections.isChecked(),
+                show_selection_count=self.show_selection_count.isChecked(),
                 confirm_remove_options=self.confirm_remove_options,
             )
         except (AnkiError, OSError) as error:
@@ -1806,7 +1913,10 @@ class NoteTypesDialog(QDialog):
             label_style = OPTION_LABEL_ALIASES.get(labels, labels)
             label_summary = OPTION_LABEL_CHOICES.get(label_style, "None")
             shuffle = "Enabled" if settings.get("mfc_shuffle_default", False) else "Disabled"
-            option_layout = "2 columns" if settings.get("mfc_option_layout_default") == 2 else "1 column"
+            mode = REVIEW_MODE_CHOICES[settings.get("mfc_recall_mode") is True]
+            limit = "Enabled" if settings.get("mfc_limit_selections") is True else "Disabled"
+            selection_count = "Enabled" if settings.get("mfc_show_selection_count") is True else "Disabled"
+            option_layout = OPTION_LAYOUT_CHOICES.get(settings.get("mfc_option_layout_default"), OPTION_LAYOUT_CHOICES[1])
             coloring = settings.get("mfc_answer_coloring", ANSWER_COLORING_ALL)
             answer_feedback = ANSWER_COLORING_LABELS.get(coloring, ANSWER_COLORING_LABELS[ANSWER_COLORING_ALL])
             palette = normalize_feedback_palette(settings.get("mfc_feedback_palette"))
@@ -1818,6 +1928,9 @@ class NoteTypesDialog(QDialog):
             vibration = "Enabled" if settings.get("mfc_vibration_feedback") == 1 else "Disabled"
             defaults = [
                 "<b>Default options</b>",
+                f"Mode: {mode}",
+                f"Limit selections: {limit}",
+                f"Show selection count: {selection_count}",
                 f"Option labels: {label_summary}",
                 f"Shuffle options: {shuffle}",
                 f"Option layout: {option_layout}",
@@ -1976,6 +2089,173 @@ def supports_multiple_choice_tags(model):
     )
 
 
+class LayoutSuggestion(NamedTuple):
+    note_id: int
+    layout: int
+    question: str
+    options: tuple[str, ...]
+
+
+def layout_field_text(value, preserve_breaks=True):
+    html = re.sub(r"<!--.*?-->|<(script|style)\b[^>]*>.*?</\1\s*>", "", value, flags=re.IGNORECASE | re.DOTALL)
+    if preserve_breaks:
+        html = LAYOUT_LINE_BREAK.sub("\n", html)
+    return unescape(re.sub(r"</?[a-z][^>]*>", "", html, flags=re.IGNORECASE))
+
+
+def suggest_note_layout(note, default_layout, supports_binary):
+    if any(tag.casefold().removeprefix("material::").startswith("note-layout-") for tag in note.tags):
+        return None
+    fields = dict(note.items())
+    options = {}
+    fits_two_columns = True
+    for letter in "ABCDEFGHIJ":
+        raw = fields.get(f"Option {letter}", "")
+        visible = layout_field_text(raw)
+        text = re.sub(r"[ \t\n\r\f]+", " ", visible).strip()
+        has_media = bool(LAYOUT_MEDIA.search(raw))
+        if not text and not has_media:
+            # Mandatory options always render. Some empty-looking HTML also renders in optional fields.
+            if letter in "AB" or re.sub(r"<br\s*/?>", "", raw, flags=re.IGNORECASE).strip():
+                return None
+            continue
+        options[letter] = text or "[Media]"
+        if fits_two_columns:
+            lines = wrap(text, width=TWO_COLUMN_LINE_LENGTH, break_long_words=False, break_on_hyphens=False)
+            fits_two_columns = (
+                not has_media and "\n" not in visible.strip() and len(lines) <= 2
+                and all(len(line) <= TWO_COLUMN_LINE_LENGTH for line in lines)
+            )
+
+    answer_key = layout_field_text(fields.get("Correct Answers", ""), preserve_breaks=False)
+    if not LAYOUT_ANSWER_KEY.fullmatch(answer_key):
+        return None
+    number_to_letter = {str(index): letter for index, letter in enumerate("ABCDEFGHIJ", start=1)}
+    correct = {
+        number_to_letter.get(token.lstrip("0"), token)
+        for token in re.findall(r"[A-Z]|[0-9]+", answer_key.upper())
+    }
+    if not correct <= options.keys():
+        return None
+
+    binary = len(options) == 2 and len(correct) == 1
+    if binary:
+        if not supports_binary or default_layout == "3":
+            return None
+        layout = 3
+    elif fits_two_columns and default_layout != "2":
+        layout = 2
+    else:
+        return None
+
+    question = " ".join(layout_field_text(fields.get("Question", "")).split())
+    return LayoutSuggestion(note.id, layout, question, tuple(options.values()))
+
+
+def scan_layout_suggestions(collection, note_ids):
+    settings_by_type = {}
+    for note_id in note_ids:
+        try:
+            note = collection.get_note(note_id)
+        except NotFoundError:
+            continue
+        if note.mid not in settings_by_type:
+            model = note.note_type()
+            settings = None
+            if model and supports_multiple_choice_tags(model):
+                front = model["tmpls"][0]["qfmt"]
+                if "mc-two-columns" in front:
+                    defaults = multiple_choice_default_choices(model)
+                    settings = defaults["note-layout"], "mc-binary" in front
+            settings_by_type[note.mid] = settings
+        settings = settings_by_type[note.mid]
+        if settings is not None:
+            suggestion = suggest_note_layout(note, *settings)
+            if suggestion is not None:
+                yield note, suggestion
+
+
+class LayoutSuggestionsDialog(QDialog):
+    def __init__(self, parent, suggestions):
+        super().__init__(parent)
+        self.setWindowTitle("Suggest layouts")
+        self.resize(820, 460)
+        self.rows = []
+
+        tree = QTreeWidget()
+        tree.setHeaderLabels(["Question", "Options"])
+        tree.header().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        tree.setUniformRowHeights(True)
+        for layout_id in (3, 2):
+            group = [suggestion for suggestion in suggestions if suggestion.layout == layout_id]
+            if not group:
+                continue
+            section = QTreeWidgetItem(tree, [f"{OPTION_LAYOUT_CHOICES[layout_id]} ({len(group)})"])
+            section.setFlags(section.flags() | Qt.ItemFlag.ItemIsAutoTristate)
+            for suggestion in sorted(group, key=lambda item: item.question.casefold()):
+                question = suggestion.question or "[No question text]"
+                options = "  ·  ".join(suggestion.options)
+                row = QTreeWidgetItem(section, [question, options])
+                row.setToolTip(0, f"<qt>{escape(question)}</qt>")
+                row.setToolTip(1, "<qt>" + "<br>".join(map(escape, suggestion.options)) + "</qt>")
+                row.setCheckState(0, Qt.CheckState.Checked)
+                self.rows.append((row, suggestion))
+        tree.expandAll()
+
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        self.apply_button = buttons.addButton("Apply layouts", QDialogButtonBox.ButtonRole.AcceptRole)
+        buttons.button(QDialogButtonBox.StandardButton.Cancel).setDefault(True)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        self.selection_timer = QTimer(self)
+        self.selection_timer.setSingleShot(True)
+        self.selection_timer.timeout.connect(self.update_apply_button)
+        tree.itemChanged.connect(lambda: self.selection_timer.start(0))
+        self.update_apply_button()
+
+        layout = QVBoxLayout(self)
+        layout.addWidget(QLabel("Review the suggestions and uncheck any notes you want to skip."))
+        layout.addWidget(tree)
+        layout.addWidget(buttons)
+
+    def selected_layouts(self):
+        return {
+            suggestion.note_id: suggestion.layout
+            for row, suggestion in self.rows if row.checkState(0) == Qt.CheckState.Checked
+        }
+
+    def update_apply_button(self):
+        selected = len(self.selected_layouts())
+        self.apply_button.setText(f"Apply layouts ({selected})")
+        self.apply_button.setEnabled(bool(selected))
+
+
+def apply_layout_suggestions(collection, selected):
+    notes = []
+    for note, suggestion in scan_layout_suggestions(collection, selected):
+        if selected[note.id] == suggestion.layout:
+            note.tags = replace_multiple_choice_tags(note.tags, {"note-layout": str(suggestion.layout)})
+            notes.append(note)
+    return collection.update_notes(notes)
+
+
+def suggest_browser_layouts(browser, note_ids):
+    def review(suggestions):
+        if not suggestions:
+            showInfo("No layout suggestions for the selected notes.", parent=browser)
+            return
+        dialog = LayoutSuggestionsDialog(browser, suggestions)
+        if dialog.exec():
+            selected = dialog.selected_layouts()
+            CollectionOp(browser, lambda col: apply_layout_suggestions(col, selected)).run_in_background()
+
+    QueryOp(
+        parent=browser,
+        op=lambda col: [suggestion for _, suggestion in scan_layout_suggestions(col, note_ids)],
+        success=review,
+    ).with_progress("Checking option layouts…").run_in_background()
+
+
 def update_browser_notes(browser, updated):
     if updated:
         CollectionOp(browser, lambda col: col.update_notes(updated)).run_in_background()
@@ -2126,6 +2406,12 @@ def add_browser_material_actions(browser, menu):
         action = menu.addAction("Edit Multiple Choice settings…")
         action.triggered.connect(
             lambda: edit_browser_multiple_choice_settings(browser, choice_notes, len(note_ids) - len(choice_notes))
+        )
+        action = menu.addAction("Suggest layouts…")
+        action.triggered.connect(
+            lambda: browser.editor.call_after_note_saved(
+                lambda: suggest_browser_layouts(browser, [note.id for note in choice_notes])
+            )
         )
     if can_convert:
         action = menu.addAction("Convert to Material Basic…")

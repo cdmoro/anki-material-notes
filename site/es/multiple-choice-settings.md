@@ -29,6 +29,12 @@ En las secciones siguientes están las demás etiquetas. Usá como máximo una e
 
 En Anki Desktop, seleccioná notas o tarjetas en **Browse**, hacé clic derecho y elegí **Edit Multiple Choice settings…**. Cada control muestra el ajuste actual junto al valor predeterminado del tipo de nota. Elegí **Use note type default** para volver a ese valor. Cuando las notas seleccionadas tienen ajustes distintos, **Keep each note’s current setting** conserva esas diferencias. Si la selección corresponde a un solo tipo de nota administrado por el complemento, **Edit note type defaults…** abre los ajustes predeterminados de todo el tipo.
 
+## Sugerir distribuciones para las notas seleccionadas
+
+En Anki Desktop, seleccioná tarjetas o notas en **Browse**, hacé clic derecho y elegí **Suggest layouts…**. El complemento sugiere **Binary** cuando hay dos opciones completas y una respuesta correcta. Sugiere **2 columns** cuando el texto de cada opción cabe en hasta dos líneas estimadas de 24 caracteres, con saltos entre palabras. Si se cumplen ambos criterios, tiene prioridad Binary.
+
+Revisá las preguntas y las opciones, desmarcá las notas que quieras omitir y hacé clic en **Apply layouts**. El complemento omite las notas con una etiqueta de distribución explícita y las que ya usan la distribución sugerida. Las notas en modo Recall pueden recibir una etiqueta de distribución, que se aplica cuando vuelven a MCQs. Para agregar Binary a un tipo de nota anterior, usá **Upgrade note…**.
+
 ## Repasar con atajos de teclado
 
 En Anki Desktop o en la demo web, mantené presionada **Alt** (**Opción ⌥** en Mac) en el frente de la tarjeta para ver el número de cada respuesta. Sin soltar la tecla, presioná **1–9** para seleccionar por posición o **0** para la décima opción. Los números siguen el orden visible aunque las opciones estén mezcladas. Si hay varias respuestas correctas, repetí el atajo para desmarcar una opción.
@@ -40,6 +46,26 @@ Al soltar **Alt** u **Opción**, se ocultan las insignias. En Anki Desktop, desp
 ## Etiquetas disponibles
 
 Usá como máximo una etiqueta válida por ajuste en cada nota.
+
+### Modo de recuerdo activo (Recall mode)
+
+| Etiqueta | Descripción |
+| --- | --- |
+| `note-recall-mode-1` | Usa la revisión habitual de Multiple Choice (predeterminado). |
+| `note-recall-mode-2` | Muestra solo la pregunta en el frente y revela únicamente las respuestas correctas en el reverso. |
+
+Usá este modo para intentar recordar la respuesta antes de revelarla. El reverso también muestra **Explanation** y **Source** si están completos. Para activar Recall en todo el tipo de nota, elegí **Mode → Recall** en **Note settings…**. Para cambiarlo en notas individuales, usá **Explorar → Edit Multiple Choice settings…** o las etiquetas de la tabla. Para tipos de nota existentes, usá **Upgrade note…** para actualizar las plantillas y el CSS.
+
+### Límite y contador de selecciones
+
+| Etiqueta | Descripción |
+| --- | --- |
+| `note-limit-selections-1` | Permite seleccionar cualquier cantidad de opciones (predeterminado). |
+| `note-limit-selections-2` | Deshabilita las opciones sin marcar al alcanzar la cantidad de respuestas correctas. Desmarcá una para volver a habilitarlas. |
+| `note-show-selection-count-1` | Oculta el contador de selecciones (predeterminado). |
+| `note-show-selection-count-2` | Agrega al final de la pregunta un contador que se actualiza al seleccionar opciones, por ejemplo `(0/2)`. |
+
+Configurá **Limit selections** y **Show selection count** por separado en **Note settings…**. Ambos se aplican solo al frente de las tarjetas de opción múltiple con más de una respuesta correcta. Si activás solo el contador, puede mostrar `(3/2)`.
 
 ### Orden de las opciones
 
@@ -54,6 +80,9 @@ Usá como máximo una etiqueta válida por ajuste en cada nota.
 | --- | --- | --- |
 | `note-layout-1` | Muestra las opciones en una columna. | <span class="feedback-preview" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
 | `note-layout-2` | Muestra las opciones en dos columnas. | <span class="feedback-preview feedback-preview-layout-2" data-mode="1" data-palette="green-red" aria-hidden="true"><i data-selected="true"></i><i data-selected="false"></i><i data-selected="true"></i><i data-selected="false"></i></span> |
+| `note-layout-3` | Muestra ✓ y ✕ lado a lado. | <span class="feedback-preview feedback-preview-layout-2 feedback-preview-binary" aria-hidden="true"><i>✓</i><i data-correct>✕</i></span> |
+
+El diseño **Binary** (`note-layout-3`) se aplica a tarjetas con exactamente dos opciones y una respuesta correcta. Cargá la respuesta afirmativa (Verdadero o Sí) en Option A y la negativa (Falso o No) en Option B. Las opciones mantienen ese orden aunque esté activada la mezcla. El texto de cada opción sirve como etiqueta accesible y la paleta de corrección indica el resultado. Las demás tarjetas usan una columna. Con Recall activado, el anverso oculta ambos botones y el reverso muestra el texto de la respuesta correcta.
 
 ### Rótulos de opciones
 
@@ -125,7 +154,7 @@ La vibración usa dos pulsos con la misma pausa de 105 ms y las mismas duracione
 Safari en iOS, incluida la vista web de AnkiMobile, no ofrece `navigator.vibrate()`, así que este ajuste no tiene efecto en iPhone o iPad. Los demás clientes sin API de vibración también lo ignoran.
 :::
 
-Las etiquetas terminadas en `-1` eligen explícitamente el primer comportamiento para el orden, la distribución, la corrección, los símbolos, el sonido y la vibración. Por ejemplo, `note-layout-1` fuerza una columna en un tipo de nota configurado con dos. Las etiquetas de rótulo usan nombres descriptivos.
+Las etiquetas terminadas en `-1` eligen explícitamente el primer comportamiento para Recall, el orden, la distribución, la corrección, los símbolos, el sonido y la vibración. Por ejemplo, `note-layout-1` fuerza una columna en un tipo de nota configurado con dos. Las etiquetas de rótulo usan nombres descriptivos.
 
 ## Cómo se corrigen las respuestas
 
@@ -164,9 +193,12 @@ Abrí **Tarjetas… → Plantilla del anverso** para editar los ajustes del tipo
 
 | Propiedad | Valor predeterminado | Valores admitidos |
 | --- | --- | --- |
+| `recallMode` | `false` | `false` muestra las opciones y `true` activa Recall. |
 | `shuffleOptions` | `false` | `true` mezcla las opciones y `false` mantiene su orden. |
+| `limitSelections` | `false` | `true` limita las selecciones a la cantidad de respuestas correctas. |
+| `showSelectionCount` | `false` | `true` muestra el contador de selecciones. |
 | `optionLabels` | `"none"` | Usá el sufijo de una etiqueta `note-label-option-…`, como `"upper-alpha"` para letras o `"decimal"` para números. |
-| `optionLayout` | `1` | `1` o `2` columnas. |
+| `optionLayout` | `1` | `1` para una columna, `2` para dos columnas o `3` para Binary. |
 | `answerFeedback` | `"correct-and-errors"` | `1`, `2` o `3` (o `"correct-and-errors"`, `"all"` o `"mistakes"`), según las etiquetas de corrección 1, 2 y 3. |
 | `feedbackPalette` | `"green-red"` | `1`, `2` o `3` (o `"green-red"`, `"blue-orange"` o `"monochrome"`), según la paleta. |
 | `feedbackSymbols` | `"none"` | `"none"`, `"symbols"` o `"emoji"`. Las plantillas existentes también admiten el valor booleano anterior `showFeedbackSymbols`. |
@@ -179,11 +211,11 @@ El sonido usa la API Web Audio y se reproduce una vez al mostrar el reverso si m
 
 En nuestras pruebas con AnkiMobile, el tono solo se confirmó con el interruptor de silencio del iPhone apagado. **Autoplay in Silent Mode** y **Always Duck Background** podrían no aplicarse a tonos Web Audio; activarlos no hizo que sonara en nuestras pruebas. Consulta las [preferencias de AnkiMobile](https://docs.ankimobile.net/preferences.html).
 
-Si falta un valor o es incompatible, se usa el predeterminado de la tabla para ese ajuste. Por ejemplo, `"optionLayout": 3` vuelve a una columna. Si el objeto JSON tiene un error de sintaxis, se usan todos los valores de la tabla. Las etiquetas válidas siguen teniendo prioridad.
+Si falta un valor o es incompatible, se usa el predeterminado de la tabla para ese ajuste. Por ejemplo, `"optionLayout": 4` vuelve a una columna. Si el objeto JSON tiene un error de sintaxis, se usan todos los valores de la tabla. Las etiquetas válidas siguen teniendo prioridad.
 
-Escribí las etiquetas exactamente como aparecen arriba. Las etiquetas con valores no admitidos, como `note-layout-3` y `note-answer-feedback-234523`, se ignoran. Si hay varias etiquetas válidas para un mismo ajuste, se usa el valor del tipo de nota. El orden de las etiquetas no influye y los ajustes de otras familias se aplican normalmente.
+Escribí las etiquetas exactamente como aparecen arriba. Las etiquetas con valores no admitidos, como `note-layout-4` y `note-answer-feedback-234523`, se ignoran. Si hay varias etiquetas válidas para un mismo ajuste, se usa el valor del tipo de nota. El orden de las etiquetas no influye y los ajustes de otras familias se aplican normalmente.
 
-Las tarjetas reservan los prefijos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-` y `note-vibration-feedback-`. La plantilla excluye estas etiquetas de las clases CSS incluso si su valor es incorrecto. Podés combinarlas con etiquetas de estilo como `note-pink-outlined` y `note-centered` y agregarles el prefijo opcional `Material::`.
+Las tarjetas reservan los prefijos `note-shuffle-options-`, `note-layout-`, `note-label-option-`, `note-answer-feedback-`, `note-feedback-palette-`, `note-feedback-symbols-`, `note-sound-feedback-`, `note-limit-selections-`, `note-show-selection-count-`, `note-vibration-feedback-` y `note-recall-mode-`. La plantilla excluye estas etiquetas de las clases CSS incluso si su valor es incorrecto. Podés combinarlas con etiquetas de estilo como `note-pink-outlined` y `note-centered` y agregarles el prefijo opcional `Material::`.
 
 ## Ejemplos
 

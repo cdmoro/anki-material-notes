@@ -8,6 +8,22 @@ Escolha a aparência **Anki** para usar o tema nativo. Ele mantém os botões de
 
 O Anki mostra botões de opção quando há uma única resposta correta e caixas de seleção quando há várias. As opções que você marcou continuam visíveis no verso. O modo de feedback determina quais acertos, omissões e erros são destacados.
 
+## Modo de recordação ativa
+
+Tente lembrar a resposta antes de virar o cartão. A frente mostra apenas a pergunta. O verso revela as respostas corretas e exibe a explicação e a fonte quando preenchidas. Use `Material::note-recall-mode-2` para ativar o modo em uma nota ou `Material::note-recall-mode-1` para a revisão normal.
+
+Na [demonstração interativa](./demos/multiple-choice), abra **Configurações de múltipla escolha** e selecione **Recordação** em **Modo**.
+
+## Layout binário e controles de seleção
+
+Use **Binary** em perguntas de verdadeiro ou falso e de sim ou não. Coloque Verdadeiro ou Sim na opção A e Falso ou Não na opção B.
+
+![Layout binário para uma pergunta de verdadeiro ou falso](/screenshots/mc-layout-binary.png)
+
+Em perguntas com várias respostas corretas, você pode exibir um contador como `(1/2)`, limitar o número de seleções ou ativar os dois controles. Configure-os nos padrões do tipo de nota ou por nota.
+
+![Contador com duas opções selecionadas e duas desativadas](/screenshots/mc-selection-count-limit.png)
+
 ## Adicionar mais opções de resposta
 
 **Um mesmo tipo de nota pode ter perguntas com diferentes números de opções.** Preencha sempre **Option A** e **Option B**. Deixe em branco os campos de opção que não usar. O Anki só mostra um bloco condicional como <code v-pre>{{#Option E}}…{{/Option E}}</code> quando o campo tem conteúdo. Uma nota com duas opções mostra duas linhas mesmo que seu tipo de nota tenha dez campos de opção.
@@ -34,7 +50,9 @@ Se você adicionar opções a um tipo de nota gerenciado pelo complemento, guard
 Ao criar ou editar um tipo de nota, defina estes ajustes.
 
 - Ordem fixa ou embaralhamento das opções.
-- Layout em uma ou duas colunas.
+- Modo de revisão, incluindo Recall.
+- Layout em uma ou duas colunas ou binário.
+- Contador e limite de seleções.
 - Rótulos com letras, números ou outros sistemas de numeração.
 - Modo de feedback das respostas.
 - Paleta verde e vermelha, azul e laranja ou monocromática.
