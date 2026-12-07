@@ -90,7 +90,9 @@ Set **Limit selections** and **Show selection count** independently in **Note se
 
 **Binary** (`note-layout-3`) applies to cards with exactly two options and one correct answer. Enter the positive answer (True or Yes) in Option A and the negative answer (False or No) in Option B. The tiles stay in that order even when shuffling is enabled. The answer text is used as an accessible label, and the feedback palette marks the result. Cards outside these conditions use one column. With Recall enabled, the front hides both tiles and the back shows the correct answer text.
 
-![True/false statement with side-by-side check and cross controls](screenshots/mc-layout-binary.png)
+| Material theme | Anki theme |
+| --- | --- |
+| ![Binary layout in the Material theme](screenshots/mc-layout-binary.png) | ![Binary layout in the Anki theme](screenshots/mc-layout-binary-anki.png) |
 
 ### Option labels
 

@@ -891,9 +891,15 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   outline-offset: -1px;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-options {
+.note:is(.note-anki, .Material\:\:note-anki) .question-options,
+.note .question-options .mc-binary {
   --mc-feedback-cross-shape: polygon(0 9%, 9% 0, 50% 41%, 91% 0, 100% 9%, 59% 50%, 100% 91%, 91% 100%, 50% 59%, 9% 100%, 0 91%, 41% 50%);
   --mc-feedback-check-shape: polygon(3% 44%, 11% 34%, 37% 72%, 90% 3%, 98% 14%, 37% 93%);
+}
+
+.note:is(.note-anki, .Material\:\:note-anki) .question-options .mc-binary {
+  --mc-feedback-cross-shape: polygon(0 7.5%, 7.5% 0, 50% 42.5%, 92.5% 0, 100% 7.5%, 57.5% 50%, 100% 92.5%, 92.5% 100%, 50% 57.5%, 7.5% 100%, 0 92.5%, 42.5% 50%);
+  --mc-feedback-check-shape: polygon(4% 43%, 10% 35%, 37% 74%, 91% 4%, 97% 13%, 37% 91%);
 }
 
 .note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-two-columns, .mc2-two-columns) :is(.mc-feedback-symbol, .mc2-feedback-symbol) {
