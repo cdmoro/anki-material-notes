@@ -26,7 +26,7 @@ Create Basic cards and interactive Multiple Choice cards for Anki Desktop. Use t
 | --- | --- |
 | ![True/false question with ✓ and ✕ controls](docs/screenshots/mc-layout-binary.png) | ![Question with two selected answers and the other options disabled](docs/screenshots/mc-selection-count-limit.png) |
 
-[Recall front](docs/screenshots/mc-recall-front.png) · [Recall answer](docs/screenshots/mc-recall-back.png)
+[Recall front](docs/screenshots/mc-recall-front.png) · [Recall answer](docs/screenshots/mc-recall-back.png) · [Recall answer with Anki styling](docs/screenshots/mc-recall-back-anki.png)
 
 ### Single and multiple answers
 
