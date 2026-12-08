@@ -11,8 +11,8 @@ const darkSrc = withBase('/screenshots/mc-layout-two-columns-dark.png')
   <div class="home-hero-preview">
     <div class="preview-stack">
       <div class="preview-card">
-        <img class="preview-light" :src="lightSrc" :alt="alt" width="608" height="542" />
-        <img class="preview-dark" :src="darkSrc" :alt="alt" width="608" height="542" />
+        <img class="preview-light" :src="lightSrc" :alt="alt" width="524" height="534" />
+        <img class="preview-dark" :src="darkSrc" :alt="alt" width="524" height="532" />
       </div>
     </div>
   </div>
@@ -65,7 +65,7 @@ const darkSrc = withBase('/screenshots/mc-layout-two-columns-dark.png')
 .preview-card {
   position: relative;
   overflow: hidden;
-  aspect-ratio: 1;
+  aspect-ratio: 500 / 506;
   border-radius: 8px;
   box-shadow: 0 16px 36px var(--preview-shadow);
   transform: rotate(3deg);
@@ -73,10 +73,10 @@ const darkSrc = withBase('/screenshots/mc-layout-two-columns-dark.png')
 
 .preview-card img {
   position: absolute;
-  /* The source has a 500 px card starting at (54, 18). */
-  top: -3.6%;
-  left: -10.8%;
-  width: 121.6%;
+  /* Both captures show a 500 × 506 px card starting at (12, 12). */
+  top: calc(-12 / 506 * 100%);
+  left: calc(-12 / 500 * 100%);
+  width: calc(524 / 500 * 100%);
   max-width: none;
   height: auto;
 }

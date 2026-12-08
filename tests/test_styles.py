@@ -580,6 +580,7 @@ class AnkiStyleTests(unittest.TestCase):
         app.processEvents()
         self.assertTrue(dialog.option_count_label.isVisible())
         self.assertTrue(dialog.tabs.isTabVisible(1))
+        self.assertFalse(dialog.generate_reverse.isVisible())
         dialog.tabs.setCurrentWidget(dialog.multiple_choice_controls)
         self.assertTrue(dialog.sound_feedback.isVisible())
         dialog.kind.setCurrentIndex(dialog.kind.findData("basic"))
@@ -588,6 +589,8 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertIs(dialog.tabs.currentWidget(), appearance)
         self.assertFalse(dialog.option_count_label.isVisible())
         self.assertFalse(dialog.option_count.isVisible())
+        self.assertTrue(dialog.generate_reverse.isVisible())
+        self.assertFalse(dialog.generate_reverse.isChecked())
         self.assertFalse(dialog.multiple_choice_controls.isVisible())
         self.assertFalse(dialog.sound_feedback.isVisible())
         self.assertEqual(dialog.name.placeholderText(), "Material (Basic - Default Base)")
@@ -625,6 +628,109 @@ class AnkiStyleTests(unittest.TestCase):
         model = self.models.byName("Material (Basic - Tags)")
         self.assertEqual(model["mfc_style_application"], "tags")
         self.assertIn("{{Tags}}", model["tmpls"][0]["qfmt"])
+        self.assertEqual(len(model["tmpls"]), 1)
+
+        reverse_dialog = dialog_class(None, self.models)
+        reverse_dialog.kind.setCurrentIndex(reverse_dialog.kind.findData("basic"))
+        reverse_dialog.generate_reverse.setChecked(True)
+        self.assertEqual(reverse_dialog.name.placeholderText(), "Material (Basic + Reverse - Default Base)")
+        reverse_dialog.create()
+        self.assertEqual(len(self.models.by_name(reverse_dialog.name.placeholderText())["tmpls"]), 2)
+
+    def test_reverse_basic_cards_render_and_follow_edits_and_upgrades(self):
+        self.addon["create_note_type"](
+            self.models, "basic", "Vocabulary", {"palette": "pink", "finish": "outlined"}, generate_reverse=True,
+        )
+        model = self.models.by_name("Vocabulary")
+        self.assertEqual([field["name"] for field in model["flds"]], ["Front", "Back"])
+        note = self.collection.new_note(model)
+        note["Front"], note["Back"] = "Question", "Answer"
+        self.collection.add_note(note, 1)
+        forward, reverse = note.cards()
+        self.assertIn(">Question</div>", forward.question())
+        self.assertIn('<div class="body">Answer</div>', forward.answer())
+        self.assertIn(">Answer</div>", reverse.question())
+        self.assertIn('<div class="body">Question</div>', reverse.answer())
+        self.assertIn("note-pink-outlined", reverse.question())
+
+        confirm = Mock(return_value=False)
+        edit = self.addon["edit_note_type_settings"]
+        self.assertEqual(
+            edit(self.models, model, None, "tags", False, None, "correct-and-errors", "none", 1, confirm),
+            "updated",
+        )
+        model = self.models.by_name("Vocabulary")
+        confirm.assert_not_called()
+        self.assertTrue(all("{{Tags}}" in template["qfmt"] for template in model["tmpls"]))
+        upgrade = self.addon["update_note_type"]
+        self.assertEqual(upgrade(self.models, model, model["css"], confirm), "up to date")
+
+        # Simulate an older packaged template plus a customization on the reverse card.
+        latest_css = model["css"]
+        model["tmpls"][0]["qfmt"] += "\n<!-- Older template -->"
+        self.addon["record_installed_content"](model, "basic", latest_css, *model["tmpls"])
+        model["tmpls"][1]["afmt"] += "\n<!-- Custom reverse -->"
+        self.models.update_dict(model)
+        self.assertEqual(upgrade(self.models, model, latest_css, confirm), "skipped")
+        confirm.assert_called_once_with("Vocabulary")
+        self.assertEqual(upgrade(self.models, model, latest_css, lambda _: True), "updated")
+        updated = self.models.by_name("Vocabulary")
+        self.assertNotIn("Older template", updated["tmpls"][0]["qfmt"])
+        self.assertNotIn("Custom reverse", updated["tmpls"][1]["afmt"])
+        self.assertEqual(upgrade(self.models, updated, latest_css, confirm), "up to date")
+        self.assertEqual([card.id for card in note.cards()], [forward.id, reverse.id])
+
+    def test_add_reverse_card_to_existing_basic_counts_cards_and_can_be_undone(self):
+        app = QApplication.instance() or QApplication([])
+        self.addon["create_note_type"](self.models, "basic", "Vocabulary", {"palette": "pink", "finish": "outlined"})
+        model = self.models.by_name("Vocabulary")
+        latest_css = model["css"]
+        model["css"] += "\n/* Custom CSS */"
+        model["tmpls"][0]["afmt"] += "\n<!-- Custom front-to-back template -->"
+        self.models.update_dict(model)
+        model = self.models.by_name("Vocabulary")
+
+        notes = []
+        for back in ("Answer", "", "<br>", '<img src="answer.png">'):
+            note = self.collection.new_note(model)
+            note["Front"], note["Back"] = "Prompt", back
+            self.collection.add_note(note, 1)
+            notes.append(note)
+        original_cards = [note.cards()[0] for note in notes]
+        original_cards[0].reps = 7
+        self.collection.update_card(original_cards[0])
+
+        dialog = self.addon["NoteTypesDialog"](None, self.collection)
+        self.assertFalse(dialog.add_reverse_button.isHidden())
+        confirm = Mock(side_effect=[False, True])
+        globals_ = dialog.add_reverse_card.__func__.__globals__
+        with patch.dict(globals_, {"askUser": confirm, "mw": Mock()}):
+            dialog.add_reverse_button.click()
+            self.assertIn("2 new cards", confirm.call_args.args[0])
+            self.assertTrue(confirm.call_args.kwargs["defaultno"])
+            self.assertEqual([len(note.cards()) for note in notes], [1, 1, 1, 1])
+
+            dialog.add_reverse_button.click()
+            self.assertTrue(dialog.add_reverse_button.isHidden())
+            dialog.add_reverse_card()
+            self.assertEqual(confirm.call_count, 2)
+
+        updated = self.models.by_name("Vocabulary")
+        self.assertEqual(updated["tmpls"][0], model["tmpls"][0])
+        self.assertEqual(updated["css"], model["css"])
+        self.assertEqual([len(note.cards()) for note in notes], [2, 1, 1, 2])
+        self.assertEqual([note.cards()[0].id for note in notes], [card.id for card in original_cards])
+        self.assertEqual(notes[0].cards()[0].reps, 7)
+        reverse = notes[0].cards()[1]
+        self.assertIn(">Answer</div>", reverse.question())
+        self.assertIn("note-pink-outlined", reverse.question())
+        self.assertEqual(self.addon["prepare_note_type_upgrade"](updated, latest_css)[0], "up to date")
+
+        self.collection.undo()
+        self.assertEqual([len(note.cards()) for note in notes], [1, 1, 1, 1])
+        self.assertEqual(notes[0].cards()[0].reps, 7)
+        dialog.refresh()
+        self.assertFalse(dialog.add_reverse_button.isHidden())
 
     def test_edit_option_count_warns_on_removal_and_can_be_reset(self):
         app = QApplication.instance() or QApplication([])
@@ -1135,6 +1241,65 @@ class AnkiStyleTests(unittest.TestCase):
             restored = self.models.by_name("Quiz")
             for key in ("css", "tmpls", "flds", "mfc_managed_by_addon", "mfc_legacy_basic"):
                 self.assertEqual(restored.get(key), expected.get(key))
+
+    def test_upgrade_all_updates_pending_types_and_can_be_undone(self):
+        app = QApplication.instance() or QApplication([])
+        create = self.addon["create_note_type"]
+        for name in ("Old CSS A", "Old CSS B", "Old Template", "Current"):
+            create(self.models, "basic", name)
+        current = self.models.by_name("Current")
+        for name in ("Old CSS A", "Old CSS B"):
+            model = self.models.by_name(name)
+            model["css"] = ".card {}"
+            model.pop("mfc_original_css_hash")
+            model["tmpls"][0]["qfmt"] += "\n<div>Custom front</div>"
+            self.models.update_dict(model)
+
+        model = self.models.by_name("Old Template")
+        original_templates = [template.copy() for template in model["tmpls"]]
+        model["tmpls"][0]["afmt"] += "\n<div>Old back</div>"
+        model.pop("mfc_template_hash")
+        self.models.update_dict(model)
+
+        dialog = self.addon["NoteTypesDialog"](None, self.collection)
+        self.assertFalse(dialog.upgrade_all_button.isHidden())
+        globals_ = dialog.upgrade_all.__func__.__globals__
+        undo_before = self.collection.undo_status().last_step
+        with (
+            patch.dict(globals_, {"mw": Mock(), "showInfo": Mock()}),
+            patch.object(dialog, "choose_upgrade_mode", side_effect=[None, "css", "full"]) as confirm,
+        ):
+            dialog.upgrade_all_button.click()
+            self.assertEqual(confirm.call_count, 1)
+            self.assertEqual(self.collection.undo_status().last_step, undo_before)
+
+            dialog.upgrade_all_button.click()
+            self.assertEqual(confirm.call_count, 2)
+            for name in ("Old CSS A", "Old CSS B"):
+                styled = self.models.by_name(name)
+                self.assertEqual(styled["css"], current["css"])
+                self.assertIn("Custom front", styled["tmpls"][0]["qfmt"])
+            self.assertEqual(self.models.by_name("Old Template"), model)
+            self.assertTrue(dialog.upgrade_all_button.isHidden())
+
+            self.collection.undo()
+            dialog.refresh()
+            for name in ("Old CSS A", "Old CSS B"):
+                self.assertEqual(self.models.by_name(name)["css"], ".card {}")
+            self.assertFalse(dialog.upgrade_all_button.isHidden())
+
+            dialog.upgrade_all_button.click()
+            self.assertEqual(confirm.call_count, 3)
+            self.assertTrue(dialog.upgrade_all_button.isHidden())
+            self.assertNotIn("Old back", self.models.by_name("Old Template")["tmpls"][0]["afmt"])
+            self.assertEqual(self.models.by_name("Current"), current)
+
+        self.collection.undo()
+        for name in ("Old CSS A", "Old CSS B"):
+            self.assertEqual(self.models.by_name(name)["css"], ".card {}")
+        self.assertEqual(self.models.by_name("Old Template"), model)
+        self.collection.undo()
+        self.assertEqual(self.models.by_name("Old Template")["tmpls"], original_templates)
 
     def test_upgrade_ignores_multiple_choice_template_formatting(self):
         self.addon["create_note_type"](self.models, "multiple-choice", "Quiz", option_count=7)

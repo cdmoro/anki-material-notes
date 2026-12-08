@@ -15,6 +15,12 @@ Vous pouvez aussi télécharger le fichier depuis les [versions GitHub](https://
 
 Choisissez **New… → Basic** pour les cartes question-réponse ou **New… → Multiple Choice** pour les cartes interactives. Vous pouvez prévoir de 2 à 10 champs de réponse et remplir uniquement ceux dont chaque question a besoin, avec un minimum de deux.
 
+Lors de la création d’un type Basic, cochez **Generate reverse card** pour réviser chaque note dans les deux sens. Renseignez **Front** et **Back** une seule fois pour générer deux cartes qui partagent le même style Material.
+
+Pour un type Material Basic existant avec un seul modèle de carte, sélectionnez-le et cliquez sur **Add reverse card…**. La confirmation indique combien de cartes seront générées à partir des notes dont le champ **Back** est rempli. Les cartes existantes conservent leur progression. Vous pouvez annuler la modification depuis le menu **Édition** d’Anki.
+
+[Créer un type Basic réversible](/screenshots/addon-basic-reverse-create.png) · [Ajouter une carte inverse à un type existant](/screenshots/addon-basic-reverse-add.png)
+
 ![Boîte de dialogue de création d’un type de note à choix multiple](/screenshots/addon-create.png)
 
 Dans **Settings… → Multiple Choice defaults**, réglez le mode de révision, la disposition sur une ou deux colonnes ou binaire, le compteur et la limite, le mélange, les libellés et la correction. Consultez le [guide des réglages](/fr/multiple-choice-settings) pour connaître les valeurs disponibles.
@@ -47,11 +53,11 @@ Dans **Browse**, sélectionnez des notes d’un même type avec les champs `Fron
 
 ![Fenêtre de conversion de trois notes avec carte inversée vers le style Blue Outlined](/screenshots/addon-convert-basic.png)
 
-## Mettre à jour un type de note
+## Mettre à jour les types de notes
 
-Lorsqu’une mise à jour est disponible, sélectionnez le type et cliquez sur **Upgrade**. **Upgrade CSS only** met à jour la feuille de style lorsqu’une mise à jour CSS est disponible. **Upgrade all** peut également remplacer le HTML et le JavaScript personnalisés. Les deux options préservent le contenu et les tags des notes. Après avoir fermé Material Notes, vous pouvez annuler la mise à jour depuis le menu **Édition** d’Anki.
+Dans **Tools → Material Notes…**, sélectionnez un type de note et cliquez sur **Upgrade**. Si plusieurs types ont des mises à jour en attente, utilisez **Upgrade all…** sous la liste pour les mettre à jour ensemble.
 
-Pour ajouter les nouveaux comportements de Multiple Choice à un type de note existant, choisissez **Upgrade all** afin de mettre à jour les modèles et le CSS.
+**Upgrade CSS only** actualise les feuilles de style pour lesquelles une mise à jour est disponible. Choisissez **Upgrade templates and CSS** pour installer les nouvelles fonctionnalités de Multiple Choice. Cette option peut remplacer le HTML, le JavaScript et le CSS personnalisés. Les deux options préservent le contenu et les tags des notes. Après avoir fermé Material Notes, vous pouvez annuler toute la mise à jour depuis le menu **Édition** d’Anki.
 
 ![Confirmation avec les options de mise à jour du CSS et de mise à jour complète](/screenshots/addon-upgrade.png)
 

@@ -26,7 +26,7 @@ Create Basic cards and interactive Multiple Choice cards for Anki Desktop. Use t
 | --- | --- |
 | ![True/false question with ✓ and ✕ controls](docs/screenshots/mc-layout-binary.png) | ![Question with two selected answers and the other options disabled](docs/screenshots/mc-selection-count-limit.png) |
 
-[Recall front](docs/screenshots/mc-recall-front.png) · [Recall answer](docs/screenshots/mc-recall-back.png)
+[Recall front](docs/screenshots/mc-recall-front.png) · [Recall answer](docs/screenshots/mc-recall-back.png) · [Recall answer with Anki styling](docs/screenshots/mc-recall-back-anki.png)
 
 ### Single and multiple answers
 
@@ -74,6 +74,8 @@ Open the two-column example in [light mode](docs/screenshots/mc-layout-two-colum
 - **With copyable templates.** Pick a card in the [demos](https://anki-material-notes.netlify.app/demos/) and follow **Copy this card to Anki** to set up the fields and copy the front, back, and styling.
 
 Enter questions and answers directly in Anki’s fields. Use optional HTML in a field for specific visual details such as pills or custom layouts.
+
+Study Basic notes in both directions with **New… → Basic → Generate reverse card**. For an existing Material Basic type, select it and choose **Add reverse card…** to create reverse cards while keeping the original cards’ review history.
 
 In Browse, **Suggest layouts…** helps you review one-column, two-column, and Binary suggestions in existing Multiple Choice notes. **Convert to Material Basic…** prepares a styled destination type for existing Front/Back notes. See the [add-on guide](https://anki-material-notes.netlify.app/add-on).
 

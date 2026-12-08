@@ -1,7 +1,7 @@
 {
   "name": "Material Multiple Choice Cards",
   "package": "material_notes",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "min_point_version": 45,
   "author": "Carlos Bonadeo",
   "homepage": "https://github.com/cdmoro/anki-material-notes",

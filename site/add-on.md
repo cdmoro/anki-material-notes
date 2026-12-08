@@ -15,6 +15,12 @@ You can also download the installable file from [GitHub Releases](https://github
 
 Select **New…** and choose **Basic** or **Multiple Choice**. For Multiple Choice, choose between 2 and 10 option fields. Each question can use as many of those fields as it needs, starting with two. The card uses radio buttons for a single correct answer and checkboxes for several.
 
+When creating a Basic type, tick **Generate reverse card** to study each note in both directions. Fill in **Front** and **Back** once to generate two cards that share the same Material style.
+
+For an existing Material Basic type with one card template, select it and choose **Add reverse card…**. The confirmation shows how many cards will be generated from notes with content in **Back**. Existing cards keep their study progress. You can undo the change from Anki’s **Edit** menu.
+
+[Create a reversible Basic type](/screenshots/addon-basic-reverse-create.png) · [Add a reverse card to an existing type](/screenshots/addon-basic-reverse-add.png)
+
 ![Create Material note type dialog with Multiple Choice selected](/screenshots/addon-create.png)
 
 Choose the review mode, one column, two columns or Binary, selection counter and limit, shuffling, option labels, and answer feedback in **Settings… → Multiple Choice defaults**. See the [Multiple Choice settings guide](/multiple-choice-settings) for the available values.
@@ -48,11 +54,11 @@ Select notes of a single type with only `Front` and `Back` in **Browse**, then c
 
 ![Convert to Material Basic dialog for three reversed notes, with the Blue Outlined style selected](/screenshots/addon-convert-basic.png)
 
-## Update an existing note type
+## Update existing note types
 
-When an update is available, select the type in **Tools → Material Notes…** and choose **Upgrade**. **Upgrade CSS only** refreshes the stylesheet when a CSS update is available. **Upgrade all** can replace customized HTML and JavaScript as well as CSS. Both options preserve note contents and tags. After closing Material Notes, you can undo the upgrade from Anki’s **Edit** menu.
+In **Tools → Material Notes…**, select a note type and choose **Upgrade**. When multiple types have pending updates, use **Upgrade all…** below the list to update them together.
 
-For the new Multiple Choice behaviors on an existing note type, choose **Upgrade all** to install both templates and CSS.
+**Upgrade CSS only** refreshes the stylesheets that have updates. Choose **Upgrade templates and CSS** to install new Multiple Choice features. This can replace customized HTML, JavaScript, and CSS. Both options preserve note contents and tags. After closing Material Notes, you can undo the entire upgrade from Anki’s **Edit** menu.
 
 ![Upgrade confirmation with stylesheet-only and full upgrade choices](/screenshots/addon-upgrade.png)
 

@@ -136,11 +136,8 @@
           <div data-example-field="Correct Answers" hidden></div>
           <div class="body">
               <div class="question-results small" data-mc-feedback hidden></div>
-              <div class="text-block" data-example-if="Explanation">
-                  <div class="subtitle text-sm">Explanation</div>
-                  <div class="text-md" data-example-field="Explanation"></div>
-              </div>
-              <div class="text-block question-source small" data-example-if="Source">Source: <span data-example-field="Source"></span></div>
+              <div class="text-block question-explanation text-md" data-example-if="Explanation" data-example-field="Explanation"></div>
+              <div class="text-block question-source small" data-example-if="Source" data-example-field="Source"></div>
           </div>
       </div>
       <slot name="setup" />

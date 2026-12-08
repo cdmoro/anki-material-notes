@@ -585,8 +585,8 @@ def multiple_choice_default_choices(model):
     }
 
 
-def suggest_note_type_name(models, kind, style_application, palette, finish):
-    label = NOTE_TYPES[kind]["label"]
+def suggest_note_type_name(models, kind, style_application, palette, finish, *, generate_reverse=False):
+    label = "Basic + Reverse" if kind == "basic" and generate_reverse else NOTE_TYPES[kind]["label"]
     style = "Tags" if style_application == "tags" else (
         "Anki" if palette == "anki" else f"{PALETTE_NAMES[palette]} {FINISHES[finish]}"
     )
@@ -603,11 +603,85 @@ def content_hash(*parts):
     return hashlib.sha1("\0".join(parts).encode("utf-8")).hexdigest()
 
 
-def record_installed_content(model, kind, css, template):
+def reverse_basic_template(template):
+    reversed_fields = {"Front": "{{Back}}", "Back": "{{Front}}"}
+    return {
+        side: re.sub(r"\{\{(Front|Back)\}\}", lambda match: reversed_fields[match[1]], template[side])
+        for side in ("qfmt", "afmt")
+    }
+
+
+def append_reverse_template(models, model, forward):
+    name = "Reverse (2)" if model["tmpls"][0]["name"].casefold() == "reverse" else "Reverse"
+    reverse = models.new_template(name)
+    reverse.update(reverse_basic_template(forward))
+    reverse["mfc_reverse_card"] = True
+    models.add_template(model, reverse)
+    return reverse
+
+
+def can_add_reverse_card(model):
+    return bool(
+        model and model.get("mfc_managed_by_addon") and note_type_kind(model) == "basic"
+        and model["type"] == MODEL_STD and len(model["tmpls"]) == 1
+        and model["tmpls"][0].get("mfc_reverse_card") is not True
+        and {"Front", "Back"}.issubset(field["name"] for field in model["flds"])
+    )
+
+
+def count_new_reverse_cards(collection, model):
+    # Use Anki's template condition to decide which Back fields generate a card.
+    probe = {**model["tmpls"][0], "qfmt": "{{#Back}}reverse-ready{{/Back}}", "afmt": ""}
+    count = 0
+    for note_id in collection.find_notes(f'mid:{model["id"]}'):
+        note = collection.get_note(note_id)
+        card = note.ephemeral_card(custom_template=probe)
+        count += card.render_output().question_text.startswith("reverse-ready")
+    return count
+
+
+def add_reverse_card_to_note_type(models, model_id):
+    model = models.get(model_id)
+    if not can_add_reverse_card(model):
+        return False
+
+    updated = deepcopy(model)
+    forward = template_content(
+        NOTE_TYPES["basic"], normalize_appearance(model.get("mfc_appearance")),
+        model.get("mfc_style_application", "legacy"),
+    )
+    reverse = append_reverse_template(models, updated, forward)
+
+    # Keep any existing custom HTML recognizable by the upgrade and settings flows.
+    installed = model["tmpls"][0]
+    recorded_hash = model.get("mfc_template_hash")
+    for baseline in (forward, installed):
+        if recorded_hash == template_content_hash((baseline,)):
+            updated["mfc_template_hash"] = template_content_hash((baseline, reverse))
+            break
+    models.update_dict(updated)
+    return True
+
+
+def managed_template_indices(model):
+    templates = model["tmpls"]
+    if note_type_kind(model) == "basic" and len(templates) == 2:
+        reverse = [i for i, template in enumerate(templates) if template.get("mfc_reverse_card") is True]
+        if len(reverse) == 1:
+            # Keep the forward template first when hashing, even after an Anki reorder.
+            return (1 - reverse[0], reverse[0])
+    return (0,)
+
+
+def template_content_hash(templates):
+    return content_hash(*(template[side] for template in templates for side in ("qfmt", "afmt")))
+
+
+def record_installed_content(model, kind, css, template, *additional_templates):
     model["mfc_managed_by_addon"] = True
     model["mfc_kind"] = kind
     model["mfc_original_css_hash"] = content_hash(css)
-    model["mfc_template_hash"] = content_hash(template["qfmt"], template["afmt"])
+    model["mfc_template_hash"] = template_content_hash((template, *additional_templates))
 
 
 def create_note_type(
@@ -616,7 +690,7 @@ def create_note_type(
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none", sound_feedback=0, vibration_feedback=0,
     recall_mode=False,
-    limit_selections=False, show_selection_count=False,
+    limit_selections=False, show_selection_count=False, generate_reverse=False,
 ):
     preset = NOTE_TYPES[kind]
     if answer_coloring not in ANSWER_COLORING_LABELS:
@@ -646,6 +720,8 @@ def create_note_type(
         show_selection_count=show_selection_count,
     ))
     models.addTemplate(model, template)
+    if kind == "basic" and generate_reverse:
+        append_reverse_template(models, model, template)
     model["css"] = css
     model["mfc_style_application"] = style_application
     model["mfc_shuffle_default"] = bool(shuffle_default)
@@ -663,7 +739,7 @@ def create_note_type(
         model["mfc_option_layout_default"] = option_layout_default if option_layout_default in OPTION_LAYOUT_CHOICES else 1
     if appearance:
         model["mfc_appearance"] = appearance
-    record_installed_content(model, kind, css, template)
+    record_installed_content(model, kind, css, *model["tmpls"])
     models.add(model)
     return model
 
@@ -739,7 +815,8 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
     ) if kind == MULTIPLE_CHOICE_KIND else None
     required_fields = preset_fields(kind, preset, option_count)
     model_fields = {field["name"] for field in model["flds"]}
-    if not model_fields.issuperset(required_fields) or len(model["tmpls"]) != 1:
+    template_indices = managed_template_indices(model)
+    if not model_fields.issuperset(required_fields) or len(model["tmpls"]) != len(template_indices):
         return "incompatible", None, False
 
     adopting_legacy = not model.get("mfc_managed_by_addon") and is_legacy_basic(model)
@@ -767,7 +844,7 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
             field["description"] = description
             fields_changed = True
 
-    installed = model["tmpls"][0]
+    installed = [model["tmpls"][index] for index in template_indices]
     style_application = "tags" if adopting_legacy else model.get("mfc_style_application", "legacy")
     settings = multiple_choice_template_settings(model)
     answer_coloring = settings.get("mfc_answer_coloring", ANSWER_COLORING_ALL)
@@ -800,10 +877,14 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
         limit_selections=limit_selections,
         show_selection_count=show_selection_count,
     )
-    latest_template_hash = content_hash(latest["qfmt"], latest["afmt"])
+    latest_templates = [latest]
+    if len(template_indices) == 2:
+        latest_templates.append(reverse_basic_template(latest))
+    latest_template_hash = template_content_hash(latest_templates)
+    installed_template_hash = template_content_hash(installed)
     templates_match = (
-        multiple_choice_templates_match(installed, latest) if option_count is not None
-        else all(installed[key] == value for key, value in latest.items())
+        multiple_choice_templates_match(installed[0], latest) if option_count is not None
+        else installed_template_hash == latest_template_hash
     )
     template_changed = adopting_legacy or (
         model.get("mfc_template_hash") != latest_template_hash and not templates_match
@@ -813,16 +894,15 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
             return "updated", updated, False
         return "up to date", None, False
 
-    custom_template = template_changed and model.get("mfc_template_hash") != content_hash(
-        installed["qfmt"], installed["afmt"]
-    )
+    custom_template = template_changed and model.get("mfc_template_hash") != installed_template_hash
     if css_changed:
         updated["css"] = css
     if updated["css"] == css:
         updated["mfc_original_css_hash"] = content_hash(css)
     if template_changed:
-        updated["tmpls"][0].update(latest)
-    if all(updated["tmpls"][0][key] == value for key, value in latest.items()):
+        for index, formats in zip(template_indices, latest_templates):
+            updated["tmpls"][index].update(formats)
+    if template_changed or installed_template_hash == latest_template_hash:
         updated["mfc_template_hash"] = latest_template_hash
     if adopting_legacy:
         updated["mfc_style_application"] = style_application
@@ -991,11 +1071,13 @@ def edit_note_type_settings(
         and save_multiple_choice_defaults(models, model, updated, latest)
     ):
         return "updated"
-    installed = model["tmpls"][0]
-    template_changed = any(installed[key] != value for key, value in latest.items())
-    custom_template = model.get("mfc_template_hash") != content_hash(
-        installed["qfmt"], installed["afmt"]
-    )
+    template_indices = managed_template_indices(model)
+    latest_templates = [latest]
+    if len(template_indices) == 2:
+        latest_templates.append(reverse_basic_template(latest))
+    installed_hash = template_content_hash(model["tmpls"][index] for index in template_indices)
+    template_changed = installed_hash != template_content_hash(latest_templates)
+    custom_template = model.get("mfc_template_hash") != installed_hash
     css = read_model_file(MODEL_DIR / "styles.css") if is_multiple_choice else model["css"]
     if is_multiple_choice and (feedback_symbols != "none" or feedback_palette != DEFAULT_FEEDBACK_PALETTE):
         if ".mc-show-feedback-symbols" not in css:
@@ -1007,8 +1089,9 @@ def edit_note_type_settings(
         return "skipped"
 
     updated["css"] = css
-    updated["tmpls"][0].update(latest)
-    record_installed_content(updated, kind, css, latest)
+    for index, formats in zip(template_indices, latest_templates):
+        updated["tmpls"][index].update(formats)
+    record_installed_content(updated, kind, css, *latest_templates)
     models.save(updated)
     return "updated"
 
@@ -1153,6 +1236,8 @@ class CreateNoteTypeDialog(QDialog):
         self.option_count = QSpinBox()
         self.option_count.setRange(2, MULTIPLE_CHOICE_MAX_COUNT)
         self.option_count.setValue(MULTIPLE_CHOICE_DEFAULT_COUNT)
+        self.generate_reverse = QCheckBox("Generate reverse card")
+        self.generate_reverse.setToolTip("Create a second card that shows Back first and reveals Front.")
 
         self.shuffle_default = QCheckBox()
         self.shuffle_default.setChecked(bool(QSettings("Material Notes", "Material Notes").value(ADDON_CONFIG_KEY, False, type=bool)))
@@ -1205,6 +1290,7 @@ class CreateNoteTypeDialog(QDialog):
         template_layout.addRow("Note type name (optional)", self.name)
         template_layout.addRow("Number of answer options", self.option_count)
         self.option_count_label = template_layout.labelForField(self.option_count)
+        template_layout.addRow(self.generate_reverse)
         template_layout.addRow("Fields to create", self.fields)
 
         layout = QVBoxLayout(self)
@@ -1224,6 +1310,7 @@ class CreateNoteTypeDialog(QDialog):
         self.kind.currentIndexChanged.connect(self.update_preview)
         self.kind.currentIndexChanged.connect(lambda: QTimer.singleShot(0, self.adjustSize))
         self.option_count.valueChanged.connect(self.update_preview)
+        self.generate_reverse.toggled.connect(self.update_suggested_name)
         self.appearance.style_application.toggled.connect(self.update_suggested_name)
         self.appearance.palette.currentIndexChanged.connect(self.update_suggested_name)
         self.appearance.finish.currentIndexChanged.connect(self.update_suggested_name)
@@ -1233,6 +1320,7 @@ class CreateNoteTypeDialog(QDialog):
         return suggest_note_type_name(
             self.models, self.kind.currentData(), self.appearance.style_application_value(),
             self.appearance.palette.currentData(), self.appearance.finish.currentData(),
+            generate_reverse=self.generate_reverse.isChecked(),
         )
 
     def update_suggested_name(self):
@@ -1246,6 +1334,7 @@ class CreateNoteTypeDialog(QDialog):
         self.description.setText(preset["description"])
         self.option_count_label.setVisible(is_multiple_choice)
         self.option_count.setVisible(is_multiple_choice)
+        self.generate_reverse.setVisible(kind == "basic")
         self.tabs.setTabVisible(1, is_multiple_choice)
         if not is_multiple_choice:
             self.tabs.setCurrentIndex(0)
@@ -1288,6 +1377,7 @@ class CreateNoteTypeDialog(QDialog):
                 recall_mode=recall_mode,
                 limit_selections=limit_selections,
                 show_selection_count=show_selection_count,
+                generate_reverse=self.generate_reverse.isChecked(),
             )
             if self.kind.currentData() == MULTIPLE_CHOICE_KIND:
                 settings = QSettings("Material Notes", "Material Notes")
@@ -1741,6 +1831,10 @@ class NoteTypesDialog(QDialog):
         self.apply_style_button.setToolTip("Change the style of existing notes that use Dynamic styles")
         self.apply_style_button.setAutoDefault(False)
         self.apply_style_button.clicked.connect(self.apply_style_to_notes)
+        self.upgrade_all_button = QPushButton("Upgrade all…")
+        self.upgrade_all_button.setToolTip("Upgrade all Material note types with pending updates")
+        self.upgrade_all_button.setAutoDefault(False)
+        self.upgrade_all_button.clicked.connect(self.upgrade_all)
 
         list_panel = QWidget()
         list_header = QHBoxLayout()
@@ -1753,6 +1847,7 @@ class NoteTypesDialog(QDialog):
         list_layout.addLayout(list_header)
         list_layout.addWidget(self.note_types, 1)
         list_layout.addWidget(self.empty_message)
+        list_layout.addWidget(self.upgrade_all_button, alignment=Qt.AlignmentFlag.AlignLeft)
 
         details_heading = QLabel("Note details")
         details_heading.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeading)
@@ -1778,6 +1873,9 @@ class NoteTypesDialog(QDialog):
         self.edit_button.setAccessibleName("Note settings")
         self.edit_button.setAutoDefault(False)
         self.edit_button.clicked.connect(self.edit_selected)
+        self.add_reverse_button = QPushButton("Add reverse card…")
+        self.add_reverse_button.setAutoDefault(False)
+        self.add_reverse_button.clicked.connect(self.add_reverse_card)
         self.update_button = QPushButton("Upgrade")
         self.update_button.setToolTip("Upgrade note type")
         self.update_button.setAccessibleName("Upgrade note type")
@@ -1786,6 +1884,7 @@ class NoteTypesDialog(QDialog):
         details_header = QHBoxLayout()
         details_header.addWidget(details_heading)
         details_header.addStretch()
+        details_header.addWidget(self.add_reverse_button)
         details_header.addWidget(self.edit_button)
         details_header.addWidget(self.update_button)
 
@@ -1836,6 +1935,7 @@ class NoteTypesDialog(QDialog):
             css_error = str(error)
 
         self.note_types.clear()
+        pending_count = 0
         for row, model in enumerate(note_types):
             upgrade_state = css_error or False
             if css is not None:
@@ -1848,6 +1948,7 @@ class NoteTypesDialog(QDialog):
             label = model["name"]
             if upgrade_state is True:
                 label += " *"
+                pending_count += 1
             self.note_types.addItem(label)
             item = self.note_types.item(row)
             item.setData(Qt.ItemDataRole.UserRole, model["name"])
@@ -1857,6 +1958,7 @@ class NoteTypesDialog(QDialog):
             if model["name"] == selected_name:
                 selected_row = row
         self.empty_message.setVisible(not note_types)
+        self.upgrade_all_button.setVisible(pending_count > 1)
         if note_types:
             self.note_types.setCurrentRow(selected_row)
         else:
@@ -1870,6 +1972,7 @@ class NoteTypesDialog(QDialog):
     def show_selected_details(self, *_):
         model = self.selected_model()
         self.edit_button.setEnabled(bool(model and model.get("mfc_managed_by_addon")))
+        self.add_reverse_button.setVisible(can_add_reverse_card(model))
         upgrade_state = self.note_types.currentItem().data(self.UPGRADE_STATE_ROLE) if model else False
         self.update_button.setEnabled(upgrade_state is True)
         self.update_button.setVisible(bool(upgrade_state))
@@ -1903,6 +2006,8 @@ class NoteTypesDialog(QDialog):
         if not model.get("mfc_managed_by_addon"):
             template += " (legacy)"
         appearance_lines = [f"Style: {style}"]
+        if len(managed_template_indices(model)) == 2:
+            appearance_lines.append("Cards: Front → Back and Back → Front")
         if kind == MULTIPLE_CHOICE_KIND:
             appearance_lines.append(f"Options: {multiple_choice_option_count(model)}")
         sections = [
@@ -1980,6 +2085,32 @@ class NoteTypesDialog(QDialog):
             self.refresh()
             mw.reset()
 
+    def add_reverse_card(self):
+        model = self.selected_model()
+        if not can_add_reverse_card(model):
+            return
+
+        try:
+            count = count_new_reverse_cards(self.collection, model)
+            label = "card" if count == 1 else "cards"
+            if not askUser(
+                f'Add a reverse card to "{model["name"]}"?\n\n'
+                f"This will create {count} new {label} for existing notes with content in Back. "
+                "Future notes of this type will also generate a reverse card when Back has content.\n\n"
+                "After closing Material Notes, you can undo this from Anki’s Edit menu.",
+                parent=self,
+                defaultno=True,
+            ):
+                return
+            changed = add_reverse_card_to_note_type(self.models, model["id"])
+        except (AnkiError, OSError) as error:
+            showInfo(str(error), parent=self, textFormat="plain")
+            return
+
+        self.refresh()
+        if changed:
+            mw.reset()
+
     def apply_style_to_notes(self):
         if not self.dynamic_note_types:
             return
@@ -2003,6 +2134,30 @@ class NoteTypesDialog(QDialog):
     def confirm_overwrite(self, name):
         return confirm_note_type_overwrite(self, name)
 
+    def choose_upgrade_mode(self, title, question, css_message, *, css_available, details=""):
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle(title)
+        dialog.setIcon(QMessageBox.Icon.Warning)
+        dialog.setTextFormat(Qt.TextFormat.PlainText)
+        dialog.setText(question)
+        dialog.setInformativeText(
+            f"{css_message}\n\n"
+            "Upgrade templates and CSS can overwrite custom CSS and edits to the front or back of your cards, "
+            "including HTML and JavaScript. Both upgrades keep your note contents and tags.\n\n"
+            "After closing Material Notes, you can undo the upgrade from Anki’s Edit menu."
+        )
+        if details:
+            dialog.setDetailedText(details)
+        cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
+        css_button = dialog.addButton("Upgrade CSS only", QMessageBox.ButtonRole.ActionRole)
+        full_button = dialog.addButton("Upgrade templates and CSS", QMessageBox.ButtonRole.ActionRole)
+        css_button.setEnabled(css_available)
+        dialog.setDefaultButton(cancel)
+        dialog.setEscapeButton(cancel)
+        dialog.exec()
+        selected = dialog.clickedButton()
+        return {css_button: "css", full_button: "full"}.get(selected)
+
     def update_selected(self):
         model = self.selected_model()
         if model is None:
@@ -2011,32 +2166,15 @@ class NoteTypesDialog(QDialog):
         try:
             css = read_model_file(MODEL_DIR / "styles.css")
             css_available = stylesheet_needs_upgrade(model, css)
-            dialog = QMessageBox(self)
-            dialog.setWindowTitle("Upgrade note type")
-            dialog.setIcon(QMessageBox.Icon.Warning)
-            dialog.setTextFormat(Qt.TextFormat.PlainText)
-            dialog.setText(f'Upgrade "{model["name"]}"?')
-            css_message = (
+            mode = self.choose_upgrade_mode(
+                "Upgrade note type", f'Upgrade "{model["name"]}"?',
                 "Upgrade CSS only replaces the stylesheet, including any custom CSS. It keeps your card HTML."
-                if css_available else "The CSS is already up to date."
+                if css_available else "The CSS is already up to date.",
+                css_available=css_available,
             )
-            dialog.setInformativeText(
-                f"{css_message}\n\n"
-                "Upgrade all can overwrite custom CSS and edits to the front or back of your cards, "
-                "including HTML and JavaScript. Both upgrades keep your note contents and tags.\n\n"
-                "After closing Material Notes, you can undo the upgrade from Anki’s Edit menu."
-            )
-            cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
-            css_button = dialog.addButton("Upgrade CSS only", QMessageBox.ButtonRole.ActionRole)
-            all_button = dialog.addButton("Upgrade all", QMessageBox.ButtonRole.ActionRole)
-            css_button.setEnabled(css_available)
-            dialog.setDefaultButton(cancel)
-            dialog.setEscapeButton(cancel)
-            dialog.exec()
-            selected = dialog.clickedButton()
-            if selected not in (css_button, all_button):
+            if mode is None:
                 return
-            status = update_note_type(self.models, model, css, lambda _: True, css_only=selected is css_button)
+            status = update_note_type(self.models, model, css, lambda _: True, css_only=mode == "css")
         except (AnkiError, OSError) as error:
             status = f"could not update ({error})"
 
@@ -2061,6 +2199,62 @@ class NoteTypesDialog(QDialog):
             if version:
                 message += f"\nInstalled CSS: v{version}."
         showInfo(message, parent=self, textFormat="plain")
+
+    def upgrade_all(self):
+        try:
+            css = read_model_file(MODEL_DIR / "styles.css")
+            full_upgrades = []
+            css_upgrades = []
+            for model in managed_note_types(self.models):
+                _, upgraded, _ = prepare_note_type_upgrade(model, css)
+                if upgraded is None:
+                    continue
+                full_upgrades.append(upgraded)
+                _, styled, _ = prepare_note_type_upgrade(model, css, css_only=True)
+                if styled is not None:
+                    css_upgrades.append(styled)
+        except OSError as error:
+            showInfo(f"Could not prepare the upgrades.\n{error}", parent=self, textFormat="plain")
+            return
+
+        if not full_upgrades:
+            self.refresh()
+            return
+
+        css_count = len(css_upgrades)
+        css_message = (
+            f"Upgrade CSS only replaces stylesheets, including custom CSS, on "
+            f"{css_count} of these note types. It keeps your card HTML."
+            if css_count else "The CSS is already up to date for these note types."
+        )
+        mode = self.choose_upgrade_mode(
+            "Upgrade all note types", f"Upgrade {len(full_upgrades)} pending note types?", css_message,
+            css_available=bool(css_upgrades),
+            details="\n".join(model["name"] for model in full_upgrades),
+        )
+        if mode is None:
+            return
+
+        upgrades = css_upgrades if mode == "css" else full_upgrades
+        undo_step = None
+        updated_count = 0
+        failure = ""
+        try:
+            for upgraded in upgrades:
+                self.models.update_dict(upgraded)
+                updated_count += 1
+                if undo_step is None:
+                    undo_step = self.collection.undo_status().last_step
+                else:
+                    self.collection.merge_undo_entries(undo_step)
+        except AnkiError as error:
+            failure = f'\nUpgrade stopped at "{upgraded["name"]}".\n{error}'
+
+        self.refresh()
+        if updated_count:
+            mw.reset()
+        label = "note type" if updated_count == 1 else "note types"
+        showInfo(f"Upgraded {updated_count} {label}.{failure}", parent=self, textFormat="plain")
 
 
 def show_note_types():

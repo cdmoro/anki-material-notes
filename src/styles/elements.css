@@ -97,11 +97,13 @@
 /* Read-only multiple choice */
 .card .note.front.question-card {
   background: var(--note-background);
+  text-wrap: wrap;
 }
 
 .question-card > .question {
   background: var(--ribbon-surface, var(--accent-color));
   color: var(--front-color);
+  text-wrap: balance;
 }
 
 /* Multiple choice keeps its question/options division on the front too. */
@@ -155,10 +157,28 @@
 .note.back.choice-answer-card > .body {
   padding-block-start: 0;
   text-align: start;
+  text-wrap: wrap;
 }
 
 .note.back.choice-answer-card:is(.note-centered, .Material\:\:note-centered) > .body {
   text-align: center;
+  text-wrap: balance;
+}
+
+.note .question-explanation {
+  box-sizing: border-box;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--hr-color) 60%, transparent);
+  border-radius: .25rem;
+  background: color-mix(in srgb, var(--hr-color) 25%, transparent);
+}
+
+.note .question-explanation > :first-child {
+  margin-block-start: 0;
+}
+
+.note .question-explanation > :last-child {
+  margin-block-end: 0;
 }
 
 .note .question-options ol,
@@ -172,8 +192,12 @@
   padding-inline-start: 0;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki, .note-centered, .Material\:\:note-centered) .question-options ol.mc-recall-answers {
+.note:is(.note-anki, .Material\:\:note-anki, .note-centered, .Material\:\:note-centered) .question-options ol.mc-recall-answers > li {
   text-align: center;
+}
+
+.note:is(.note-centered, .Material\:\:note-centered) .mc-recall-answers > li {
+  text-wrap: balance;
 }
 
 .note .mc-recall-answers > li + li {
@@ -249,6 +273,7 @@
   font-size: 1.5rem;
   pointer-events: none;
   text-align: center;
+  text-wrap: balance;
 }
 
 .note .question-options ol:is(.mc-two-columns, .mc2-two-columns) input {
@@ -685,6 +710,16 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   text-align: center;
 }
 
+.note:is(.note-anki, .Material\:\:note-anki) .question-explanation,
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled, .mc-two-columns, .mc2-two-columns) > [data-choice] {
+  border-radius: 2px;
+}
+
+.note:is(.note-anki, .Material\:\:note-anki) .question-explanation {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--hr-color) 50%, transparent);
+}
+
 .note:is(.note-anki, .Material\:\:note-anki) .question-results ol {
   display: inline-block;
   text-align: start;
@@ -710,7 +745,6 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   margin: .3em 0;
   padding: 0;
   border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  border-radius: 2px;
   background: transparent;
   color: inherit;
   text-align: start;
@@ -781,7 +815,6 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   display: grid;
   margin: 0;
   border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  border-radius: 2px;
   background: transparent;
 }
 
