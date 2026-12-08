@@ -47,11 +47,11 @@ Dans **Browse**, sélectionnez des notes d’un même type avec les champs `Fron
 
 ![Fenêtre de conversion de trois notes avec carte inversée vers le style Blue Outlined](/screenshots/addon-convert-basic.png)
 
-## Mettre à jour un type de note
+## Mettre à jour les types de notes
 
-Lorsqu’une mise à jour est disponible, sélectionnez le type et cliquez sur **Upgrade**. **Upgrade CSS only** met à jour la feuille de style lorsqu’une mise à jour CSS est disponible. **Upgrade all** peut également remplacer le HTML et le JavaScript personnalisés. Les deux options préservent le contenu et les tags des notes. Après avoir fermé Material Notes, vous pouvez annuler la mise à jour depuis le menu **Édition** d’Anki.
+Dans **Tools → Material Notes…**, sélectionnez un type de note et cliquez sur **Upgrade**. Si plusieurs types ont des mises à jour en attente, utilisez **Upgrade all…** sous la liste pour les mettre à jour ensemble.
 
-Pour ajouter les nouveaux comportements de Multiple Choice à un type de note existant, choisissez **Upgrade all** afin de mettre à jour les modèles et le CSS.
+**Upgrade CSS only** actualise les feuilles de style pour lesquelles une mise à jour est disponible. Choisissez **Upgrade templates and CSS** pour installer les nouvelles fonctionnalités de Multiple Choice. Cette option peut remplacer le HTML, le JavaScript et le CSS personnalisés. Les deux options préservent le contenu et les tags des notes. Après avoir fermé Material Notes, vous pouvez annuler toute la mise à jour depuis le menu **Édition** d’Anki.
 
 ![Confirmation avec les options de mise à jour du CSS et de mise à jour complète](/screenshots/addon-upgrade.png)
 

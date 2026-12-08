@@ -48,11 +48,11 @@ Select notes of a single type with only `Front` and `Back` in **Browse**, then c
 
 ![Convert to Material Basic dialog for three reversed notes, with the Blue Outlined style selected](/screenshots/addon-convert-basic.png)
 
-## Update an existing note type
+## Update existing note types
 
-When an update is available, select the type in **Tools → Material Notes…** and choose **Upgrade**. **Upgrade CSS only** refreshes the stylesheet when a CSS update is available. **Upgrade all** can replace customized HTML and JavaScript as well as CSS. Both options preserve note contents and tags. After closing Material Notes, you can undo the upgrade from Anki’s **Edit** menu.
+In **Tools → Material Notes…**, select a note type and choose **Upgrade**. When multiple types have pending updates, use **Upgrade all…** below the list to update them together.
 
-For the new Multiple Choice behaviors on an existing note type, choose **Upgrade all** to install both templates and CSS.
+**Upgrade CSS only** refreshes the stylesheets that have updates. Choose **Upgrade templates and CSS** to install new Multiple Choice features. This can replace customized HTML, JavaScript, and CSS. Both options preserve note contents and tags. After closing Material Notes, you can undo the entire upgrade from Anki’s **Edit** menu.
 
 ![Upgrade confirmation with stylesheet-only and full upgrade choices](/screenshots/addon-upgrade.png)
 

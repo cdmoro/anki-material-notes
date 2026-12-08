@@ -47,11 +47,11 @@ Seleccioná notas de un solo tipo con los campos `Front` y `Back` en **Browse** 
 
 ![Diálogo para convertir tres notas con tarjeta invertida al estilo Blue Outlined](/screenshots/addon-convert-basic.png)
 
-## Actualizar un tipo de nota
+## Actualizar tipos de nota
 
-Cuando haya una actualización disponible, seleccioná el tipo y pulsá **Upgrade**. **Upgrade CSS only** actualiza la hoja de estilos cuando hay una versión disponible. **Upgrade all** también puede reemplazar HTML y JavaScript personalizados. Las dos opciones conservan el contenido y las etiquetas. Después de cerrar Material Notes, podés deshacer la actualización desde el menú **Editar** de Anki.
+En **Tools → Material Notes…**, seleccioná un tipo de nota y elegí **Upgrade**. Cuando haya varios tipos con actualizaciones pendientes, usá **Upgrade all…** debajo de la lista para actualizarlos juntos.
 
-Para incorporar los nuevos comportamientos de Multiple Choice a un tipo de nota existente, elegí **Upgrade all** para actualizar las plantillas y el CSS.
+**Upgrade CSS only** actualiza las hojas de estilo que tengan una actualización disponible. Elegí **Upgrade templates and CSS** para incorporar las nuevas funciones de Multiple Choice. Esta opción puede reemplazar HTML, JavaScript y CSS personalizados. Las dos opciones conservan el contenido y las etiquetas. Después de cerrar Material Notes, podés deshacer toda la actualización desde el menú **Editar** de Anki.
 
 ![Confirmación con las opciones de actualizar solo el CSS o actualizar todo](/screenshots/addon-upgrade.png)
 

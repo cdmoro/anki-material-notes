@@ -1741,6 +1741,10 @@ class NoteTypesDialog(QDialog):
         self.apply_style_button.setToolTip("Change the style of existing notes that use Dynamic styles")
         self.apply_style_button.setAutoDefault(False)
         self.apply_style_button.clicked.connect(self.apply_style_to_notes)
+        self.upgrade_all_button = QPushButton("Upgrade all…")
+        self.upgrade_all_button.setToolTip("Upgrade all Material note types with pending updates")
+        self.upgrade_all_button.setAutoDefault(False)
+        self.upgrade_all_button.clicked.connect(self.upgrade_all)
 
         list_panel = QWidget()
         list_header = QHBoxLayout()
@@ -1753,6 +1757,7 @@ class NoteTypesDialog(QDialog):
         list_layout.addLayout(list_header)
         list_layout.addWidget(self.note_types, 1)
         list_layout.addWidget(self.empty_message)
+        list_layout.addWidget(self.upgrade_all_button, alignment=Qt.AlignmentFlag.AlignLeft)
 
         details_heading = QLabel("Note details")
         details_heading.setAlignment(Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeading)
@@ -1836,6 +1841,7 @@ class NoteTypesDialog(QDialog):
             css_error = str(error)
 
         self.note_types.clear()
+        pending_count = 0
         for row, model in enumerate(note_types):
             upgrade_state = css_error or False
             if css is not None:
@@ -1848,6 +1854,7 @@ class NoteTypesDialog(QDialog):
             label = model["name"]
             if upgrade_state is True:
                 label += " *"
+                pending_count += 1
             self.note_types.addItem(label)
             item = self.note_types.item(row)
             item.setData(Qt.ItemDataRole.UserRole, model["name"])
@@ -1857,6 +1864,7 @@ class NoteTypesDialog(QDialog):
             if model["name"] == selected_name:
                 selected_row = row
         self.empty_message.setVisible(not note_types)
+        self.upgrade_all_button.setVisible(pending_count > 1)
         if note_types:
             self.note_types.setCurrentRow(selected_row)
         else:
@@ -2003,6 +2011,30 @@ class NoteTypesDialog(QDialog):
     def confirm_overwrite(self, name):
         return confirm_note_type_overwrite(self, name)
 
+    def choose_upgrade_mode(self, title, question, css_message, *, css_available, details=""):
+        dialog = QMessageBox(self)
+        dialog.setWindowTitle(title)
+        dialog.setIcon(QMessageBox.Icon.Warning)
+        dialog.setTextFormat(Qt.TextFormat.PlainText)
+        dialog.setText(question)
+        dialog.setInformativeText(
+            f"{css_message}\n\n"
+            "Upgrade templates and CSS can overwrite custom CSS and edits to the front or back of your cards, "
+            "including HTML and JavaScript. Both upgrades keep your note contents and tags.\n\n"
+            "After closing Material Notes, you can undo the upgrade from Anki’s Edit menu."
+        )
+        if details:
+            dialog.setDetailedText(details)
+        cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
+        css_button = dialog.addButton("Upgrade CSS only", QMessageBox.ButtonRole.ActionRole)
+        full_button = dialog.addButton("Upgrade templates and CSS", QMessageBox.ButtonRole.ActionRole)
+        css_button.setEnabled(css_available)
+        dialog.setDefaultButton(cancel)
+        dialog.setEscapeButton(cancel)
+        dialog.exec()
+        selected = dialog.clickedButton()
+        return {css_button: "css", full_button: "full"}.get(selected)
+
     def update_selected(self):
         model = self.selected_model()
         if model is None:
@@ -2011,32 +2043,15 @@ class NoteTypesDialog(QDialog):
         try:
             css = read_model_file(MODEL_DIR / "styles.css")
             css_available = stylesheet_needs_upgrade(model, css)
-            dialog = QMessageBox(self)
-            dialog.setWindowTitle("Upgrade note type")
-            dialog.setIcon(QMessageBox.Icon.Warning)
-            dialog.setTextFormat(Qt.TextFormat.PlainText)
-            dialog.setText(f'Upgrade "{model["name"]}"?')
-            css_message = (
+            mode = self.choose_upgrade_mode(
+                "Upgrade note type", f'Upgrade "{model["name"]}"?',
                 "Upgrade CSS only replaces the stylesheet, including any custom CSS. It keeps your card HTML."
-                if css_available else "The CSS is already up to date."
+                if css_available else "The CSS is already up to date.",
+                css_available=css_available,
             )
-            dialog.setInformativeText(
-                f"{css_message}\n\n"
-                "Upgrade all can overwrite custom CSS and edits to the front or back of your cards, "
-                "including HTML and JavaScript. Both upgrades keep your note contents and tags.\n\n"
-                "After closing Material Notes, you can undo the upgrade from Anki’s Edit menu."
-            )
-            cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
-            css_button = dialog.addButton("Upgrade CSS only", QMessageBox.ButtonRole.ActionRole)
-            all_button = dialog.addButton("Upgrade all", QMessageBox.ButtonRole.ActionRole)
-            css_button.setEnabled(css_available)
-            dialog.setDefaultButton(cancel)
-            dialog.setEscapeButton(cancel)
-            dialog.exec()
-            selected = dialog.clickedButton()
-            if selected not in (css_button, all_button):
+            if mode is None:
                 return
-            status = update_note_type(self.models, model, css, lambda _: True, css_only=selected is css_button)
+            status = update_note_type(self.models, model, css, lambda _: True, css_only=mode == "css")
         except (AnkiError, OSError) as error:
             status = f"could not update ({error})"
 
@@ -2061,6 +2076,62 @@ class NoteTypesDialog(QDialog):
             if version:
                 message += f"\nInstalled CSS: v{version}."
         showInfo(message, parent=self, textFormat="plain")
+
+    def upgrade_all(self):
+        try:
+            css = read_model_file(MODEL_DIR / "styles.css")
+            full_upgrades = []
+            css_upgrades = []
+            for model in managed_note_types(self.models):
+                _, upgraded, _ = prepare_note_type_upgrade(model, css)
+                if upgraded is None:
+                    continue
+                full_upgrades.append(upgraded)
+                _, styled, _ = prepare_note_type_upgrade(model, css, css_only=True)
+                if styled is not None:
+                    css_upgrades.append(styled)
+        except OSError as error:
+            showInfo(f"Could not prepare the upgrades.\n{error}", parent=self, textFormat="plain")
+            return
+
+        if not full_upgrades:
+            self.refresh()
+            return
+
+        css_count = len(css_upgrades)
+        css_message = (
+            f"Upgrade CSS only replaces stylesheets, including custom CSS, on "
+            f"{css_count} of these note types. It keeps your card HTML."
+            if css_count else "The CSS is already up to date for these note types."
+        )
+        mode = self.choose_upgrade_mode(
+            "Upgrade all note types", f"Upgrade {len(full_upgrades)} pending note types?", css_message,
+            css_available=bool(css_upgrades),
+            details="\n".join(model["name"] for model in full_upgrades),
+        )
+        if mode is None:
+            return
+
+        upgrades = css_upgrades if mode == "css" else full_upgrades
+        undo_step = None
+        updated_count = 0
+        failure = ""
+        try:
+            for upgraded in upgrades:
+                self.models.update_dict(upgraded)
+                updated_count += 1
+                if undo_step is None:
+                    undo_step = self.collection.undo_status().last_step
+                else:
+                    self.collection.merge_undo_entries(undo_step)
+        except AnkiError as error:
+            failure = f'\nUpgrade stopped at "{upgraded["name"]}".\n{error}'
+
+        self.refresh()
+        if updated_count:
+            mw.reset()
+        label = "note type" if updated_count == 1 else "note types"
+        showInfo(f"Upgraded {updated_count} {label}.{failure}", parent=self, textFormat="plain")
 
 
 def show_note_types():

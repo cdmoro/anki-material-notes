@@ -1136,6 +1136,65 @@ class AnkiStyleTests(unittest.TestCase):
             for key in ("css", "tmpls", "flds", "mfc_managed_by_addon", "mfc_legacy_basic"):
                 self.assertEqual(restored.get(key), expected.get(key))
 
+    def test_upgrade_all_updates_pending_types_and_can_be_undone(self):
+        app = QApplication.instance() or QApplication([])
+        create = self.addon["create_note_type"]
+        for name in ("Old CSS A", "Old CSS B", "Old Template", "Current"):
+            create(self.models, "basic", name)
+        current = self.models.by_name("Current")
+        for name in ("Old CSS A", "Old CSS B"):
+            model = self.models.by_name(name)
+            model["css"] = ".card {}"
+            model.pop("mfc_original_css_hash")
+            model["tmpls"][0]["qfmt"] += "\n<div>Custom front</div>"
+            self.models.update_dict(model)
+
+        model = self.models.by_name("Old Template")
+        original_templates = [template.copy() for template in model["tmpls"]]
+        model["tmpls"][0]["afmt"] += "\n<div>Old back</div>"
+        model.pop("mfc_template_hash")
+        self.models.update_dict(model)
+
+        dialog = self.addon["NoteTypesDialog"](None, self.collection)
+        self.assertFalse(dialog.upgrade_all_button.isHidden())
+        globals_ = dialog.upgrade_all.__func__.__globals__
+        undo_before = self.collection.undo_status().last_step
+        with (
+            patch.dict(globals_, {"mw": Mock(), "showInfo": Mock()}),
+            patch.object(dialog, "choose_upgrade_mode", side_effect=[None, "css", "full"]) as confirm,
+        ):
+            dialog.upgrade_all_button.click()
+            self.assertEqual(confirm.call_count, 1)
+            self.assertEqual(self.collection.undo_status().last_step, undo_before)
+
+            dialog.upgrade_all_button.click()
+            self.assertEqual(confirm.call_count, 2)
+            for name in ("Old CSS A", "Old CSS B"):
+                styled = self.models.by_name(name)
+                self.assertEqual(styled["css"], current["css"])
+                self.assertIn("Custom front", styled["tmpls"][0]["qfmt"])
+            self.assertEqual(self.models.by_name("Old Template"), model)
+            self.assertTrue(dialog.upgrade_all_button.isHidden())
+
+            self.collection.undo()
+            dialog.refresh()
+            for name in ("Old CSS A", "Old CSS B"):
+                self.assertEqual(self.models.by_name(name)["css"], ".card {}")
+            self.assertFalse(dialog.upgrade_all_button.isHidden())
+
+            dialog.upgrade_all_button.click()
+            self.assertEqual(confirm.call_count, 3)
+            self.assertTrue(dialog.upgrade_all_button.isHidden())
+            self.assertNotIn("Old back", self.models.by_name("Old Template")["tmpls"][0]["afmt"])
+            self.assertEqual(self.models.by_name("Current"), current)
+
+        self.collection.undo()
+        for name in ("Old CSS A", "Old CSS B"):
+            self.assertEqual(self.models.by_name(name)["css"], ".card {}")
+        self.assertEqual(self.models.by_name("Old Template"), model)
+        self.collection.undo()
+        self.assertEqual(self.models.by_name("Old Template")["tmpls"], original_templates)
+
     def test_upgrade_ignores_multiple_choice_template_formatting(self):
         self.addon["create_note_type"](self.models, "multiple-choice", "Quiz", option_count=7)
         model = self.models.by_name("Quiz")
