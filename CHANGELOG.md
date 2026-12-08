@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- **Suggest layouts…** uses stricter two-column suggestions for long words and options like dates that can wrap awkwardly on phones.
+- Select or clear a whole layout group with its checkbox or the button above the list. The button shows the total number of notes in the group.
+
 ## 0.6.0
 
 ### Multiple Choice note type

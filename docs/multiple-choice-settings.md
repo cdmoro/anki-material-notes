@@ -31,9 +31,9 @@ In Anki Desktop, select notes or cards in **Browse**, right-click, and choose **
 
 ## Suggest layouts for selected notes
 
-In Anki Desktop, select cards or notes in **Browse**, then right-click and choose **Suggest layouts…**. **Binary** is suggested for two text options of up to 12 characters each with one correct answer. **2 columns** is suggested when each option has at most four words and 15 characters, including spaces. **1 column** is suggested when neither compact layout suits the options. Binary takes priority when both compact layouts qualify.
+In Anki Desktop, select cards or notes in **Browse**, then right-click and choose **Suggest layouts…**. **Binary** is suggested for two text options of up to 12 characters each with one correct answer. **2 columns** is suggested when each option has at most four words and 15 characters, including spaces, with up to 11 characters per word. Options with a standalone number and text, such as dates, have a nine-character limit. **1 column** is suggested when neither compact layout suits the options. Binary takes priority when both compact layouts qualify.
 
-Suggestions start unchecked. **Note type default** shows the saved layout for each row’s note type. Applying a suggestion adds a tag that takes precedence over that default. Review the options, then use the **Apply** column to select individual notes or the buttons to select an entire group. Click **Apply layouts** to confirm. The add-on skips notes with an explicit layout tag. Recall notes can receive a layout tag, which takes effect when they return to MCQs. If your note type predates Binary, use **Upgrade note…** to add support.
+Suggestions start unchecked. **Note type default** shows the saved layout for each row’s note type. Applying a suggestion adds a tag that takes precedence over that default. Review the options, then use the **Apply** checkboxes to select notes or entire groups, or use the buttons above the list to select groups. Click **Apply layouts** to confirm. The add-on skips notes with an explicit layout tag. Recall notes can receive a layout tag, which takes effect when they return to MCQs. If your note type predates Binary, use **Upgrade note…** to add support.
 
 ## Review with keyboard shortcuts
 
