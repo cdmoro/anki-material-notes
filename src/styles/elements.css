@@ -710,6 +710,11 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   text-align: center;
 }
 
+.note:is(.note-anki, .Material\:\:note-anki) .question-explanation,
+.note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled, .mc-two-columns, .mc2-two-columns) > [data-choice] {
+  border-radius: 2px;
+}
+
 .note:is(.note-anki, .Material\:\:note-anki) .question-explanation {
   border-color: transparent;
   background: var(--hr-color);
@@ -740,7 +745,6 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   margin: .3em 0;
   padding: 0;
   border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  border-radius: 2px;
   background: transparent;
   color: inherit;
   text-align: start;
@@ -811,7 +815,6 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   display: grid;
   margin: 0;
   border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  border-radius: 2px;
   background: transparent;
 }
 
