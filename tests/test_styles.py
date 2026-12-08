@@ -896,7 +896,7 @@ class AnkiStyleTests(unittest.TestCase):
             return note.id
 
         binary = add_note("Binary setup", ["Yes", "No", "<br>"], "<b>02</b>", ["subject::science"])
-        columns = add_note("Short options", ["<b>Tower of London</b>", "A &amp; B", "London", "Up in a tree"])
+        columns = add_note("Short options", ["<b>Tower of London</b>", "A &amp; B", "Reformation", "Up in a tree"])
         unchecked = add_note("Uncheck this", ["Yes", "No"], "A B")
         changed = add_note("Changed during review", ["Yes", "No"])
         other_language = add_note("Japanese options", ["はい", "いいえ"])
@@ -910,6 +910,10 @@ class AnkiStyleTests(unittest.TestCase):
             add_note("Voter registration", ["A voter registration form", "A passport", "A letter"]),
             add_note("Over 15 characters", ["Westminster Hall", "Big Ben", "Hyde Park"]),
             add_note("Over four words", ["In or out of it", "In a car", "At home"]),
+            add_note("Over 11 characters in one word", ["Independence", "Reform", "Change"]),
+            add_note("18th-century movement", ["Reformation", "Awakening", "Revolution", "Enlightenment"]),
+            add_note("Halloween date", ["11 November", "31 October", "11 October", "5 November"], "B"),
+            add_note("Over nine characters with a standalone number", ["31 October", "1 May", "2 June"]),
         ]
         medium_pair = add_note("Too long for Binary", ["Hampton Court", "London Bridge"])
         long_word = add_note("Long word", ["x" * 25 + " and words", "Short", "Short"])
@@ -929,7 +933,7 @@ class AnkiStyleTests(unittest.TestCase):
             add_note("Media option", ['<img src="example.png">', "London"], note_type=column_model),
             add_note("Long binary default", ["A voter registration form", "A passport"], note_type=binary_model),
         ]
-        existing_columns = add_note("Already in columns", ["London", "York", "Bath"], note_type=column_model)
+        existing_columns = add_note("Already in columns", ["20 August", "1 May", "2 June"], note_type=column_model)
         existing_binary = add_note("Already binary", ["Yes", "No"], note_type=binary_model)
         other_list_notes = [long_word, three_lines, long_binary, *long_columns]
         invalid_key = add_note("Invalid answer", ["Yes", "No"], "A C")
@@ -963,7 +967,8 @@ class AnkiStyleTests(unittest.TestCase):
             self.assertEqual(defaults["Short options"], "1 column")
             self.assertEqual(defaults["Already in columns"], "2 columns")
             self.assertEqual(set(dialog.group_buttons), {1, 2, 3})
-            for button, _ in dialog.group_buttons.values():
+            for button, group_checkbox, _ in dialog.group_buttons.values():
+                self.assertEqual(group_checkbox.checkState(), Qt.CheckState.Unchecked)
                 button.click()
             dialog.group_buttons[1][0].click()
             for note_id in list_notes:
@@ -971,13 +976,18 @@ class AnkiStyleTests(unittest.TestCase):
             checkboxes[unchecked].click()
             app.processEvents()
             self.assertNotIn(unchecked, dialog.selected_layouts())
-            two_columns, _ = dialog.group_buttons[2]
-            two_columns.click()
+            two_columns, group_checkbox, _ = dialog.group_buttons[2]
+            self.assertEqual(group_checkbox.checkState(), Qt.CheckState.PartiallyChecked)
+            self.assertEqual(two_columns.text(), "Select all: 2 columns (4)")
+            group_checkbox.click()
             app.processEvents()
             self.assertIn(unchecked, dialog.selected_layouts())
-            self.assertEqual(two_columns.text(), "Clear: 2 columns")
+            self.assertEqual(two_columns.text(), "Clear: 2 columns (4)")
+            self.assertEqual(group_checkbox.checkState(), Qt.CheckState.Checked)
             two_columns.click()
             app.processEvents()
+            self.assertEqual(group_checkbox.checkState(), Qt.CheckState.Unchecked)
+            self.assertEqual(two_columns.text(), "Select all: 2 columns (4)")
             self.assertEqual(dialog.selected_layouts(), {
                 binary: 3, changed: 3, recall: 3, default_recall: 3, other_language: 3, existing_binary: 3,
                 **dict.fromkeys(list_notes, 1),

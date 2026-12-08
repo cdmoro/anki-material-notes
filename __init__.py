@@ -140,6 +140,8 @@ REVIEW_MODE_CHOICES = {False: "MCQs", True: "Recall"}
 OPTION_LAYOUT_CHOICES = {1: "1 column", 2: "2 columns", 3: "Binary"}
 TWO_COLUMN_OPTION_LENGTH = 15
 TWO_COLUMN_OPTION_WORDS = 4
+TWO_COLUMN_WORD_LENGTH = 11
+TWO_COLUMN_NUMBER_AND_TEXT_LENGTH = 9
 BINARY_OPTION_LENGTH = 12
 LAYOUT_ANSWER_KEY = re.compile(r"\s*(?:[A-Za-z]|[0-9]+)(?:(?:\s*,\s*|\s+)(?:[A-Za-z]|[0-9]+))*\s*")
 LAYOUT_MEDIA = re.compile(r"<(?:img|audio|video|svg|iframe|object|math)\b|\[sound:|\\\(|\\\[", re.IGNORECASE)
@@ -2151,7 +2153,15 @@ def suggest_note_layout(note, supports_binary, default_layout):
 
 
 def fits_two_column_option(text):
-    return len(text) <= TWO_COLUMN_OPTION_LENGTH and len(text.split()) <= TWO_COLUMN_OPTION_WORDS
+    words = text.split(" ")
+    # Leave room for a standalone number and its text to stay on the same line.
+    has_number_and_text = any(word.isdecimal() for word in words) and any(char.isalpha() for char in text)
+    length_limit = TWO_COLUMN_NUMBER_AND_TEXT_LENGTH if has_number_and_text else TWO_COLUMN_OPTION_LENGTH
+    return (
+        len(text) <= length_limit
+        and len(words) <= TWO_COLUMN_OPTION_WORDS
+        and all(len(word) <= TWO_COLUMN_WORD_LENGTH for word in words)
+    )
 
 
 def scan_layout_suggestions(collection, note_ids):
@@ -2200,6 +2210,7 @@ class LayoutSuggestionsDialog(QDialog):
             if not group:
                 continue
             section = QTreeWidgetItem(tree, ["", f"{name} ({len(group)})"])
+            group_checkbox = self.add_apply_checkbox(tree, section, f"Select or clear all {name} suggestions")
             checkboxes = []
             for suggestion in sorted(group, key=lambda item: item.question.casefold()):
                 question = suggestion.question or "[No question text]"
@@ -2211,11 +2222,12 @@ class LayoutSuggestionsDialog(QDialog):
                 checkbox = self.add_apply_checkbox(tree, row, f"Apply to {question}")
                 checkboxes.append(checkbox)
                 self.rows.append((checkbox, suggestion))
-            button = QPushButton(f"Select all: {name}")
+            button = QPushButton()
             button.setAutoDefault(False)
             button.clicked.connect(lambda _checked, items=checkboxes: self.toggle_group(items))
+            group_checkbox.clicked.connect(lambda _checked, items=checkboxes: self.toggle_group(items))
             selection_buttons.addWidget(button)
-            self.group_buttons[layout_id] = (button, checkboxes)
+            self.group_buttons[layout_id] = (button, group_checkbox, checkboxes)
         selection_buttons.addStretch()
         tree.expandAll()
 
@@ -2233,7 +2245,7 @@ class LayoutSuggestionsDialog(QDialog):
 
         instructions = QLabel(
             "These notes may fit the suggested layouts. Review the options, then select individual "
-            "notes in the Apply column or use the buttons to select a whole group. "
+            "notes or whole groups using the Apply checkboxes or the group buttons. "
             "Applying a layout adds a tag that takes precedence over the note type default."
         )
         instructions.setWordWrap(True)
@@ -2262,9 +2274,17 @@ class LayoutSuggestionsDialog(QDialog):
         }
 
     def update_apply_button(self):
-        for layout_id, (button, checkboxes) in self.group_buttons.items():
-            action = "Clear" if all(checkbox.isChecked() for checkbox in checkboxes) else "Select all"
-            button.setText(f"{action}: {OPTION_LAYOUT_CHOICES[layout_id]}")
+        for layout_id, (button, group_checkbox, checkboxes) in self.group_buttons.items():
+            checked_count = sum(checkbox.isChecked() for checkbox in checkboxes)
+            state = Qt.CheckState.Unchecked
+            if checked_count == len(checkboxes):
+                state = Qt.CheckState.Checked
+            elif checked_count:
+                state = Qt.CheckState.PartiallyChecked
+            group_checkbox.setTristate(state == Qt.CheckState.PartiallyChecked)
+            group_checkbox.setCheckState(state)
+            action = "Clear" if state == Qt.CheckState.Checked else "Select all"
+            button.setText(f"{action}: {OPTION_LAYOUT_CHOICES[layout_id]} ({len(checkboxes)})")
         selected = len(self.selected_layouts())
         self.apply_button.setText(f"Apply layouts ({selected})")
         self.apply_button.setEnabled(bool(selected))

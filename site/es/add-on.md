@@ -37,7 +37,7 @@ Hacé clic derecho sobre las notas seleccionadas y elegí **Apply Material style
 
 Seleccioná notas o tarjetas de Multiple Choice en **Explorar**, hacé clic derecho y elegí **Suggest layouts…**. Revisá los grupos sugeridos, usá los botones para seleccionar un grupo entero o marcá notas individuales en la columna **Apply**, y elegí **Apply layouts**.
 
-Las candidatas al diseño binario tienen dos opciones de texto breves y una respuesta correcta. Antes de aplicarlo, comprobá que ✓ para la opción A y ✕ para la B tengan sentido para la pregunta. Para dos columnas, cada opción puede tener como máximo cuatro palabras y 15 caracteres, incluidos los espacios. El análisis incluye notas en Recall y omite las que ya tienen etiquetas de diseño.
+Las candidatas al diseño binario tienen dos opciones de texto breves y una respuesta correcta. Antes de aplicarlo, comprobá que ✓ para la opción A y ✕ para la B tengan sentido para la pregunta. Para dos columnas, cada opción puede tener como máximo cuatro palabras y 15 caracteres, incluidos los espacios, con un máximo de 11 caracteres por palabra. Si la opción combina un número separado y texto, como en una fecha, el límite es de nueve caracteres. El análisis incluye notas en Recall y omite las que ya tienen etiquetas de diseño.
 
 ![Layouts sugeridos con botones por grupo y el layout predeterminado de cada tipo de nota](/screenshots/addon-suggest-layouts.png)
 

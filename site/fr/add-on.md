@@ -37,7 +37,7 @@ Faites un clic droit sur les notes sélectionnées et choisissez **Apply Materia
 
 Sélectionnez des notes ou des cartes de Multiple Choice dans le **Navigateur**, faites un clic droit et choisissez **Suggest layouts…**. Vérifiez les groupes suggérés, utilisez les boutons pour sélectionner un groupe entier ou cochez des notes dans la colonne **Apply**, puis choisissez **Apply layouts**.
 
-Les candidates à la disposition binaire ont deux choix courts et une seule bonne réponse. Avant d’appliquer la disposition, vérifiez que ✓ pour l’option A et ✕ pour l’option B conviennent à la question. Pour deux colonnes, chaque choix peut contenir au plus quatre mots et 15 caractères, espaces compris. L’analyse inclut les notes en mode Recall et ignore celles qui ont déjà des tags de disposition.
+Les candidates à la disposition binaire ont deux choix courts et une seule bonne réponse. Avant d’appliquer la disposition, vérifiez que ✓ pour l’option A et ✕ pour l’option B conviennent à la question. Pour deux colonnes, chaque choix peut contenir au plus quatre mots et 15 caractères, espaces compris, avec au plus 11 caractères par mot. Un choix qui combine un nombre isolé et du texte, comme une date, est limité à neuf caractères. L’analyse inclut les notes en mode Recall et ignore celles qui ont déjà des tags de disposition.
 
 ![Suggestions avec boutons de groupe et disposition par défaut de chaque type de note](/screenshots/addon-suggest-layouts.png)
 
