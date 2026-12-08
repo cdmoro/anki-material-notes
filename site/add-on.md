@@ -15,6 +15,12 @@ You can also download the installable file from [GitHub Releases](https://github
 
 Select **New…** and choose **Basic** or **Multiple Choice**. For Multiple Choice, choose between 2 and 10 option fields. Each question can use as many of those fields as it needs, starting with two. The card uses radio buttons for a single correct answer and checkboxes for several.
 
+When creating a Basic type, tick **Generate reverse card** to study each note in both directions. Fill in **Front** and **Back** once to generate two cards that share the same Material style.
+
+For an existing Material Basic type with one card template, select it and choose **Add reverse card…**. The confirmation shows how many cards will be generated from notes with content in **Back**. Existing cards keep their study progress. You can undo the change from Anki’s **Edit** menu.
+
+[Create a reversible Basic type](/screenshots/addon-basic-reverse-create.png) · [Add a reverse card to an existing type](/screenshots/addon-basic-reverse-add.png)
+
 ![Create Material note type dialog with Multiple Choice selected](/screenshots/addon-create.png)
 
 Choose the review mode, one column, two columns or Binary, selection counter and limit, shuffling, option labels, and answer feedback in **Settings… → Multiple Choice defaults**. See the [Multiple Choice settings guide](/multiple-choice-settings) for the available values.

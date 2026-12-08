@@ -1,9 +1,11 @@
 # Changelog
 
-## 0.6.2
+## 0.7.0
 
 ### Anki Desktop add-on
 
+- **Generate reverse card** creates a Material Basic type that reviews each note in both directions.
+- **Add reverse card…** adds the reverse direction to an existing Material Basic type. Preview the number of new cards, keep the original cards’ study progress, and undo the change from Anki’s **Edit** menu.
 - **Upgrade all…** updates pending Material note types in one step. Choose CSS only or templates and CSS, and undo the entire batch from Anki’s **Edit** menu.
 
 ### Multiple Choice note type

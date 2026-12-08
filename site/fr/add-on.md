@@ -15,6 +15,12 @@ Vous pouvez aussi télécharger le fichier depuis les [versions GitHub](https://
 
 Choisissez **New… → Basic** pour les cartes question-réponse ou **New… → Multiple Choice** pour les cartes interactives. Vous pouvez prévoir de 2 à 10 champs de réponse et remplir uniquement ceux dont chaque question a besoin, avec un minimum de deux.
 
+Lors de la création d’un type Basic, cochez **Generate reverse card** pour réviser chaque note dans les deux sens. Renseignez **Front** et **Back** une seule fois pour générer deux cartes qui partagent le même style Material.
+
+Pour un type Material Basic existant avec un seul modèle de carte, sélectionnez-le et cliquez sur **Add reverse card…**. La confirmation indique combien de cartes seront générées à partir des notes dont le champ **Back** est rempli. Les cartes existantes conservent leur progression. Vous pouvez annuler la modification depuis le menu **Édition** d’Anki.
+
+[Créer un type Basic réversible](/screenshots/addon-basic-reverse-create.png) · [Ajouter une carte inverse à un type existant](/screenshots/addon-basic-reverse-add.png)
+
 ![Boîte de dialogue de création d’un type de note à choix multiple](/screenshots/addon-create.png)
 
 Dans **Settings… → Multiple Choice defaults**, réglez le mode de révision, la disposition sur une ou deux colonnes ou binaire, le compteur et la limite, le mélange, les libellés et la correction. Consultez le [guide des réglages](/fr/multiple-choice-settings) pour connaître les valeurs disponibles.

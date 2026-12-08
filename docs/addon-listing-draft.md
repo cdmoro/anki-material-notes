@@ -100,6 +100,12 @@ Choose **Anki** in the appearance picker. You still get the same interactive ans
 
 ## Changelog
 
+### 0.7.0
+
+- Study Material Basic notes in both directions. Use **Generate reverse card** when creating a type or **Add reverse card…** on an existing one. Existing cards keep their review history.
+- **Upgrade all…** updates pending note types from one dialog, with CSS-only and full upgrade options and a single undo step.
+- Multiple Choice answers show explanations in a styled panel and display sources directly. Text wraps more evenly in questions, two-column options, and centered Recall answers.
+
 ### 0.6.0
 
 #### Multiple Choice note type
