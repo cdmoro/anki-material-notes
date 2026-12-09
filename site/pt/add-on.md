@@ -49,9 +49,11 @@ As candidatas ao layout binário têm duas opções curtas e uma resposta corret
 
 ## Converter notas existentes
 
-No **Browse**, selecione notas de um único tipo padrão e escolha **Convert to Material…**. Escolha um estilo e use **Preview cards…** para conferir a frente e o verso de cada cartão. Confira o mapeamento de campos e cartões em **Change Note Type** antes de confirmar. Os cartões mapeados para seus equivalentes mantêm o histórico de revisão.
+No **Browse**, selecione notas de um único tipo padrão ou Cloze e escolha **Convert to Material…**. Escolha um estilo e use **Preview cards…** para conferir a frente e o verso de cada cartão. Confira o mapeamento de campos e cartões em **Change Note Type** antes de confirmar. Os cartões mapeados para seus equivalentes mantêm o histórico de revisão.
 
-Os tipos Basic padrão usam os modelos Material Basic, incluindo o cartão invertido quando houver. Os demais tipos padrão aparecem como **Custom** em **Tools → Material Notes…**. O Material adiciona um contêiner ao HTML existente e preserva os campos e o CSS original. Se a prévia mostrar algo que precisa de ajuste, edite o novo tipo em **Cards…** no Anki.
+Os tipos Basic padrão usam os modelos Material Basic, incluindo o cartão invertido quando houver. Os demais tipos padrão aparecem como **Custom** em **Tools → Material Notes…**. O Material reconstrói cada cartão com o layout Basic e mantém a ordem dos campos de cada lado do modelo original. O verso mostra a frente acima dos campos de resposta. Recrie layouts, estilos ou scripts personalizados no editor **Cards…** do Anki. Consulte o [guia de estilos e classes do Material](/pt/card-styling).
+
+**Cloze** mantém os campos e os grupos de lacunas originais. Em **Preview cards…**, escolha um grupo como `c1` ou `c2` para conferir a lacuna e a resposta revelada com o estilo Material.
 
 Ative **Dynamic styles (advanced)** para aplicar a aparência escolhida por meio de etiquetas. Ao confirmar, elas substituem as etiquetas de aparência Material já presentes nas notas selecionadas.
 
