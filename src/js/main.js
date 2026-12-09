@@ -342,13 +342,14 @@ function updateMultipleChoicePreview(showAnswer) {
         const available = new Set(options.map(option => option.dataset.choice));
         const correct = new Set(normalizeMultipleChoiceAnswers(answers, available));
         const selected = multipleChoicePreviewSelections.get(example.id) || new Set();
-        const interactiveMultiple = !recallMode && !showAnswer && correct.size > 1;
+        const multipleChoiceQuestion = !recallMode && correct.size > 1;
+        const interactiveMultiple = multipleChoiceQuestion && !showAnswer;
         const limitSelections = interactiveMultiple && selectionSettings.limitSelections;
         if (limitSelections && selected.size > correct.size) {
             Array.from(selected).slice(correct.size).forEach(choice => selected.delete(choice));
         }
         const selectionCount = example.querySelector(".mc-selection-count");
-        selectionCount.hidden = !interactiveMultiple || !selectionSettings.showSelectionCount;
+        selectionCount.hidden = !multipleChoiceQuestion || !selectionSettings.showSelectionCount;
         selectionCount.textContent = selectionCount.hidden ? "" : `(${selected.size}/${correct.size})`;
         const recallPreview = example.querySelector("[data-mc-recall-preview]");
         optionList.closest(".question-card").toggleAttribute("data-mc-recall-front", recallMode && !showAnswer);
@@ -736,7 +737,7 @@ document.querySelectorAll(".multiple-choice-js-example").forEach(example => {
                     if (AudioContext) window.mcSoundContext = new AudioContext();
                 } catch (_) {}
             }
-            updateMultipleChoicePreview(false);
+            updateMultipleChoicePreview(!card.classList.contains("front-side"));
         });
         const content = document.createElement("span");
         content.className = "mc-option-content";

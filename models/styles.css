@@ -1,4 +1,4 @@
-/* Material Multiple Choice Cards · Carlos Bonadeo · 0.7.0
+/* Material Multiple Choice Cards · Carlos Bonadeo · 0.8.0
  * https://github.com/cdmoro/anki-material-notes
  * Generated from src/styles/ by make build-css.
  */
@@ -54,6 +54,7 @@ body.card {
   --front-color: var(--font-color);
   --back-accent-color: var(--font-color);
   --hr-color: var(--divider);
+  --answer-divider-width: 1px;
   --note-border: none;
   --note-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .24);
 }
@@ -65,7 +66,6 @@ body.card {
   margin: 0 auto;
   overflow: hidden;
   overflow-wrap: break-word;
-  text-wrap: balance;
   border: var(--note-border);
   border-radius: var(--border-radius);
   box-shadow: var(--note-shadow);
@@ -108,9 +108,13 @@ body.card {
 
 .note.back > #answer,
 .note.back > .answer-divider {
+  height: 0;
   margin: 0;
+  padding: 0;
   border: 0;
-  border-top: 1px solid var(--hr-color);
+  border-top: var(--answer-divider-width) solid var(--hr-color);
+  background: none;
+  box-shadow: none;
 }
 
 /* Variants */
@@ -296,6 +300,7 @@ body.card {
   --accent-color: var(--palette-front);
   --front-color: var(--palette-ink);
   --back-accent-color: var(--palette-link);
+  --answer-divider-width: 0px;
 }
 
 .note:is(.note-inverted, .Material\:\:note-inverted),
@@ -372,6 +377,7 @@ body.card {
   --accent-color: var(--palette-front);
   --front-color: var(--palette-ink);
   --back-accent-color: var(--palette-link);
+  --answer-divider-width: 0px;
 }
 
 .note:is(.note-base-filled, .Material\:\:note-base-filled),
@@ -663,6 +669,7 @@ body.card {
   --ribbon-content: "";
   --ribbon-surface: var(--surface);
   --front-color: var(--font-color);
+  --answer-divider-width: 1px;
 }
 
 .note:is(.note-pattern-checkered-ribbon, .Material\:\:note-pattern-checkered-ribbon) {
@@ -1868,6 +1875,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
 .note.front .body.question,
 .note:is(.note-centered, .Material\:\:note-centered) > .body {
   text-align: center;
+  text-wrap: balance;
 }
 
 .note:is(.note-centered, .Material\:\:note-centered) > .body .flex {

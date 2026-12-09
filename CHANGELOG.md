@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0
+
+### Anki Desktop add-on
+
+- **Convert to Material…** previews both sides of a card and converts existing standard note types from Browse. Basic types keep both directions when present. Custom types keep their fields, template contents, and original CSS. Choose a fixed appearance or apply Material styles with tags.
+- **Apply style…** includes Custom types with tag-driven templates. **Upgrade** refreshes their Material CSS and can restore the managed styles after a stylesheet was pasted manually.
+- **Material Notes…** shows note counts and groups creation and deletion under **+** and **−**. Deleting a type asks for confirmation and shows how many notes are affected.
+
+### Card styling
+
+- Multiple Choice keeps the selection count visible when the answer is revealed.
+- Left-aligned text uses normal wrapping and centered content uses balanced wrapping. Colored Base cards use the change in background to separate the question and answer. Neutral Base, Filled, Outlined, and Ribbon keep the divider.
+
 ## 0.7.0
 
 ### Anki Desktop add-on

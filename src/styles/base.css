@@ -47,6 +47,7 @@ body.card {
   --front-color: var(--font-color);
   --back-accent-color: var(--font-color);
   --hr-color: var(--divider);
+  --answer-divider-width: 1px;
   --note-border: none;
   --note-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 1px 2px rgba(0, 0, 0, .24);
 }
@@ -58,7 +59,6 @@ body.card {
   margin: 0 auto;
   overflow: hidden;
   overflow-wrap: break-word;
-  text-wrap: balance;
   border: var(--note-border);
   border-radius: var(--border-radius);
   box-shadow: var(--note-shadow);
@@ -101,7 +101,11 @@ body.card {
 
 .note.back > #answer,
 .note.back > .answer-divider {
+  height: 0;
   margin: 0;
+  padding: 0;
   border: 0;
-  border-top: 1px solid var(--hr-color);
+  border-top: var(--answer-divider-width) solid var(--hr-color);
+  background: none;
+  box-shadow: none;
 }

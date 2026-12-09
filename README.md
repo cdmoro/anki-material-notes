@@ -70,14 +70,14 @@ Open the two-column example in [light mode](docs/screenshots/mc-layout-two-colum
 
 ## Get started
 
-- **With the add-on.** In Anki Desktop, open **Tools → Add-ons → Get Add-ons…** and enter code `960490398` from [AnkiWeb](https://ankiweb.net/shared/info/960490398). Restart Anki, open **Tools → Material Notes…**, and select **New…**. An installable file is also available on [GitHub Releases](https://github.com/cdmoro/anki-material-notes/releases).
+- **With the add-on.** In Anki Desktop, open **Tools → Add-ons → Get Add-ons…** and enter code `960490398` from [AnkiWeb](https://ankiweb.net/shared/info/960490398). Restart Anki, open **Tools → Material Notes…**, and select **+**. An installable file is also available on [GitHub Releases](https://github.com/cdmoro/anki-material-notes/releases).
 - **With copyable templates.** Pick a card in the [demos](https://anki-material-notes.netlify.app/demos/) and follow **Copy this card to Anki** to set up the fields and copy the front, back, and styling.
 
 Enter questions and answers directly in Anki’s fields. Use optional HTML in a field for specific visual details such as pills or custom layouts.
 
-Study Basic notes in both directions with **New… → Basic → Generate reverse card**. For an existing Material Basic type, select it and choose **Add reverse card…** to create reverse cards while keeping the original cards’ review history.
+Study Basic notes in both directions with **+ → Basic → Generate reverse card**. For an existing Material Basic type, select it and choose **Add reverse card…** to create reverse cards while keeping the original cards’ review history.
 
-In Browse, **Suggest layouts…** helps you review one-column, two-column, and Binary suggestions in existing Multiple Choice notes. **Convert to Material Basic…** prepares a styled destination type for existing Front/Back notes. See the [add-on guide](https://anki-material-notes.netlify.app/add-on).
+In Browse, **Suggest layouts…** helps you review one-column, two-column, and Binary suggestions in existing Multiple Choice notes. **Convert to Material…** brings standard Basic and custom note types into Material Notes, with a card preview before conversion. See the [add-on guide](https://anki-material-notes.netlify.app/add-on).
 
 ## Guides
 

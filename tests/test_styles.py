@@ -130,6 +130,30 @@ class StyleCatalogTests(unittest.TestCase):
         sources = (ROOT / "src" / "js" / "card-setup-sources.js").read_text(encoding="utf-8")
         self.assertEqual(sources, render_card_setup_sources(css))
 
+    def test_basic_answer_divider_resets_the_reviewers_native_hr(self):
+        css = (ROOT / "models" / "styles.css").read_text(encoding="utf-8")
+        template = (ROOT / "models" / "back.html").read_text(encoding="utf-8")
+        self.assertIn('{{FrontSide}}\n    <hr id="answer">', template)
+        divider = re.search(r"\.note\.back > #answer,\s*\.note\.back > \.answer-divider\s*\{([^}]+)\}", css)[1]
+        # The reviewer draws an HR with a gray background and a 1 px height even with no border.
+        for declaration in ("height: 0;", "background: none;", "border-top: var(--answer-divider-width)"):
+            self.assertIn(declaration, divider)
+        blue_base_rules = re.findall(r"\.note:is\(\.note-blue-base,[^}]+\}", css)
+        self.assertTrue(any("--answer-divider-width: 0px;" in rule for rule in blue_base_rules))
+
+    def test_multiple_choice_selection_count_persists_on_back_and_is_hidden_for_recall(self):
+        front = (ROOT / "models" / "multiple-choice" / "front.html").read_text(encoding="utf-8")
+        demo = (ROOT / "src" / "js" / "main.js").read_text(encoding="utf-8")
+        self.assertIn('const showSelectionCount = multiple && (countTag ? countTag === 2 : defaults.showSelectionCount === true);', front)
+        self.assertIn('selectionCount.textContent = `(${selected.size}/${correct.size})`;', front)
+        self.assertIn('const selected = new Set(isAnswerSide ? saved?.selected || [] : []);', front)
+        self.assertIn('try { saved = Persistence.getItem(stateKey); } catch (_) { saved = null; }', front)
+        self.assertIn('if (!isAnswerSide) {\n            try { Persistence.setItem(stateKey, { order, selected: [] }); } catch (_) {}\n        }', front)
+        self.assertIn('try { Persistence.setItem(stateKey, { order, selected: Array.from(selected) }); } catch (_) {}', front)
+        self.assertIn('const multipleChoiceQuestion = !recallMode && correct.size > 1;', demo)
+        self.assertIn('selectionCount.hidden = !multipleChoiceQuestion || !selectionSettings.showSelectionCount;', demo)
+        self.assertIn('multipleChoicePreviewSelections.delete(example.id);', demo)
+
 
 @unittest.skipIf(Collection is None, "Anki's Python modules are required")
 class AnkiStyleTests(unittest.TestCase):
@@ -797,6 +821,33 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertIn('class="note front question-card {{Tags}}"', model["tmpls"][0]["qfmt"])
         self.assertNotIn("note-green-filled", model["tmpls"][0]["qfmt"])
 
+    def test_apply_style_lists_custom_types_with_tag_driven_card_templates(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        source = self.models.by_name("Basic (and reversed card)")
+        source["tmpls"][0]["qfmt"] = '<div class="note front {{Tags}}">{{Front}}</div>'
+        css = (ROOT / "models" / "styles.css").read_text()
+        styled = self.addon["styled_custom_model"]
+        mixed = styled(self.models, source, {}, css)
+        mixed["name"] = "Mixed Custom"
+        mixed["tmpls"][0]["qfmt"] = source["tmpls"][0]["qfmt"]
+        self.models.add(mixed)
+        fixed = styled(self.models, source, {}, css)
+        fixed["name"] = "Fixed Custom"
+        self.models.add(fixed)
+        dynamic = styled(self.models, source, {}, css, "tags")
+        dynamic["name"] = "Dynamic Custom"
+        self.models.add(dynamic)
+
+        dialog = self.addon["NoteTypesDialog"](None, self.collection)
+        self.addCleanup(dialog.close)
+        self.assertEqual([model["name"] for model in dialog.dynamic_note_types], ["Dynamic Custom", "Mixed Custom"])
+        self.assertTrue(dialog.apply_style_button.isEnabled())
+        supports_tags = self.addon["supports_material_style_tags"]
+        self.assertTrue(supports_tags(mixed))
+        self.assertTrue(supports_tags(dynamic))
+        self.assertFalse(supports_tags(fixed))
+
     def test_apply_style_targets_only_the_selected_dynamic_note_type_and_deck(self):
         app = QApplication.instance() or QApplication([])
         create = self.addon["create_note_type"]
@@ -1178,8 +1229,8 @@ class AnkiStyleTests(unittest.TestCase):
         with patch.dict(addon_globals, {"ChangeNotetypeDialog": NativeDialog}):
             self.addon["add_browser_material_actions"](browser, menu)
             action = next(action for action in menu.actions() if not action.isSeparator())
-            self.assertEqual(action.text(), "Convert to Material Basic…")
-            dialog_class = self.addon["ConvertBasicDialog"]
+            self.assertEqual(action.text(), "Convert to Material…")
+            dialog_class = self.addon["ConvertMaterialDialog"]
             with patch.object(dialog_class, "exec", return_value=False):
                 action.trigger()
             self.assertEqual(target_ids, [])
@@ -1195,14 +1246,181 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertTrue(target["mfc_managed_by_addon"])
         self.assertEqual(target["mfc_kind"], "basic")
         request = self.models.change_notetype_info(old_notetype_id=source["id"], new_notetype_id=target["id"]).input
+        self.assertEqual(list(request.new_templates), [0, 1])
+        self.assertEqual(list(request.new_fields), [0, 1])
         request.note_ids.append(note.id)
-        request.new_templates[0] = 1
-        request.new_fields[:] = [1, 0]
         self.models.change_notetype_of_notes(request)
         converted = self.collection.get_note(note.id)
-        self.assertEqual(converted.fields, ["Answer", "Question"])
+        self.assertEqual(converted.fields, ["Question", "Answer"])
         self.assertEqual(converted.tags, ["study"])
-        self.assertEqual([card.id for card in converted.cards()], [original_cards[1].id])
+        self.assertEqual([card.id for card in converted.cards()], [card.id for card in original_cards])
+
+    def test_custom_conversion_preserves_fields_templates_and_card_mapping(self):
+        source = self.models.by_name("Basic (optional reversed card)")
+        source["css"] = '@import url("_font.css");\n.card { letter-spacing: 1px; }'
+        source["tmpls"][0]["afmt"] += "\n<section>{{#Add Reverse}}Optional{{/Add Reverse}}</section>"
+        source["tmpls"][0]["bqfmt"] = "<em>{{Front}}</em>"
+        self.models.update_dict(source)
+        notes = []
+        for optional in ("", "yes"):
+            note = self.collection.new_note(source)
+            note.fields = ["Question", "Answer", optional]
+            self.collection.add_note(note, 1)
+            notes.append(note)
+        card_ids = [[card.id for card in note.cards()] for note in notes]
+        self.assertEqual([len(cards) for cards in card_ids], [1, 2])
+        self.assertTrue(self.addon["can_convert_to_material"](source))
+        self.assertEqual(self.addon["stock_basic_template_count"](self.collection, source), 0)
+        basic = self.models.by_name("Basic")
+        basic["tmpls"][0]["qfmt"] = "<em>{{Front}}</em>"
+        self.assertEqual(self.addon["stock_basic_template_count"](self.collection, basic), 0)
+        self.assertFalse(self.addon["can_convert_to_material"](self.models.by_name("Cloze")))
+
+        css = ".note { color: blue; }"
+        appearance = {"palette": "blue", "finish": "outlined"}
+        styled = self.addon["styled_custom_model"]
+        destination = self.addon["material_custom_destination"]
+        model = styled(self.models, source, appearance, css)
+        self.assertTrue(model["css"].startswith(source["css"]))
+        self.assertIn("note-blue-outlined", model["tmpls"][0]["qfmt"])
+        self.assertIn(source["tmpls"][0]["afmt"], model["tmpls"][0]["afmt"])
+        self.assertIn(source["tmpls"][0]["bqfmt"], model["tmpls"][0]["bqfmt"])
+        preview = notes[1].ephemeral_card(1, custom_note_type=model).render_output()
+        self.assertIn("Answer", preview.question_text)
+        self.assertIn('id=answer', preview.answer_text)
+        target = destination(self.models, model)
+        self.assertEqual(destination(self.models, styled(self.models, source, appearance, css))["id"], target["id"])
+        self.assertEqual(target["flds"], source["flds"])
+        self.assertIn(target["id"], [model["id"] for model in self.addon["managed_note_types"](self.models)])
+        request = self.models.change_notetype_info(old_notetype_id=source["id"], new_notetype_id=target["id"]).input
+        self.assertEqual(list(request.new_fields), [0, 1, 2])
+        self.assertEqual(list(request.new_templates), [0, 1])
+        request.note_ids.extend(note.id for note in notes)
+        self.models.change_notetype_of_notes(request)
+        for note, expected_cards in zip(notes, card_ids):
+            converted = self.collection.get_note(note.id)
+            self.assertEqual(converted.fields, note.fields)
+            self.assertEqual([card.id for card in converted.cards()], expected_cards)
+
+        target["css"] += "\n.manual { display: block; }"
+        target["tmpls"][0]["qfmt"] = target["tmpls"][0]["qfmt"].replace("{{Front}}", "<em>{{Front}}</em>")
+        self.models.update_dict(target)
+        edit = self.addon["edit_note_type_settings"]
+        self.assertEqual(edit(self.models, target, {}, "tags", False, 4, "", "", 1, Mock()), "updated")
+        target = self.models.get(target["id"])
+        self.assertTrue(self.addon["supports_material_style_tags"](target))
+        self.assertIn("<em>{{Front}}</em>", target["tmpls"][0]["qfmt"])
+        upgrade = self.addon["prepare_note_type_upgrade"]
+        for css_only in (True, False):
+            status, upgraded, confirm = upgrade(target, ".note { color: red; }", css_only=css_only)
+            self.assertEqual(status, "updated")
+            self.assertFalse(confirm)
+            self.assertEqual(upgraded["tmpls"], target["tmpls"])
+            self.assertTrue(upgraded["css"].startswith(source["css"]))
+            self.assertTrue(upgraded["css"].endswith("\n.manual { display: block; }"))
+
+    def test_material_conversion_replaces_old_style_tags_only_after_confirmation(self):
+        app = QApplication.instance() or QApplication([])
+        browser = QWidget()
+        browser.col = self.collection
+        source = self.models.by_name("Basic")
+        source["tmpls"][0]["qfmt"] = '<div class="note front note-blue-base {{Tags}}">{{Front}}</div>'
+        source["tmpls"][0]["afmt"] = (
+            '<div class="note back {{Tags}}">{{FrontSide}}<hr id="answer"><div class="body">{{Back}}</div></div>'
+        )
+        source["css"] = (
+            r".note.front { background: blue; } .Material\:\:note-blue-base { color: navy; }"
+            "\n.note.back > #answer { border-top: 1px solid gray; height: 1px; background: gray; }"
+        )
+        self.models.update_dict(source)
+        note = self.collection.new_note(source)
+        note.fields = ["Question", "Answer"]
+        old_tags = ["note-blue", "Material::note-blue-base", "study"]
+        note.tags = old_tags
+        self.collection.add_note(note, 1)
+        card_id = note.cards()[0].id
+        css = (ROOT / "models" / "styles.css").read_text()
+        dialog = self.addon["ConvertMaterialDialog"](browser, source, [note.id], 0, css)
+        self.addCleanup(app.processEvents)
+        self.assertFalse(dialog.appearance.style_application.isHidden())
+        dialog.appearance.style_application.setChecked(True)
+        dialog.appearance.palette.setCurrentIndex(dialog.appearance.palette.findData("flag-france"))
+        appearance = dialog.appearance.selected_appearance()
+        style_application = dialog.appearance.style_application_value()
+        self.assertEqual(style_application, "tags")
+        self.assertTrue(self.addon["can_convert_to_material"](source))
+
+        styled = self.addon["styled_custom_model"]
+        fixed = styled(self.models, source, appearance, css)
+        fixed_html = note.ephemeral_card(custom_note_type=fixed).render_output().question_text
+        self.assertTrue(fixed_html.startswith('<div class="front mfc-custom note-flag-france">'))
+        self.assertFalse(self.addon["supports_material_style_tags"](fixed))
+        self.assertIn(".mfc-custom > .body .note:is(.front, .back)", fixed["css"])
+        self.assertIn(":is(.mfc-custom, .note:not(:where(.mfc-custom .note))):is(.note-flag-france", fixed["css"])
+        fixed_back = note.ephemeral_card(custom_note_type=fixed).render_output().answer_text
+        self.assertIn('<div class="note back ', fixed_back)
+        self.assertIn('<hr id="answer">', fixed_back)
+        self.assertIn(
+            '.mfc-custom.back > .body > [class~="note"].back > :is(#answer, .answer-divider) {\n'
+            '  height: 0;\n  margin: 0;\n  padding: 0;\n  border: 0;\n'
+            '  border-top: var(--answer-divider-width) solid var(--hr-color);\n  background: none;\n  box-shadow: none;',
+            fixed["css"].split(".mfc-custom.back .mfc-custom.front { display: contents; color: inherit; }", 1)[1],
+        )
+        self.assertTrue(fixed["css"].startswith(source["css"]))
+        legacy = styled(self.models, source, appearance, css)
+        legacy["css"] = legacy["css"].replace(".mfc-custom", ".note")
+        legacy["tmpls"][0]["qfmt"] = legacy["tmpls"][0]["qfmt"].replace(
+            'class="front mfc-custom', 'class="note front mfc-custom', 1,
+        )
+        status, upgraded, confirm = self.addon["prepare_note_type_upgrade"](legacy, css, css_only=True)
+        self.assertEqual(status, "updated")
+        self.assertFalse(confirm)
+        self.assertEqual(upgraded["tmpls"], legacy["tmpls"])
+
+        model = styled(self.models, source, appearance, css, style_application)
+        target = self.addon["material_custom_destination"](self.models, model)
+        self.assertEqual(set(self.collection.get_note(note.id).tags), set(old_tags))
+        request = self.models.change_notetype_info(old_notetype_id=source["id"], new_notetype_id=target["id"]).input
+        request.note_ids.append(note.id)
+        self.addon["convert_notes_with_style_tags"](self.collection, request, appearance)
+        converted = self.collection.get_note(note.id)
+        self.assertEqual(converted.mid, target["id"])
+        self.assertEqual(set(converted.tags), {"Material::note-flag-france", "study"})
+        self.assertEqual(converted.cards()[0].id, card_id)
+        self.assertIn('class="front mfc-custom Material::note-flag-france study"', converted.cards()[0].question())
+        self.collection.undo()
+        original = self.collection.get_note(note.id)
+        self.assertEqual(original.mid, source["id"])
+        self.assertEqual(set(original.tags), set(old_tags))
+
+    def test_custom_upgrade_restores_missing_markers_and_keeps_mixed_templates(self):
+        source = self.models.by_name("Basic (and reversed card)")
+        css = (ROOT / "models" / "styles.css").read_text()
+        model = self.addon["styled_custom_model"](self.models, source, {}, css)
+        model["tmpls"][0]["qfmt"] = '<div class="note front {{Tags}}">{{Front}}</div>'
+        model["tmpls"][0]["afmt"] = '<div class="note back {{Tags}}">{{FrontSide}}<hr id="answer">{{Back}}</div>'
+        prepare = self.addon["prepare_note_type_upgrade"]
+        needs_upgrade = self.addon["stylesheet_needs_upgrade"]
+
+        for pasted in (css, css + "\n.manual { letter-spacing: 1px; }"):
+            with self.subTest(pasted_length=len(pasted)):
+                model["css"] = pasted
+                self.assertTrue(needs_upgrade(model, css))
+                status, updated, confirm = prepare(model, css, css_only=True)
+                self.assertEqual(status, "updated")
+                self.assertFalse(confirm)
+                self.assertEqual(updated["tmpls"], model["tmpls"])
+                self.assertEqual(updated["flds"], model["flds"])
+                before, managed, after = self.addon["custom_stylesheet_parts"](updated["css"])
+                self.assertIn(":is(.mfc-custom, .note:not(:where(.mfc-custom .note)))", managed)
+                self.assertEqual(after, "")
+                if pasted == css:
+                    self.assertEqual(before, "")
+                else:
+                    self.assertTrue(before.startswith(pasted))
+                    self.assertNotIn("@layer material-notes", managed)
+                self.assertFalse(needs_upgrade(updated, css))
+                self.assertEqual(prepare(updated, css, css_only=True)[0], "up to date")
 
     def test_css_only_and_full_upgrades_can_be_undone(self):
         self.addon["create_note_type"](self.models, "basic", "Quiz", style_application="tags")
@@ -1241,6 +1459,46 @@ class AnkiStyleTests(unittest.TestCase):
             restored = self.models.by_name("Quiz")
             for key in ("css", "tmpls", "flds", "mfc_managed_by_addon", "mfc_legacy_basic"):
                 self.assertEqual(restored.get(key), expected.get(key))
+
+    def test_manager_counts_notes_and_confirms_deleting_a_used_note_type(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        create = self.addon["create_note_type"]
+        create(self.models, "basic", "Empty")
+        used = create(self.models, "basic", "Two card directions", generate_reverse=True)
+        note = self.collection.new_note(used)
+        note.fields = ["Question", "Answer"]
+        self.collection.add_note(note, 1)
+        self.assertEqual(len(note.cards()), 2)
+
+        dialog = self.addon["NoteTypesDialog"](None, self.collection)
+        self.assertEqual(dialog.note_types.item(0).text(), "Empty [0 notes]")
+        self.assertEqual(dialog.note_types.item(1).text(), "Two card directions [1 note]")
+        dialog.note_types.setCurrentRow(1)
+        operation = Mock()
+        operation.success.return_value = operation
+        main_window = Mock()
+        main_window.confirm_schema_modification.side_effect = [False, True]
+        with patch.dict(dialog.remove_selected.__func__.__globals__, {
+            "askUser": Mock(side_effect=[False, True, True]),
+            "mw": main_window,
+            "remove_notetype": Mock(return_value=operation),
+        }) as globals_:
+            dialog.remove_button.click()
+            main_window.confirm_schema_modification.assert_not_called()
+            dialog.remove_button.click()
+            globals_["remove_notetype"].assert_not_called()
+            dialog.remove_button.click()
+            globals_["remove_notetype"].assert_called_once_with(parent=dialog, notetype_id=used["id"])
+            self.assertIn("1 note and its cards", globals_["askUser"].call_args.args[0])
+            self.assertTrue(globals_["askUser"].call_args.kwargs["defaultno"])
+
+        changes = self.models.remove(used["id"])
+        operation.success.call_args.args[0](changes)
+        operation.run_in_background.assert_called_once()
+        self.assertEqual(dialog.note_types.count(), 1)
+        self.assertEqual(dialog.selected_model()["name"], "Empty")
+        self.assertIsNone(self.models.get(used["id"]))
 
     def test_upgrade_all_updates_pending_types_and_can_be_undone(self):
         app = QApplication.instance() or QApplication([])

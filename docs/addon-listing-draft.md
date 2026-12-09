@@ -71,7 +71,7 @@ The **Ribbon** finish adds a colored or patterned strip, like the flag along the
 
 ## Set defaults and customize individual questions
 
-Open **Tools → Material Notes… → New…** to create a note type with its fields, card templates, and stylesheet ready to use. **Settings…** lets you change the defaults for that type. You can also edit Multiple Choice defaults in the front template.
+Open **Tools → Material Notes… → +** to create a note type with its fields, card templates, and stylesheet ready to use. **Settings…** lets you change the defaults for that type. You can also edit Multiple Choice defaults in the front template.
 
 ![Multiple Choice defaults in the note type settings](https://anki-material-notes.netlify.app/screenshots/addon-defaults.png)
 
@@ -87,7 +87,7 @@ You can also use tags to override Multiple Choice settings per note. For example
 
 - **Apply style…** changes styles on existing notes that use dynamic styling. Choose a deck or all notes of that type and review the current styles before applying the change.
 - **Suggest layouts…** scans selected Multiple Choice notes in Browse for one-column, two-column, or Binary candidates. Choose which suggestions to apply as tags.
-- **Convert to Material Basic…** brings existing Front/Back notes into Material Notes. Pick a style, then confirm the conversion in Anki’s **Change Note Type** dialog. You can also create Material-styled Basic note types from scratch.
+- **Convert to Material…** brings existing standard note types into Material Notes. Pick a style, preview both sides, then confirm the mapping in Anki’s **Change Note Type** dialog. Custom types keep their fields, template contents, and original CSS. Some custom layouts may need adjustments in Anki’s **Cards…** editor.
 - **Upgrade** offers a stylesheet-only update when applicable or a full template and stylesheet update. Anki can undo the upgrade from its **Edit** menu.
 
 ## Prefer the familiar Anki look?
@@ -100,11 +100,14 @@ Choose **Anki** in the appearance picker. You still get the same interactive ans
 
 ## Changelog
 
-### 0.7.0
+### 0.8.0 · Changes since 0.6.1
 
-- Study Material Basic notes in both directions. Use **Generate reverse card** when creating a type or **Add reverse card…** on an existing one. Existing cards keep their review history.
-- **Upgrade all…** updates pending note types from one dialog, with CSS-only and full upgrade options and a single undo step.
-- Multiple Choice answers show explanations in a styled panel and display sources directly. Text wraps more evenly in questions, two-column options, and centered Recall answers.
+- **Convert to Material…** in Browse previews and converts standard Basic, reversed, and custom note types. Custom types keep their fields, card template contents, and original CSS. Choose a fixed appearance or apply styles by tag.
+- **Generate reverse card** and **Add reverse card…** let you study Material Basic notes in both directions. Existing cards keep their review history.
+- **Material Notes…** shows note counts and provides **+** and **−** controls. **Apply style…** includes Custom types with tag-driven templates.
+- **Upgrade all…** updates pending note types in one step, with CSS-only and full upgrades and a single undo step. Custom upgrades refresh or restore the Material stylesheet while keeping the card templates.
+- **Multiple Choice** keeps the selection count visible on the answer side and gives explanations and sources a cleaner layout.
+- **Card styling** balances centered text and keeps the answer divider in Neutral Base, Filled, Outlined, and Ribbon. Colored Base uses the change in background as the divider.
 
 ### 0.6.0
 

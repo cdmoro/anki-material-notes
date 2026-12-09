@@ -179,6 +179,7 @@
   --accent-color: var(--palette-front);
   --front-color: var(--palette-ink);
   --back-accent-color: var(--palette-link);
+  --answer-divider-width: 0px;
 }
 
 .note:is(.note-inverted, .Material\:\:note-inverted),
@@ -255,6 +256,7 @@
   --accent-color: var(--palette-front);
   --front-color: var(--palette-ink);
   --back-accent-color: var(--palette-link);
+  --answer-divider-width: 0px;
 }
 
 .note:is(.note-base-filled, .Material\:\:note-base-filled),
@@ -546,6 +548,7 @@
   --ribbon-content: "";
   --ribbon-surface: var(--surface);
   --front-color: var(--font-color);
+  --answer-divider-width: 1px;
 }
 
 .note:is(.note-pattern-checkered-ribbon, .Material\:\:note-pattern-checkered-ribbon) {

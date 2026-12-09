@@ -17,7 +17,7 @@ As tags de estilo definem a cor e o acabamento. **Base** usa a paleta como desta
 
 ### Com o complemento
 
-1. No Anki para computador, abra **Ferramentas → Material Notes…** e selecione **New…**.
+1. No Anki para computador, abra **Ferramentas → Material Notes…** e selecione **+**.
 2. Escolha um modelo, uma paleta, um acabamento e o alinhamento central.
 3. Marque **Dynamic styles (advanced)**. O complemento mostra a tag da aparência escolhida. Selecione **Copy tags**.
 4. Digite um nome ou mantenha a sugestão, como `Material (Basic - Tags)`, e selecione **Create**.
@@ -40,7 +40,7 @@ A alteração afeta todos os cartões da nota, inclusive cartões diretos e inve
 
 Para mudar o estilo de uma seleção, selecione notas ou cartões em **Browse**, clique com o botão direito e escolha **Apply Material style…**. A janela informa quantas notas aceitam tags de estilo Material e quantas serão ignoradas.
 
-No Anki Desktop, abra **Ferramentas → Material Notes…** e clique em **Apply style…** ao lado de **New…**. Em **Note type**, selecione um tipo que use **Dynamic styles (advanced)**. Escolha a aparência e selecione todas as notas desse tipo ou somente as que têm cartões em um baralho. A janela mostra os estilos atuais e quantas notas usam cada um. As notas centralizadas são contadas separadamente. Clique em **Apply style** para substituir as tags de estilo e preservar as demais.
+No Anki Desktop, abra **Ferramentas → Material Notes…** e clique em **Apply style…** abaixo da lista de tipos de nota. Em **Note type**, selecione um tipo que use **Dynamic styles (advanced)**. Escolha a aparência e selecione todas as notas desse tipo ou somente as que têm cartões em um baralho. A janela mostra os estilos atuais e quantas notas usam cada um. As notas centralizadas são contadas separadamente. Clique em **Apply style** para substituir as tags de estilo e preservar as demais.
 
 Para obter um resultado previsível, use **uma tag de paleta e acabamento por nota**. Várias tags podem combinar seus efeitos; a ordem delas no Anki não decide qual prevalece. Você pode adicionar a tag opcional `note-centered` junto com uma tag de estilo.
 

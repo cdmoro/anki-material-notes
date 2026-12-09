@@ -13,7 +13,13 @@ Vous pouvez aussi télécharger le fichier depuis les [versions GitHub](https://
 
 ## Créer et configurer un type de note
 
-Choisissez **New… → Basic** pour les cartes question-réponse ou **New… → Multiple Choice** pour les cartes interactives. Vous pouvez prévoir de 2 à 10 champs de réponse et remplir uniquement ceux dont chaque question a besoin, avec un minimum de deux.
+Choisissez **+ → Basic** pour les cartes question-réponse ou **+ → Multiple Choice** pour les cartes interactives. Vous pouvez prévoir de 2 à 10 champs de réponse et remplir uniquement ceux dont chaque question a besoin, avec un minimum de deux.
+
+Lors de la création d’un type Basic, cochez **Generate reverse card** pour réviser chaque note dans les deux sens. Renseignez **Front** et **Back** une seule fois pour générer deux cartes qui partagent le même style Material.
+
+Pour un type Material Basic existant avec un seul modèle de carte, sélectionnez-le et cliquez sur **Add reverse card…**. La confirmation indique combien de cartes seront générées à partir des notes dont le champ **Back** est rempli. Les cartes existantes conservent leur progression. Vous pouvez annuler la modification depuis le menu **Édition** d’Anki.
+
+[Créer un type Basic réversible](/screenshots/addon-basic-reverse-create.png) · [Ajouter une carte inverse à un type existant](/screenshots/addon-basic-reverse-add.png)
 
 Lors de la création d’un type Basic, cochez **Generate reverse card** pour réviser chaque note dans les deux sens. Renseignez **Front** et **Back** une seule fois pour générer deux cartes qui partagent le même style Material.
 
@@ -47,17 +53,21 @@ Les candidates à la disposition binaire ont deux choix courts et une seule bonn
 
 ![Suggestions avec boutons de groupe et disposition par défaut de chaque type de note](/screenshots/addon-suggest-layouts.png)
 
-## Convertir des notes Basic
+## Convertir des notes existantes
 
-Dans **Browse**, sélectionnez des notes d’un même type avec les champs `Front` et `Back`, puis choisissez **Convert to Material Basic…**. Choisissez un style et continuez. Le module crée ou réutilise le type de destination et ouvre **Change Note Type** dans Anki avec ce type déjà sélectionné. Material Basic génère une seule carte. Pour les notes avec une carte inversée, vérifiez la carte et la correspondance des champs à conserver avant de confirmer.
+Dans **Browse**, sélectionnez des notes d’un même type standard et choisissez **Convert to Material…**. Choisissez un style et utilisez **Preview cards…** pour vérifier le recto et le verso de chaque carte. Dans **Change Note Type**, vérifiez la correspondance des champs et des cartes avant de confirmer. Les cartes associées à leurs équivalents conservent leur historique de révision.
 
-![Fenêtre de conversion de trois notes avec carte inversée vers le style Blue Outlined](/screenshots/addon-convert-basic.png)
+Les types Basic standard utilisent les modèles Material Basic, avec la carte inversée le cas échéant. Les autres types standard apparaissent sous **Custom** dans **Tools → Material Notes…**. Material ajoute un conteneur au HTML existant et conserve les champs et le CSS d’origine. Si l’aperçu révèle un ajustement à faire, modifiez le nouveau type dans l’éditeur **Cards…** d’Anki.
+
+Activez **Dynamic styles (advanced)** pour appliquer l’apparence choisie sous forme d’étiquettes. À la confirmation, elles remplacent les étiquettes d’apparence Material déjà présentes sur les notes sélectionnées.
 
 ## Mettre à jour les types de notes
 
 Dans **Tools → Material Notes…**, sélectionnez un type de note et cliquez sur **Upgrade**. Si plusieurs types ont des mises à jour en attente, utilisez **Upgrade all…** sous la liste pour les mettre à jour ensemble.
 
 **Upgrade CSS only** actualise les feuilles de style pour lesquelles une mise à jour est disponible. Choisissez **Upgrade templates and CSS** pour installer les nouvelles fonctionnalités de Multiple Choice. Cette option peut remplacer le HTML, le JavaScript et le CSS personnalisés. Les deux options préservent le contenu et les tags des notes. Après avoir fermé Material Notes, vous pouvez annuler toute la mise à jour depuis le menu **Édition** d’Anki.
+
+Pour les types Custom, les mises à jour actualisent le bloc CSS de Material et préservent les modèles de cartes ainsi que le reste de la feuille de style.
 
 ![Confirmation avec les options de mise à jour du CSS et de mise à jour complète](/screenshots/addon-upgrade.png)
 
