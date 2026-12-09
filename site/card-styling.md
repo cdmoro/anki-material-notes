@@ -34,6 +34,18 @@ Use `pill` for compact labels, related words, or categories.
 
 ## Cover images
 
+## Information banners
+
+Use `info-banner` to set off an explanation, note, or other supporting information. It works in any note type that uses the shared Material styles.
+
+```html card-preview
+<div class="text-block info-banner">
+  A useful detail to remember.
+</div>
+```
+
+## Cover images
+
 Add the image to Anki’s collection, then use its filename in the image source. A `cover` container displays the image edge to edge. This structure usually belongs in the card template around an image field; image markup can also be entered directly in a field.
 
 ```html card-preview cover
