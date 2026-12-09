@@ -1,9 +1,9 @@
 {
   "name": "Material Multiple Choice Cards",
   "package": "material_notes",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "min_point_version": 45,
   "author": "Carlos Bonadeo",
   "homepage": "https://github.com/cdmoro/anki-material-notes",
-  "description": "Create and manage Basic and interactive Multiple Choice note types, apply styles, and edit selected notes from Browse."
+  "description": "Create Material Basic and interactive Multiple Choice note types, convert custom note types, and apply styles to existing notes."
 }

@@ -19,7 +19,7 @@ Las etiquetas de estilo definen el color y el acabado. **Base** usa la paleta co
 
 ### Con el complemento
 
-1. En Anki de escritorio, abrí **Herramientas → Material Notes…** y seleccioná **New…** sobre la lista de tipos de nota.
+1. En Anki de escritorio, abrí **Herramientas → Material Notes…** y seleccioná **+** encima de la lista de tipos de nota.
 2. Elegí una plantilla, la paleta, el acabado y el centrado.
 3. Activá **Dynamic styles (advanced)**. El complemento muestra la etiqueta correspondiente a la apariencia elegida. Seleccioná **Copy tags**.
 4. Escribí un nombre o dejá el campo vacío para usar la sugerencia, por ejemplo `Material (Basic - Tags)`, y seleccioná **Create**.
@@ -42,7 +42,7 @@ El cambio alcanza a todas las tarjetas de esa nota, incluso a las directas e inv
 
 Para cambiar el estilo de una selección, seleccioná notas o tarjetas en **Browse**, hacé clic derecho y elegí **Apply Material style…**. El diálogo indica cuántas notas admiten tags de estilo de Material y cuántas se omitirán.
 
-En Anki Desktop, abrí **Herramientas → Material Notes…** y elegí **Apply style…** junto a **New…**. En **Note type**, seleccioná un tipo que use **Dynamic styles (advanced)**. Elegí la apariencia y el alcance, que puede ser todas las notas de ese tipo o solo las que tienen tarjetas en un mazo. El diálogo muestra los estilos actuales y cuántas notas usan cada uno. Las notas centradas se cuentan aparte. Pulsá **Apply style** para reemplazar las etiquetas de estilo y conservar las demás.
+En Anki Desktop, abrí **Herramientas → Material Notes…** y elegí **Apply style…** debajo de la lista de tipos de nota. En **Note type**, seleccioná un tipo que use **Dynamic styles (advanced)**. Elegí la apariencia y el alcance, que puede ser todas las notas de ese tipo o solo las que tienen tarjetas en un mazo. El diálogo muestra los estilos actuales y cuántas notas usan cada uno. Las notas centradas se cuentan aparte. Pulsá **Apply style** para reemplazar las etiquetas de estilo y conservar las demás.
 
 Para que el resultado sea predecible, usá **una sola etiqueta de paleta y acabado por nota**. Si agregás más de una, CSS puede combinar sus efectos; el orden de las etiquetas en Anki no decide cuál gana. Podés sumar la etiqueta opcional `note-centered` junto con una etiqueta de estilo.
 

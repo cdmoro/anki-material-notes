@@ -153,7 +153,7 @@
         const lastOrderKey = `mc-last-order-${(hash >>> 0).toString(36)}`;
 
         let saved;
-        try { saved = isAnswerSide ? Persistence.getItem(stateKey) : null; } catch (_) { saved = null; }
+        try { saved = Persistence.getItem(stateKey); } catch (_) { saved = null; }
         const canonicalOrder = options.map(option => option.dataset.choice).sort();
         let order = !binary && Array.isArray(saved?.order) ? saved.order : canonicalOrder;
         if (!isAnswerSide && shuffle) {
@@ -199,7 +199,7 @@
         const limitTag = validChoice("limit-selections", 2);
         const countTag = validChoice("show-selection-count", 2);
         const limitSelections = !isAnswerSide && multiple && (limitTag ? limitTag === 2 : defaults.limitSelections === true);
-        const showSelectionCount = !isAnswerSide && multiple && (countTag ? countTag === 2 : defaults.showSelectionCount === true);
+        const showSelectionCount = multiple && (countTag ? countTag === 2 : defaults.showSelectionCount === true);
         let selectionCount;
         if (showSelectionCount) {
             selectionCount = document.createElement("span");
@@ -213,6 +213,10 @@
             const endOfQuestion = lastTextPart(questionContent);
             if (endOfQuestion) endOfQuestion.after(selectionCount);
             else questionContent.append(selectionCount);
+            selectionCount.textContent = `(${selected.size}/${correct.size})`;
+        }
+        if (!isAnswerSide) {
+            try { Persistence.setItem(stateKey, { order, selected: [] }); } catch (_) {}
         }
         const updateSelection = () => {
             if (selectionCount) selectionCount.textContent = `(${selected.size}/${correct.size})`;

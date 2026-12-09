@@ -13,7 +13,13 @@ You can also download the installable file from [GitHub Releases](https://github
 
 ## Create and configure a note type
 
-Select **New…** and choose **Basic** or **Multiple Choice**. For Multiple Choice, choose between 2 and 10 option fields. Each question can use as many of those fields as it needs, starting with two. The card uses radio buttons for a single correct answer and checkboxes for several.
+Select **+** and choose **Basic** or **Multiple Choice**. For Multiple Choice, choose between 2 and 10 option fields. Each question can use as many of those fields as it needs, starting with two. The card uses radio buttons for a single correct answer and checkboxes for several.
+
+When creating a Basic type, tick **Generate reverse card** to study each note in both directions. Fill in **Front** and **Back** once to generate two cards that share the same Material style.
+
+For an existing Material Basic type with one card template, select it and choose **Add reverse card…**. The confirmation shows how many cards will be generated from notes with content in **Back**. Existing cards keep their study progress. You can undo the change from Anki’s **Edit** menu.
+
+[Create a reversible Basic type](/screenshots/addon-basic-reverse-create.png) · [Add a reverse card to an existing type](/screenshots/addon-basic-reverse-add.png)
 
 When creating a Basic type, tick **Generate reverse card** to study each note in both directions. Fill in **Front** and **Back** once to generate two cards that share the same Material style.
 
@@ -29,7 +35,7 @@ Choose the review mode, one column, two columns or Binary, selection counter and
 
 ## Apply styles to existing notes
 
-Choose a fixed appearance when every card of the type should look the same. Enable **Dynamic styles (advanced)** to vary the Material palette, finish, and centering by note. Open **Apply style…** next to **New…** to choose a dynamic note type and apply a style to a deck or to all existing notes of that type. **Current styles** shows what will be replaced before you confirm. See the [style tags guide](/style-tags) for more ways to apply styles.
+Choose a fixed appearance when every card of the type should look the same. Enable **Dynamic styles (advanced)** to vary the Material palette, finish, and centering by note. Open **Apply style…** below the note type list to choose a dynamic note type and apply a style to a deck or to all existing notes of that type. **Current styles** shows what will be replaced before you confirm. See the [style tags guide](/style-tags) for more ways to apply styles.
 
 ![Apply style dialog showing current styles and note counts for a science deck](/screenshots/addon-apply-style.png)
 
@@ -48,17 +54,21 @@ Binary candidates have two short text options and one correct answer. Before app
 
 ![Suggested layouts with group selection buttons and each note type’s default layout](/screenshots/addon-suggest-layouts.png)
 
-## Convert Basic notes
+## Convert existing notes
 
-Select notes of a single type with only `Front` and `Back` in **Browse**, then choose **Convert to Material Basic…**. Choose a style and continue. The add-on creates or reuses the destination type and opens Anki’s **Change Note Type** dialog with that type selected. Material Basic has one card template. For a reversed note, review which card and field mapping you want to keep before confirming.
+In **Browse**, select notes of one standard note type and choose **Convert to Material…**. Pick a style and use **Preview cards…** to check each card’s front and back. Continue to Anki’s **Change Note Type** dialog and verify the field and card mapping before confirming. Cards mapped to their equivalents keep their review history.
 
-![Convert to Material Basic dialog for three reversed notes, with the Blue Outlined style selected](/screenshots/addon-convert-basic.png)
+Standard Basic types use the Material Basic templates, including the reverse card when present. Other standard types appear as **Custom** in **Tools → Material Notes…**. Material wraps the existing card HTML and retains the fields and original CSS. If the preview shows a layout or style that needs adjustment, edit the new type in Anki’s **Cards…** editor.
+
+Enable **Dynamic styles (advanced)** to apply the selected appearance as tags. When you confirm the conversion, these replace any existing Material appearance tags on the selected notes.
 
 ## Update existing note types
 
 In **Tools → Material Notes…**, select a note type and choose **Upgrade**. When multiple types have pending updates, use **Upgrade all…** below the list to update them together.
 
 **Upgrade CSS only** refreshes the stylesheets that have updates. Choose **Upgrade templates and CSS** to install new Multiple Choice features. This can replace customized HTML, JavaScript, and CSS. Both options preserve note contents and tags. After closing Material Notes, you can undo the entire upgrade from Anki’s **Edit** menu.
+
+For Custom types, upgrades refresh the Material CSS block and preserve the card templates and the rest of the stylesheet.
 
 ![Upgrade confirmation with stylesheet-only and full upgrade choices](/screenshots/addon-upgrade.png)
 

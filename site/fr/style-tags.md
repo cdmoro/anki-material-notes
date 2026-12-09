@@ -17,7 +17,7 @@ Les tags de style définissent la couleur et la finition. **Base** utilise la pa
 
 ### Avec l’extension
 
-1. Dans Anki sur ordinateur, ouvrez **Outils → Material Notes…**, puis sélectionnez **New…**.
+1. Dans Anki sur ordinateur, ouvrez **Outils → Material Notes…**, puis sélectionnez **+**.
 2. Choisissez un modèle, une palette, une finition et le centrage.
 3. Cochez **Dynamic styles (advanced)**. L’extension affiche le tag correspondant à l’apparence choisie. Sélectionnez **Copy tags**.
 4. Saisissez un nom ou gardez la suggestion, par exemple `Material (Basic - Tags)`, puis sélectionnez **Create**.
@@ -40,7 +40,7 @@ La modification touche toutes les cartes de la note, y compris les cartes recto-
 
 Pour changer le style d’une sélection, sélectionnez des notes ou des cartes dans **Browse**, faites un clic droit et choisissez **Apply Material style…**. La fenêtre indique combien de notes acceptent les tags de style Material et combien seront ignorées.
 
-Dans Anki Desktop, ouvrez **Outils → Material Notes…** et cliquez sur **Apply style…** à côté de **New…**. Dans **Note type**, sélectionnez un type qui utilise **Dynamic styles (advanced)**. Choisissez une apparence, puis sélectionnez toutes les notes de ce type ou uniquement celles qui ont des cartes dans un paquet. La fenêtre indique les styles actuels et le nombre de notes qui utilisent chacun. Les notes centrées sont comptées séparément. Cliquez sur **Apply style** pour remplacer les tags de style et conserver les autres.
+Dans Anki Desktop, ouvrez **Outils → Material Notes…** et cliquez sur **Apply style…** sous la liste des types de note. Dans **Note type**, sélectionnez un type qui utilise **Dynamic styles (advanced)**. Choisissez une apparence, puis sélectionnez toutes les notes de ce type ou uniquement celles qui ont des cartes dans un paquet. La fenêtre indique les styles actuels et le nombre de notes qui utilisent chacun. Les notes centrées sont comptées séparément. Cliquez sur **Apply style** pour remplacer les tags de style et conserver les autres.
 
 Pour un résultat prévisible, utilisez **un seul tag de palette et de finition par note**. Plusieurs tags peuvent combiner leurs effets ; leur ordre dans Anki ne détermine pas celui qui l’emporte. Vous pouvez ajouter le tag facultatif `note-centered` à un tag de style.
 

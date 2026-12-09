@@ -13,7 +13,13 @@ También podés descargar el archivo de las [versiones de GitHub](https://github
 
 ## Crear y configurar tipos de nota
 
-Elegí **New… → Basic** para tarjetas de pregunta y respuesta o **New… → Multiple Choice** para preguntas interactivas. Podés configurar entre 2 y 10 campos de opciones y usar solo los que necesite cada pregunta, con un mínimo de dos.
+Elegí **+ → Basic** para tarjetas de pregunta y respuesta o **+ → Multiple Choice** para preguntas interactivas. Podés configurar entre 2 y 10 campos de opciones y usar solo los que necesite cada pregunta, con un mínimo de dos.
+
+Al crear un tipo Basic, marcá **Generate reverse card** para repasar cada nota en ambas direcciones. Completá **Front** y **Back** una sola vez para generar dos tarjetas con el mismo estilo Material.
+
+Para un tipo Material Basic existente con una sola plantilla, seleccionalo y elegí **Add reverse card…**. La confirmación indica cuántas tarjetas se generarán a partir de las notas con contenido en **Back**. Las tarjetas existentes conservan su progreso de estudio. Podés deshacer el cambio desde el menú **Editar** de Anki.
+
+[Crear un tipo Basic reversible](/screenshots/addon-basic-reverse-create.png) · [Añadir una tarjeta inversa a un tipo existente](/screenshots/addon-basic-reverse-add.png)
 
 Al crear un tipo Basic, marcá **Generate reverse card** para repasar cada nota en ambas direcciones. Completá **Front** y **Back** una sola vez para generar dos tarjetas con el mismo estilo Material.
 
@@ -47,17 +53,21 @@ Las candidatas al diseño binario tienen dos opciones de texto breves y una resp
 
 ![Layouts sugeridos con botones por grupo y el layout predeterminado de cada tipo de nota](/screenshots/addon-suggest-layouts.png)
 
-## Convertir notas Basic
+## Convertir notas existentes
 
-Seleccioná notas de un solo tipo con los campos `Front` y `Back` en **Browse** y elegí **Convert to Material Basic…**. Elegí un estilo y continuá. El complemento crea o reutiliza el tipo de destino y abre **Change Note Type** de Anki con ese destino seleccionado. Material Basic genera una tarjeta. Si las notas tienen una tarjeta invertida, revisá qué tarjeta y qué asignación de campos querés conservar antes de confirmar.
+En **Browse**, seleccioná notas de un mismo tipo estándar y elegí **Convert to Material…**. Elegí un estilo y usá **Preview cards…** para revisar el frente y el reverso de cada tarjeta. Continuá al diálogo **Change Note Type** de Anki y revisá el mapeo de campos y tarjetas antes de confirmar. Las tarjetas asignadas a sus equivalentes conservan su historial de repaso.
 
-![Diálogo para convertir tres notas con tarjeta invertida al estilo Blue Outlined](/screenshots/addon-convert-basic.png)
+Los tipos Basic estándar usan las plantillas de Material Basic, incluida la tarjeta invertida cuando corresponde. Los demás tipos estándar aparecen como **Custom** en **Tools → Material Notes…**. Material envuelve el HTML de las tarjetas y conserva los campos y el CSS original. Si la vista previa muestra algo que querés ajustar, editá el nuevo tipo desde **Cards…** en Anki.
+
+Activá **Dynamic styles (advanced)** para aplicar la apariencia elegida mediante etiquetas. Al confirmar la conversión, estas reemplazan las etiquetas de apariencia Material que ya tengan las notas seleccionadas.
 
 ## Actualizar tipos de nota
 
 En **Tools → Material Notes…**, seleccioná un tipo de nota y elegí **Upgrade**. Cuando haya varios tipos con actualizaciones pendientes, usá **Upgrade all…** debajo de la lista para actualizarlos juntos.
 
 **Upgrade CSS only** actualiza las hojas de estilo que tengan una actualización disponible. Elegí **Upgrade templates and CSS** para incorporar las nuevas funciones de Multiple Choice. Esta opción puede reemplazar HTML, JavaScript y CSS personalizados. Las dos opciones conservan el contenido y las etiquetas. Después de cerrar Material Notes, podés deshacer toda la actualización desde el menú **Editar** de Anki.
+
+En los tipos Custom, las actualizaciones renuevan el bloque de CSS de Material y conservan las plantillas y el resto de la hoja de estilos.
 
 ![Confirmación con las opciones de actualizar solo el CSS o actualizar todo](/screenshots/addon-upgrade.png)
 

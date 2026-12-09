@@ -13,7 +13,13 @@ Você também pode baixar o arquivo nas [versões do GitHub](https://github.com/
 
 ## Criar e configurar um tipo de nota
 
-Escolha **New… → Basic** para cartões de pergunta e resposta ou **New… → Multiple Choice** para cartões interativos. Configure entre 2 e 10 campos de opções e preencha apenas os necessários para cada pergunta, com um mínimo de dois.
+Escolha **+ → Basic** para cartões de pergunta e resposta ou **+ → Multiple Choice** para cartões interativos. Configure entre 2 e 10 campos de opções e preencha apenas os necessários para cada pergunta, com um mínimo de dois.
+
+Ao criar um tipo Basic, marque **Generate reverse card** para revisar cada nota nos dois sentidos. Preencha **Front** e **Back** uma vez para gerar dois cartões com o mesmo estilo Material.
+
+Para um tipo Material Basic existente com um único modelo de cartão, selecione-o e clique em **Add reverse card…**. A confirmação mostra quantos cartões serão gerados a partir das notas com conteúdo em **Back**. Os cartões existentes mantêm o progresso de estudo. Você pode desfazer a alteração no menu **Editar** do Anki.
+
+[Criar um tipo Basic reversível](/screenshots/addon-basic-reverse-create.png) · [Adicionar um cartão reverso a um tipo existente](/screenshots/addon-basic-reverse-add.png)
 
 Ao criar um tipo Basic, marque **Generate reverse card** para revisar cada nota nos dois sentidos. Preencha **Front** e **Back** uma vez para gerar dois cartões com o mesmo estilo Material.
 
@@ -47,17 +53,21 @@ As candidatas ao layout binário têm duas opções curtas e uma resposta corret
 
 ![Sugestões com botões por grupo e o layout padrão de cada tipo de nota](/screenshots/addon-suggest-layouts.png)
 
-## Converter notas Basic
+## Converter notas existentes
 
-No **Browse**, selecione notas de um único tipo com os campos `Front` e `Back` e escolha **Convert to Material Basic…**. Escolha um estilo e prossiga. O complemento cria ou reutiliza o tipo de destino e abre **Change Note Type** do Anki com esse tipo selecionado. Material Basic gera um único cartão. Para notas com cartão invertido, confira qual cartão e qual mapeamento de campos manter antes de confirmar.
+No **Browse**, selecione notas de um único tipo padrão e escolha **Convert to Material…**. Escolha um estilo e use **Preview cards…** para conferir a frente e o verso de cada cartão. Confira o mapeamento de campos e cartões em **Change Note Type** antes de confirmar. Os cartões mapeados para seus equivalentes mantêm o histórico de revisão.
 
-![Janela para converter três notas com cartão invertido para o estilo Blue Outlined](/screenshots/addon-convert-basic.png)
+Os tipos Basic padrão usam os modelos Material Basic, incluindo o cartão invertido quando houver. Os demais tipos padrão aparecem como **Custom** em **Tools → Material Notes…**. O Material adiciona um contêiner ao HTML existente e preserva os campos e o CSS original. Se a prévia mostrar algo que precisa de ajuste, edite o novo tipo em **Cards…** no Anki.
+
+Ative **Dynamic styles (advanced)** para aplicar a aparência escolhida por meio de etiquetas. Ao confirmar, elas substituem as etiquetas de aparência Material já presentes nas notas selecionadas.
 
 ## Atualizar tipos de nota
 
 Em **Tools → Material Notes…**, selecione um tipo de nota e clique em **Upgrade**. Quando houver vários tipos com atualizações pendentes, use **Upgrade all…** abaixo da lista para atualizá-los juntos.
 
 **Upgrade CSS only** atualiza as folhas de estilo que têm atualizações disponíveis. Escolha **Upgrade templates and CSS** para instalar os novos recursos de Multiple Choice. Essa opção pode substituir HTML, JavaScript e CSS personalizados. As duas opções preservam o conteúdo e as tags. Depois de fechar o Material Notes, você pode desfazer toda a atualização no menu **Editar** do Anki.
+
+Nos tipos Custom, as atualizações renovam o bloco de CSS do Material e preservam os modelos dos cartões e o restante da folha de estilo.
 
 ![Confirmação com as opções de atualizar apenas o CSS ou atualizar tudo](/screenshots/addon-upgrade.png)
 

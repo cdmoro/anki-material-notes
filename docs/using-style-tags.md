@@ -19,7 +19,7 @@ Style tags set a note’s color and finish. **Base** uses the palette as an acce
 
 ### With the add-on
 
-1. In Anki Desktop, open **Tools → Material Notes…** and select **New…** above the note type list.
+1. In Anki Desktop, open **Tools → Material Notes…** and select **+** above the note type list.
 2. Choose a template, then choose the palette, finish, and centering you want.
 3. Select **Dynamic styles (advanced)**. The add-on shows the style tag for the appearance you chose. Select **Copy tags**.
 4. Enter a name or leave it blank to use the suggestion, such as `Material (Basic - Tags)`, then select **Create**.
@@ -42,7 +42,7 @@ Changes to a note’s tags affect all cards made from that note, including forwa
 
 To restyle a selection in Anki Desktop, select the notes or cards in **Browse**, right-click, and choose **Apply Material style…**. The dialog shows how many selected notes support Material style tags and how many will be skipped.
 
-In Anki Desktop, open **Tools → Material Notes…** and choose **Apply style…** next to **New…**. In **Note type**, select a type that uses **Dynamic styles (advanced)**. Pick an appearance, then choose all notes of that type or only notes with cards in one deck. The dialog lists the current styles and the number of notes using each, with centering counted separately. Select **Apply style** to replace the style tags and keep other tags.
+In Anki Desktop, open **Tools → Material Notes…** and choose **Apply style…** below the note type list. In **Note type**, select a type that uses **Dynamic styles (advanced)**. Pick an appearance, then choose all notes of that type or only notes with cards in one deck. The dialog lists the current styles and the number of notes using each, with centering counted separately. Select **Apply style** to replace the style tags and keep other tags.
 
 For a predictable result, use **one palette-and-finish style tag per note**. More than one style tag can combine effects; the order of tags in Anki does not decide which one wins. You can add the optional `note-centered` tag alongside a style tag.
 
