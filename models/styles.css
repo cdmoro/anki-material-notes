@@ -1,4 +1,4 @@
-/* Material Multiple Choice Cards · Carlos Bonadeo · 0.8.0
+/* Material Multiple Choice Cards · Carlos Bonadeo · 0.8.1
  * https://github.com/cdmoro/anki-material-notes
  * Generated from src/styles/ by make build-css.
  */
@@ -879,6 +879,7 @@ body.card {
   text-wrap: balance;
 }
 
+.note .info-banner,
 .note .question-explanation {
   box-sizing: border-box;
   padding: 1rem;
@@ -887,10 +888,12 @@ body.card {
   background: color-mix(in srgb, var(--hr-color) 25%, transparent);
 }
 
+.note .info-banner > :first-child,
 .note .question-explanation > :first-child {
   margin-block-start: 0;
 }
 
+.note .info-banner > :last-child,
 .note .question-explanation > :last-child {
   margin-block-end: 0;
 }
@@ -1424,12 +1427,12 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   text-align: center;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-explanation,
+.note:is(.note-anki, .Material\:\:note-anki) :is(.info-banner, .question-explanation),
 .note:is(.note-anki, .Material\:\:note-anki) .question-options ol:is(.mc-labeled, .mc2-labeled, .mc-two-columns, .mc2-two-columns) > [data-choice] {
   border-radius: 2px;
 }
 
-.note:is(.note-anki, .Material\:\:note-anki) .question-explanation {
+.note:is(.note-anki, .Material\:\:note-anki) :is(.info-banner, .question-explanation) {
   border-color: transparent;
   background: color-mix(in srgb, var(--hr-color) 50%, transparent);
 }

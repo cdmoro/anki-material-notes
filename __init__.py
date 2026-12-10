@@ -9,7 +9,7 @@ from html import escape, unescape
 from pathlib import Path
 from typing import NamedTuple
 
-from anki.consts import MODEL_STD
+from anki.consts import MODEL_CLOZE, MODEL_STD
 from anki.errors import AnkiError, NotFoundError
 from anki.models import StockNotetypeKind
 from anki.utils import ids2str
@@ -34,8 +34,10 @@ from aqt.qt import (
     QMessageBox,
     QPalette,
     QPushButton,
+    QRadioButton,
     QScrollArea,
     QSettings,
+    QSizePolicy,
     QSpinBox,
     QSplitter,
     QStyle,
@@ -47,6 +49,7 @@ from aqt.qt import (
     QTreeWidgetItem,
     Qt,
     QVBoxLayout,
+    QWebEngineView,
     QWidget,
 )
 from aqt.sound import play_clicked_audio
@@ -384,21 +387,21 @@ for style_class, (palette, finish) in STYLE_TAG_APPEARANCES.items():
     STYLE_TAG_LABELS.setdefault(style_class, STYLE_TAG_LABELS[canonical])
 
 
-def shared_note_appearance(notes):
-    appearances = set()
-    for note in notes:
-        classes = {tag.removeprefix("Material::") for tag in note.tags}
-        styles = {STYLE_TAG_APPEARANCES[tag] for tag in classes & STYLE_TAG_APPEARANCES.keys()}
-        if len(styles) > 1:
-            return None
-        palette, finish = next(iter(styles), ("base", "base"))
-        appearances.add((palette, finish, "note-centered" in classes))
-        if len(appearances) > 1:
-            return None
-    if appearances:
-        palette, finish, centered = appearances.pop()
-        return {"palette": palette, "finish": finish, "centered": centered}
-    return None
+def note_style_classes(tags):
+    return {tag.removeprefix("Material::") for tag in tags} & STYLE_TAG_LABELS.keys()
+
+
+def note_style_appearances(classes):
+    return {STYLE_TAG_APPEARANCES[name] for name in classes & STYLE_TAG_APPEARANCES.keys()}
+
+
+def suggested_replacement_appearance(classes):
+    styles = note_style_appearances(classes)
+    if len(styles) > 1:
+        # A single explicit finish is a useful starting point when base styles also exist.
+        styles = {style for style in styles if style[1] != "base"}
+    palette, finish = next(iter(styles)) if len(styles) == 1 else ("base", "base")
+    return {"palette": palette, "finish": finish, "centered": "note-centered" in classes}
 
 
 def replace_style_tags(tags, palette, finish, centered=False):
@@ -857,6 +860,11 @@ def updated_custom_stylesheet(model, latest_css):
     else:
         before, _, after = parts
 
+    if model.get("mfc_custom_layout") == "fields":
+        if model["type"] == MODEL_CLOZE:
+            latest_css += "\n.note .cloze { font-weight: bold; text-decoration: underline; }"
+        return f"{before}{CUSTOM_CSS_START}\n{latest_css}\n{CUSTOM_CSS_END}{after}"
+
     # Give the current rules precedence over an older standalone Material sheet.
     generated_header = "Generated from src/styles/ by make build-css."
     old_wrappers = any(
@@ -902,7 +910,7 @@ def multiple_choice_templates_match(installed, latest):
 
 def prepare_note_type_upgrade(model, css, *, css_only=False):
     kind = note_type_kind(model)
-    if kind == CUSTOM_KIND and model["type"] == MODEL_STD:
+    if kind == CUSTOM_KIND and model["type"] in (MODEL_STD, MODEL_CLOZE):
         latest = updated_custom_stylesheet(model, css)
         if model["css"] == latest:
             return "up to date", None, False
@@ -1101,18 +1109,19 @@ def edit_note_type_settings(
     limit_selections=False, show_selection_count=False, confirm_remove_options=None,
 ):
     kind = note_type_kind(model)
-    if kind == CUSTOM_KIND and model["type"] == MODEL_STD:
+    if kind == CUSTOM_KIND and model["type"] in (MODEL_STD, MODEL_CLOZE):
         updated = deepcopy(model)
         current_style = model["mfc_style_application"]
         current_appearance = normalize_appearance(model.get("mfc_appearance"))
         appearance = normalize_appearance(appearance)
+        fields_layout = model.get("mfc_custom_layout") == "fields"
         for template in updated["tmpls"]:
             for field, side in TEMPLATE_SIDES:
                 if not template.get(field):
                     continue
-                current = custom_template_opening(side, current_appearance, current_style)
-                opening = custom_template_opening(side, appearance, style_application)
-                if not template[field].startswith(current):
+                current = custom_template_opening(side, current_appearance, current_style, fields_layout)
+                opening = custom_template_opening(side, appearance, style_application, fields_layout)
+                if not fields_layout and not template[field].startswith(current):
                     current = current.replace('<div class="', '<div class="note ', 1)
                     opening = opening.replace('<div class="', '<div class="note ', 1)
                 if not template[field].startswith(current):
@@ -1222,10 +1231,105 @@ def edit_note_type_settings(
     return "updated"
 
 
+class AppearancePreview(QWebEngineView):
+    def __init__(self):
+        super().__init__()
+        self.stylesheet = read_model_file(MODEL_DIR / "styles.css")
+        self.setFixedHeight(92)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
+        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.setAccessibleName("Card appearance preview")
+
+    def render_sample(self, classes, kind, night_mode):
+        body_class = "card nightMode" if night_mode else "card"
+        style_classes = " ".join(classes)
+        is_multiple_choice = kind in (MULTIPLE_CHOICE_KIND, "multiple-choice-legacy")
+        self.setFixedHeight(128 if is_multiple_choice else 92)
+        surround = self.palette().color(QPalette.ColorRole.Window).name()
+        if is_multiple_choice:
+            options = "".join(
+                f'<li data-choice="{letter}"><label><input type="radio" {checked}>'
+                f'<span>Option {letter}</span></label></li>'
+                for letter, checked in (("A", "checked"), ("B", ""))
+            )
+            sample = f"""
+                <div class="note front question-card {style_classes}">
+                    <div class="body question front-content">Front</div>
+                    <div class="body question-options"><ol class="mc-labeled mc-no-labels">{options}</ol></div>
+                </div>
+            """
+        else:
+            sample = f"""
+                <div class="note back {style_classes}">
+                    <div class="note front {style_classes}"><div class="body">Front</div></div>
+                    <hr id="answer">
+                    <div class="body">Back</div>
+                </div>
+            """
+        self.setHtml(f"""<!doctype html>
+            <html lang="en"><head><meta charset="utf-8">
+            <style>{self.stylesheet}
+                html {{ overflow: hidden; background: {surround}; }}
+                body.preview-stage {{
+                    --note-padding: 5px;
+                    --note-font-size: 13px;
+                    --front-font-size: 14px;
+                    --note-width: 360px;
+                    --border-radius: 8px;
+                    box-sizing: border-box;
+                    display: grid;
+                    grid-template-columns: minmax(0, 1fr);
+                    align-content: center;
+                    min-height: 100vh;
+                    margin: 0;
+                    padding: 8px 12px;
+                    border: 1px solid var(--divider);
+                    border-radius: 8px;
+                    background: color-mix(in srgb, var(--surface) 65%, var(--background));
+                }}
+                .preview-stage > .note {{ width: 100%; }}
+                .preview-stage .note .body {{ line-height: 1.25; }}
+                .preview-stage .note.front.question-card > .body {{
+                    padding-block: 5px;
+                }}
+                .preview-stage .note .question-options ol.mc-labeled {{
+                    --mc-row-padding-block: 2px;
+                    --mc-input-size: 12px;
+                }}
+                .preview-stage .note .question-options ol.mc-labeled > li {{
+                    margin: 0;
+                }}
+                .preview-stage .note .question-options ol.mc-labeled > li + li {{
+                    margin-top: 4px;
+                }}
+                .preview-stage .note .question-options ol.mc-labeled > li > label {{
+                    align-items: center;
+                    min-height: 24px;
+                    padding: 3px 8px;
+                }}
+                .preview-stage .note .question-options ol.mc-labeled > li input {{
+                    inline-size: 12px;
+                    block-size: 12px;
+                    inset-block-start: auto;
+                    margin-block-start: 0;
+                    transform: none;
+                }}
+            </style></head><body class="{body_class} preview-stage">{sample}</body></html>
+        """)
+
+
 class AppearanceControls(QGroupBox):
-    def __init__(self, style_application="fixed", appearance=None, *, allow_anki=True, tag_help_text=None):
+    def __init__(
+        self, style_application="fixed", appearance=None, *, kind="basic",
+        allow_anki=True, tag_help_text=None,
+    ):
         super().__init__("Appearance")
         self.tag_help_text = tag_help_text
+        self.preview_kind = kind
+        self.current_preview_classes = None
+        self.preview_title = "Preview after applying" if style_application is None else "Preview"
         appearance = normalize_appearance(appearance)
         self.style_application = QCheckBox("Dynamic styles (advanced)")
         self.style_application.setChecked(style_application == "tags")
@@ -1255,12 +1359,27 @@ class AppearanceControls(QGroupBox):
         self.centered = QCheckBox("Center card content")
         self.centered.setChecked(bool(appearance.get("centered", False)))
 
-        appearance_layout = QFormLayout(self)
-        appearance_layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-        appearance_layout.addRow("Palette", self.palette)
-        appearance_layout.addRow("Finish", self.finish)
-        appearance_layout.addRow("", self.centered)
-        appearance_layout.addRow(self.style_application)
+        appearance_layout = QVBoxLayout(self)
+        fields = QFormLayout()
+        fields.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
+        fields.addRow("Palette", self.palette)
+        fields.addRow("Finish", self.finish)
+        fields.addRow("", self.centered)
+        appearance_layout.addLayout(fields)
+        light_preview = QRadioButton("Light")
+        self.dark_preview = QRadioButton("Dark")
+        self.dark_preview.setChecked(theme_manager.night_mode)
+        light_preview.setChecked(not theme_manager.night_mode)
+        preview_modes = QHBoxLayout()
+        self.preview_label = QLabel(self.preview_title)
+        preview_modes.addWidget(self.preview_label)
+        preview_modes.addStretch()
+        preview_modes.addWidget(light_preview)
+        preview_modes.addWidget(self.dark_preview)
+        self.preview = AppearancePreview()
+        appearance_layout.addLayout(preview_modes)
+        appearance_layout.addWidget(self.preview)
+        appearance_layout.addWidget(self.style_application)
 
         self.tag_controls = QWidget()
         tag_layout = QVBoxLayout(self.tag_controls)
@@ -1285,14 +1404,15 @@ class AppearanceControls(QGroupBox):
         guide.setOpenExternalLinks(True)
         guide.setTextInteractionFlags(Qt.TextInteractionFlag.TextBrowserInteraction)
         tag_layout.addWidget(guide)
-        appearance_layout.addRow(self.tag_controls)
+        appearance_layout.addWidget(self.tag_controls)
 
-        self.style_application.toggled.connect(self.update_style_application)
+        self.style_application.toggled.connect(self.tag_controls.setVisible)
         self.palette.currentIndexChanged.connect(lambda: self.update_finishes())
         self.finish.currentIndexChanged.connect(self.update_appearance_preview)
         self.centered.toggled.connect(self.update_appearance_preview)
+        self.dark_preview.toggled.connect(self.render_preview)
+        self.tag_controls.setVisible(self.style_application.isChecked())
         self.update_finishes(appearance.get("finish", "base"))
-        self.update_style_application()
 
     def update_finishes(self, selected=None):
         selected = selected or self.finish.currentData()
@@ -1304,10 +1424,6 @@ class AppearanceControls(QGroupBox):
         self.finish.setCurrentIndex(max(0, self.finish.findData(selected)))
         self.finish.blockSignals(signals_blocked)
         self.centered.setVisible(palette != "anki")
-        self.update_appearance_preview()
-
-    def update_style_application(self):
-        self.tag_controls.setVisible(self.style_application.isChecked())
         self.update_appearance_preview()
 
     def style_application_value(self):
@@ -1324,7 +1440,32 @@ class AppearanceControls(QGroupBox):
             "centered": palette != "anki" and self.centered.isChecked(),
         }
 
+    def set_preview_kind(self, kind):
+        if kind != self.preview_kind:
+            self.preview_kind = kind
+            self.render_preview()
+
+    def show_current_appearance(self, classes, appearance):
+        palette_index = self.palette.findData(appearance["palette"])
+        if not self.palette.model().item(palette_index).isEnabled():
+            palette_index = self.palette.findData("base")
+        self.palette.setCurrentIndex(palette_index)
+        self.centered.setChecked(appearance["centered"])
+        self.update_finishes(appearance["finish"])
+        self.current_preview_classes = sorted(classes)
+        self.preview_label.setText("Current preview")
+        self.render_preview()
+
+    def render_preview(self):
+        classes = self.current_preview_classes
+        if classes is None:
+            classes = appearance_classes(**self.selected_appearance())
+        self.preview.render_sample(classes, self.preview_kind, self.dark_preview.isChecked())
+
     def update_appearance_preview(self):
+        self.current_preview_classes = None
+        self.preview_label.setText(self.preview_title)
+        self.render_preview()
         classes = appearance_classes(**self.selected_appearance())
         tags = " ".join(f"Material::{name}" for name in classes)
         self.tag_help.setText(self.tag_help_text or (
@@ -1424,7 +1565,7 @@ class CreateNoteTypeDialog(QDialog):
         layout.setContentsMargins(18, 18, 18, 18)
         layout.setSpacing(12)
         layout.addWidget(template_group)
-        self.appearance = AppearanceControls()
+        self.appearance = AppearanceControls(kind=self.kind.currentData())
         self.multiple_choice_controls = multiple_choice_defaults_group(self)
         self.tabs = QTabWidget()
         for group in (self.appearance, self.multiple_choice_controls):
@@ -1457,6 +1598,7 @@ class CreateNoteTypeDialog(QDialog):
         kind = self.kind.currentData()
         preset = NOTE_TYPES[kind]
         is_multiple_choice = kind == MULTIPLE_CHOICE_KIND
+        self.appearance.set_preview_kind(kind)
         self.update_suggested_name()
         self.description.setText(preset["description"])
         self.option_count_label.setVisible(is_multiple_choice)
@@ -1620,6 +1762,7 @@ class EditNoteTypeDialog(QDialog):
         layout.addWidget(note_group)
         self.appearance = AppearanceControls(
             model.get("mfc_style_application", "legacy"), model.get("mfc_appearance"),
+            kind=kind,
             allow_anki=kind == MULTIPLE_CHOICE_KIND or kind == "multiple-choice-legacy",
         )
         self.multiple_choice_controls = multiple_choice_defaults_group(self)
@@ -1696,6 +1839,7 @@ class BulkStyleDialog(QDialog):
         super().__init__(parent)
         self.collection = collection
         self.selection = selection
+        self.scope_initialized = False
         self.setWindowTitle("Apply style to existing notes")
         self.setMinimumWidth(420)
 
@@ -1705,8 +1849,9 @@ class BulkStyleDialog(QDialog):
             self.note_type.addItem(model["name"], model["id"])
         self.note_type.setCurrentIndex(max(0, self.note_type.findData(initial_model_id)))
         model = self.models_by_id[self.note_type.currentData()]
-        initial_appearance = model.get("mfc_appearance") if selection is None else shared_note_appearance(selection)
-        self.appearance = AppearanceControls(None, initial_appearance)
+        sample_model = self.models_by_id[selection[0].mid] if selection else model
+        self.appearance = AppearanceControls(None, kind=note_type_kind(sample_model))
+        self.appearance.setTitle("Style to apply")
         self.scope = QComboBox()
         self.scope.setPlaceholderText("Choose a deck or all notes")
 
@@ -1734,6 +1879,9 @@ class BulkStyleDialog(QDialog):
         self.current_styles.setAccessibleName("Current styles by note count")
         self.current_styles.setSelectionMode(QListWidget.SelectionMode.NoSelection)
         form.addRow("Current styles", self.current_styles)
+        self.style_conflicts = QLabel()
+        self.style_conflicts.setWordWrap(True)
+        form.addRow(self.style_conflicts)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         self.apply_button = buttons.addButton("Apply style", QDialogButtonBox.ButtonRole.AcceptRole)
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setDefault(True)
@@ -1759,13 +1907,14 @@ class BulkStyleDialog(QDialog):
         palette = self.appearance.palette
         anki_index = palette.findData("anki")
         allow_anki = all(note_type_kind(model) != "basic" for model in note_types)
-        if not allow_anki and palette.currentIndex() == anki_index:
+        if not allow_anki and palette.currentIndex() == anki_index and self.appearance.current_preview_classes is None:
             palette.setCurrentIndex(palette.findData("base"))
         palette.model().item(anki_index).setEnabled(allow_anki)
 
     def update_note_type(self):
         model_id = self.note_type.currentData()
-        self.update_palette_availability([self.models_by_id[model_id]])
+        model = self.models_by_id[model_id]
+        self.update_palette_availability([model])
 
         previous_deck_id = self.scope.currentData()
         use_all_notes = self.scope.count() == 0 or (self.scope.currentIndex() == 0)
@@ -1794,15 +1943,27 @@ class BulkStyleDialog(QDialog):
 
     def update_scope(self):
         note_ids = self.selected_note_ids()
+        preview_current_style = not self.scope_initialized or self.appearance.current_preview_classes is not None
+        self.scope_initialized = True
+        if self.selection is None:
+            model = self.models_by_id[self.note_type.currentData()]
+            self.appearance.set_preview_kind(note_type_kind(model))
+        if preview_current_style:
+            sample_id = next(iter(note_ids), None) if self.selection is not None else min(note_ids, default=None)
+            classes = note_style_classes(self.note_tags.get(sample_id, "").split())
+            self.appearance.show_current_appearance(classes, suggested_replacement_appearance(classes))
         self.note_count.setText(str(len(note_ids)))
         self.apply_button.setEnabled(bool(note_ids))
 
         centered_label = STYLE_TAG_LABELS["note-centered"]
         counts = Counter()
+        conflicting_notes = 0
         for note_id in note_ids:
-            classes = {tag.removeprefix("Material::") for tag in self.note_tags[note_id].split()}
-            styles = {STYLE_TAG_LABELS[style_class] for style_class in classes & STYLE_TAG_LABELS.keys()}
-            if not styles - {centered_label}:
+            classes = note_style_classes(self.note_tags[note_id].split())
+            styles = {STYLE_TAG_LABELS[style_class] for style_class in classes}
+            palette_styles = styles - {centered_label}
+            conflicting_notes += len(palette_styles) > 1
+            if not palette_styles:
                 styles.add("Default · Base")
             counts.update(styles)
 
@@ -1816,6 +1977,12 @@ class BulkStyleDialog(QDialog):
         self.current_styles.setFixedHeight(
             visible_rows * self.current_styles.sizeHintForRow(0) + 2 * self.current_styles.frameWidth()
         )
+        if conflicting_notes:
+            subject = "1 note has" if conflicting_notes == 1 else f"{conflicting_notes} notes have"
+            self.style_conflicts.setText(
+                f"{subject} conflicting style tags. Apply a style to replace them with one appearance."
+            )
+        self.style_conflicts.setVisible(bool(conflicting_notes))
 
     def notes_with_updated_style(self):
         appearance = self.appearance.selected_appearance()
@@ -2193,6 +2360,8 @@ class NoteTypesDialog(QDialog):
             if appearance.get("centered"):
                 style += " · centered"
         template = "Custom" if kind == CUSTOM_KIND else escape(NOTE_TYPES[kind]["label"])
+        if model["type"] == MODEL_CLOZE:
+            template = "Cloze"
         if not model.get("mfc_managed_by_addon"):
             template += " (legacy)"
         appearance_lines = [f"Style: {style}"]
@@ -2784,14 +2953,14 @@ def edit_browser_multiple_choice_settings(browser, notes, skipped):
 
 def can_convert_to_material(model):
     return (
-        ChangeNotetypeDialog is not None and model["type"] == MODEL_STD
+        ChangeNotetypeDialog is not None and model["type"] in (MODEL_STD, MODEL_CLOZE)
         and not model.get("mfc_managed_by_addon") and not supports_multiple_choice_tags(model)
     )
 
 
 def stock_basic_template_count(collection, source):
     count = len(source["tmpls"])
-    if count not in (1, 2) or [field["name"] for field in source["flds"]] != ["Front", "Back"]:
+    if source["type"] != MODEL_STD or count not in (1, 2) or [field["name"] for field in source["flds"]] != ["Front", "Back"]:
         return 0
     stock_kind = StockNotetypeKind.KIND_BASIC if count == 1 else StockNotetypeKind.KIND_BASIC_AND_REVERSED
     stock = json.loads(collection._backend.get_stock_notetype_legacy(stock_kind))
@@ -2825,9 +2994,45 @@ def material_basic_destination(models, appearance, count, css, style_application
     return create_note_type(models, "basic", name, appearance, style_application, generate_reverse=count == 2)
 
 
-def custom_template_opening(side, appearance, style_application):
+def custom_template_opening(side, appearance, style_application, fields_layout=False):
     classes = template_style_classes(appearance, style_application)
+    if fields_layout:
+        return f'<div class="note {side}{classes}">'
     return f'<div class="{side} mfc-custom{classes}"><div class="body">'
+
+
+def template_field_blocks(html, fields):
+    # Only field expressions in the visible template body become rows.
+    body = re.sub(
+        r"<!--.*?-->|<(script|style|template)\b[^>]*>.*?</\1\s*>|</?[a-z][^>]*>",
+        "", html, flags=re.IGNORECASE | re.DOTALL,
+    )
+    sections = []
+    blocks = {}
+    for match in re.finditer(r"\{\{\s*([^{}]+?)\s*\}\}", body):
+        expression = match[1]
+        if expression.startswith(("#", "^")):
+            sections.append((expression[0], expression[1:].strip()))
+        elif expression.startswith("/"):
+            if sections and sections[-1][1] == expression[1:].strip():
+                sections.pop()
+        elif expression.rsplit(":", 1)[-1].strip() in fields:
+            blocks.setdefault((expression, tuple(sections)), None)
+    return blocks
+
+
+def material_field_template(html, fields, basic, side):
+    rows = []
+    for (expression, sections) in template_field_blocks(html, fields):
+        content = "<div>{{" + expression + "}}</div>"
+        for operator, field in reversed(sections):
+            content = "{{" + operator + field + "}}" + content + "{{/" + field + "}}"
+        rows.append(content)
+
+    field_rows = "\n        " + "\n        ".join(rows) + "\n    " if rows else ""
+    if side == "front":
+        return basic["qfmt"].replace("{{Front}}", field_rows) if rows else ""
+    return basic["afmt"].replace("{{Back}}", field_rows)
 
 
 def styled_custom_model(models, source, appearance, css, style_application="fixed"):
@@ -2839,17 +3044,28 @@ def styled_custom_model(models, source, appearance, css, style_application="fixe
     model["mfc_style_application"] = style_application
     model["mfc_appearance"] = appearance
     model["mfc_custom_source_id"] = source["id"]
+    model["mfc_custom_layout"] = "fields"
+    fields = {field["name"] for field in model["flds"]}
+    basic = template_content(NOTE_TYPES["basic"], appearance, style_application)
+    if model["type"] == MODEL_CLOZE:
+        # Cloze renders the same field with its deletion revealed on the answer.
+        basic["afmt"] = basic["afmt"].replace('    {{FrontSide}}\n    <hr id="answer">\n', "")
     for template in model["tmpls"]:
         for field, side in TEMPLATE_SIDES:
             if template.get(field):
-                opening = custom_template_opening(side, appearance, style_application)
-                template[field] = f"{opening}{template[field]}</div></div>"
+                template[field] = material_field_template(template[field], fields, basic, side)
+        if not template["qfmt"]:
+            raise ValueError(f'No visible fields were detected on the front of "{template["name"]}". '
+                             "Add the fields in Anki’s Cards editor before converting.")
+        if not template["afmt"]:
+            template["afmt"] = basic["afmt"].replace("{{Back}}", "")
+    model["css"] = ""
     model["css"] = updated_custom_stylesheet(model, css)
     return model
 
 
 def material_custom_destination(models, model):
-    keys = ("flds", "tmpls", "css", "sortf", "did", "latexPre", "latexPost", "latexsvg")
+    keys = ("type", "flds", "tmpls", "css", "sortf", "did", "latexPre", "latexPost", "latexsvg")
     for current in managed_note_types(models):
         if (
             note_type_kind(current) == CUSTOM_KIND
@@ -2870,6 +3086,7 @@ def material_custom_destination(models, model):
 class MaterialConversionPreview(QDialog):
     def __init__(self, parent, browser, note_ids, model, initial_tag_appearance=None):
         super().__init__(parent)
+        self.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.browser = browser
         self.note_ids = note_ids
         self.model = model
@@ -2879,21 +3096,28 @@ class MaterialConversionPreview(QDialog):
         self.setWindowTitle("Material card preview")
         self.resize(680, 480)
         self.template = QComboBox()
-        for template in model["tmpls"]:
-            self.template.addItem(template["name"])
+        if model["type"] == MODEL_CLOZE:
+            ordinals = browser.col.db.list(
+                f"SELECT DISTINCT ord FROM cards WHERE nid IN {ids2str(note_ids)} ORDER BY ord"
+            )
+            for ordinal in ordinals:
+                self.template.addItem(f"c{ordinal + 1}", ordinal)
+        else:
+            for ordinal, template in enumerate(model["tmpls"]):
+                self.template.addItem(template["name"], ordinal)
         self.side = QComboBox()
         self.side.addItems(["Front", "Back"])
         controls = QFormLayout()
-        controls.addRow("Card template", self.template)
+        controls.addRow("Cloze deletion" if model["type"] == MODEL_CLOZE else "Card template", self.template)
         controls.addRow("Side", self.side)
         self.web = AnkiWebView(self, kind=AnkiWebViewKind.PREVIEWER)
-        self.web.set_bridge_command(self.on_card_command, self)
         self.web.stdHtml(
             browser.mw.reviewer.revHtml(),
             css=["css/reviewer.css"],
             js=["js/mathjax.js", "js/vendor/mathjax/tex-chtml-full.js", "js/reviewer.js"],
             context=browser.mw.reviewer,
         )
+        self.web.set_bridge_command(self.on_card_command, self)
         self.finished.connect(self.web.cleanup)
         close = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         close.rejected.connect(self.reject)
@@ -2910,7 +3134,9 @@ class MaterialConversionPreview(QDialog):
             play_clicked_audio(command, self.card)
 
     def render_card(self):
-        ordinal = self.template.currentIndex()
+        ordinal = self.template.currentData()
+        if ordinal is None:
+            return
         if ordinal not in self.samples:
             # Prefer a selected note that actually generates this card.
             sample = self.browser.col.db.scalar(
@@ -2942,6 +3168,7 @@ class ConvertMaterialDialog(QDialog):
         self.basic_count = basic_count
         self.css = css
         self.setWindowTitle("Convert to Material")
+        self.setMinimumWidth(360)
         self.appearance = AppearanceControls(
             allow_anki=False,
             tag_help_text="The chosen style replaces existing Material style tags on the converted notes.",
@@ -2953,6 +3180,8 @@ class ConvertMaterialDialog(QDialog):
         form.addRow("Source note type", name)
         form.addRow("Notes in scope", QLabel(str(len(note_ids))))
         template = {0: "Custom", 1: "Basic", 2: "Basic + Reverse"}[basic_count]
+        if source["type"] == MODEL_CLOZE:
+            template = "Cloze"
         form.addRow("Material template", QLabel(template))
 
         hint = QLabel(
@@ -2974,14 +3203,24 @@ class ConvertMaterialDialog(QDialog):
         layout.addWidget(self.appearance)
         if not basic_count:
             warning = QLabel(
-                "Material adds a wrapper around your original templates and keeps your CSS. "
-                "Custom layouts or styles may need manual adjustments in Anki’s Cards editor. "
-                "Preview both sides before converting."
+                ("Cloze deletions continue to generate cards by group. " if source["type"] == MODEL_CLOZE else "")
+                + "Material uses the fields from each side in their original order. "
+                "Recreate any custom layout or styling in Anki’s Cards editor."
             )
             warning.setWordWrap(True)
             layout.addWidget(warning)
+            guide = QLabel(f'<a href="{DOCUMENTATION_URL}card-styling">Material styles and classes ↗</a>')
+            guide.setOpenExternalLinks(True)
+            layout.addWidget(guide)
         layout.addWidget(hint)
         layout.addWidget(buttons)
+        self.appearance.style_application.toggled.connect(self.fit_content)
+
+    def fit_content(self):
+        layout = self.layout()
+        layout.activate()
+        width = self.width()
+        self.resize(width, layout.totalHeightForWidth(width))
 
     def preview(self):
         appearance = self.appearance.selected_appearance()
@@ -2996,11 +3235,12 @@ class ConvertMaterialDialog(QDialog):
                     model["tmpls"][1].update(reverse_basic_template(forward))
             else:
                 model = styled_custom_model(self.browser.col.models, self.source, appearance, self.css, style_application)
-            MaterialConversionPreview(
+            dialog = MaterialConversionPreview(
                 self, self.browser, self.note_ids, model,
                 initial_tag_appearance=appearance if style_application == "tags" else None,
-            ).exec()
-        except (AnkiError, OSError) as error:
+            )
+            dialog.open()
+        except (AnkiError, OSError, ValueError) as error:
             showInfo(str(error), parent=self, textFormat="plain")
 
 
@@ -3051,27 +3291,38 @@ def convert_browser_notes_to_material(browser, note_ids, source):
         css = read_model_file(MODEL_DIR / "styles.css")
         basic_count = stock_basic_template_count(browser.col, source)
         dialog = ConvertMaterialDialog(browser, source, note_ids, basic_count, css)
-        if not dialog.exec():
-            return
-        appearance = dialog.appearance.selected_appearance()
-        style_application = dialog.appearance.style_application_value()
-        models = browser.col.models
-        if basic_count:
-            destination = material_basic_destination(models, appearance, basic_count, css, style_application)
-        else:
-            model = styled_custom_model(models, source, appearance, css, style_application)
-            destination = material_custom_destination(models, model)
     except (AnkiError, OSError) as error:
         showInfo(str(error), parent=browser, textFormat="plain")
         return
+    dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+    dialog.accepted.connect(lambda: finish_material_conversion(dialog))
+    dialog.open()
+
+
+def finish_material_conversion(dialog):
+    browser = dialog.browser
+    appearance = dialog.appearance.selected_appearance()
+    style_application = dialog.appearance.style_application_value()
+    try:
+        models = browser.col.models
+        if dialog.basic_count:
+            destination = material_basic_destination(
+                models, appearance, dialog.basic_count, dialog.css, style_application,
+            )
+        else:
+            model = styled_custom_model(models, dialog.source, appearance, dialog.css, style_application)
+            destination = material_custom_destination(models, model)
+    except (AnkiError, OSError, ValueError) as error:
+        showInfo(str(error), parent=browser, textFormat="plain")
+        return
     open_material_conversion(
-        browser, note_ids, source, destination,
+        browser, dialog.note_ids, dialog.source, destination,
         initial_tag_appearance=appearance if style_application == "tags" else None,
     )
 
 
 def add_browser_material_actions(browser, menu):
-    note_ids = set(browser.selected_notes())
+    note_ids = list(dict.fromkeys(browser.selected_notes()))
     style_notes = []
     choice_notes = []
     compatibility = {}
@@ -3117,7 +3368,8 @@ def add_browser_material_actions(browser, menu):
         action = menu.addAction("Convert to Material…")
         action.triggered.connect(
             lambda: browser.editor.call_after_note_saved(
-                lambda: convert_browser_notes_to_material(browser, sorted(note_ids), source)
+                # Return from the editor's JavaScript callback before creating either web view.
+                lambda: QTimer.singleShot(0, lambda: convert_browser_notes_to_material(browser, note_ids, source))
             )
         )
 

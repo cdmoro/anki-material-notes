@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1
+
+### Anki Desktop add-on
+
+- **Convert to Material…** supports Cloze notes. Preview individual deletion groups before converting and keep existing cards by mapping them in Anki’s Change Note Type dialog.
+- Custom standard note types are converted to Material Basic layouts using the fields from each side in template order. Recreate any custom layout, CSS, or JavaScript in Anki’s Cards editor.
+- Appearance dialogs include a live card preview with light and dark modes. **Apply style…** previews the current appearance on open and counts notes with conflicting style tags.
+
 ## 0.8.0
 
 ### Anki Desktop add-on

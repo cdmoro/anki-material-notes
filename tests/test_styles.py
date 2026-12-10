@@ -1,4 +1,5 @@
 import ast
+import json
 import re
 import runpy
 import unittest
@@ -159,7 +160,10 @@ class StyleCatalogTests(unittest.TestCase):
 class AnkiStyleTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.addon = runpy.run_path(str(ROOT / "__init__.py"))
+        # Exercise Qt controls and generated HTML without starting a browser process.
+        with patch("aqt.qt.QWebEngineView", QWidget):
+            cls.addon = runpy.run_path(str(ROOT / "__init__.py"))
+        cls.preview_html = cls.enterClassContext(patch.object(cls.addon["AppearancePreview"], "setHtml", create=True))
 
     def setUp(self):
         directory = TemporaryDirectory()
@@ -602,6 +606,10 @@ class AnkiStyleTests(unittest.TestCase):
         appearance = dialog.appearance
         dialog.show()
         app.processEvents()
+        self.assertIn('class="note front question-card ', self.preview_html.call_args.args[0])
+        self.assertIn('data-choice="B"', self.preview_html.call_args.args[0])
+        self.assertIn("<span>Option B</span>", self.preview_html.call_args.args[0])
+        self.assertEqual(appearance.dark_preview.isChecked(), self.addon["theme_manager"].night_mode)
         self.assertTrue(dialog.option_count_label.isVisible())
         self.assertTrue(dialog.tabs.isTabVisible(1))
         self.assertFalse(dialog.generate_reverse.isVisible())
@@ -620,12 +628,16 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(dialog.name.placeholderText(), "Material (Basic - Default Base)")
         self.assertFalse(appearance.tag_controls.isVisible())
         self.assertEqual(appearance.style_tags.text(), "")
+        self.assertIn('class="note back "', self.preview_html.call_args.args[0])
+        appearance.dark_preview.setChecked(True)
+        self.assertIn('class="card nightMode preview-stage"', self.preview_html.call_args.args[0])
         appearance.palette.setCurrentIndex(appearance.palette.findData("inverted"))
         self.assertEqual(dialog.name.placeholderText(), "Material (Basic - Inverted Base)")
         self.assertEqual(appearance.finish.count(), 4)
         appearance.finish.setCurrentIndex(appearance.finish.findData("ribbon"))
         self.assertEqual(dialog.name.placeholderText(), "Material (Basic - Inverted Ribbon)")
         appearance.centered.setChecked(True)
+        self.assertIn("note-inverted-ribbon note-centered", self.preview_html.call_args.args[0])
         app.processEvents()
         fixed_size = dialog.size()
         fixed_palette_position = appearance.palette.pos()
@@ -800,12 +812,12 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertFalse(appearance.tag_controls.isVisible())
         self.assertEqual(appearance.palette.currentData(), "blue")
         self.assertEqual(appearance.finish.currentData(), "filled")
-        size = dialog.size()
+        width = dialog.width()
         palette_position = appearance.palette.pos()
 
         appearance.style_application.setChecked(True)
         app.processEvents()
-        self.assertEqual(dialog.size(), size)
+        self.assertEqual(dialog.width(), width)
         self.assertEqual(appearance.palette.pos(), palette_position)
         self.assertTrue(all(control.isVisible() for control in (
             appearance.palette, appearance.finish, appearance.centered,
@@ -847,6 +859,48 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertTrue(supports_tags(mixed))
         self.assertTrue(supports_tags(dynamic))
         self.assertFalse(supports_tags(fixed))
+
+    def test_bulk_style_previews_conflicts_and_replaces_them_with_one_style(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        self.addon["create_note_type"](self.models, "basic", "Dynamic", style_application="tags")
+        model = self.models.by_name("Dynamic")
+
+        def add_note(tags):
+            note = self.collection.new_note(model)
+            note["Front"], note["Back"] = "Question", "Answer"
+            note.tags = tags
+            self.collection.add_note(note, 1)
+            return note
+
+        conflict = add_note(["note-inverted", "Material::note-lime-filled", "note-centered", "study"])
+        aliases = add_note(["note-inverted", "Material::note-inverted-base", "note-centered"])
+        other_conflict = add_note(["note-blue", "note-pink-outlined"])
+        dialog_class = self.addon["BulkStyleDialog"]
+
+        # Count each conflicting note once. Aliases and centering do not create conflicts.
+        multiple = dialog_class(None, self.collection, [model], selection=[conflict, aliases, other_conflict])
+        self.addCleanup(multiple.close)
+        self.assertIn("2 notes have conflicting style tags", multiple.style_conflicts.text())
+        alias_only = dialog_class(None, self.collection, [model], selection=[aliases])
+        self.addCleanup(alias_only.close)
+        self.assertTrue(alias_only.style_conflicts.isHidden())
+
+        single = dialog_class(None, self.collection, [model], selection=[conflict])
+        self.addCleanup(single.close)
+        self.assertIn("1 note has conflicting style tags", single.style_conflicts.text())
+        self.assertEqual(single.appearance.preview_label.text(), "Current preview")
+        self.assertIn('class="note back note-centered note-inverted note-lime-filled"', self.preview_html.call_args.args[0])
+        self.assertEqual(single.appearance.selected_appearance(), {
+            "palette": "lime", "finish": "filled", "centered": True,
+        })
+        single.appearance.palette.setCurrentIndex(single.appearance.palette.findData("blue"))
+        self.assertEqual(single.appearance.preview_label.text(), "Preview after applying")
+        self.assertIn('class="note back note-blue-filled note-centered"', self.preview_html.call_args.args[0])
+        single.apply_style()
+        self.assertEqual(set(self.collection.get_note(conflict.id).tags), {
+            "Material::note-blue-filled", "Material::note-centered", "study",
+        })
 
     def test_apply_style_targets_only_the_selected_dynamic_note_type_and_deck(self):
         app = QApplication.instance() or QApplication([])
@@ -901,8 +955,11 @@ class AnkiStyleTests(unittest.TestCase):
             self.assertEqual(bulk_dialog.scope.currentData(), mixed_deck)
             self.assertEqual(bulk_dialog.note_count.text(), "2")
             self.assertEqual(current_styles(), ["Default · Base (1)", "Pink · Outlined (1)", "Centered (1)"])
+            self.assertEqual(bulk_dialog.appearance.finish.currentData(), "outlined")
             palette = bulk_dialog.appearance.palette
             palette.setCurrentIndex(palette.findData("blue"))
+            finish = bulk_dialog.appearance.finish
+            finish.setCurrentIndex(finish.findData("base"))
             return True
 
         bulk_dialog_class = self.addon["BulkStyleDialog"]
@@ -939,6 +996,8 @@ class AnkiStyleTests(unittest.TestCase):
             note = self.collection.new_note(self.models.by_name(name))
             for field in note.keys():
                 note[field] = field
+            if name == "Dynamic":
+                note["Front"] = "<b>Arts &amp; sciences</b>"
             note.tags = tags
             self.collection.add_note(note, 1)
             return note.id
@@ -964,6 +1023,8 @@ class AnkiStyleTests(unittest.TestCase):
 
         def choose_style(dialog):
             self.assertEqual(dialog.note_count.text(), "1")
+            self.assertIn('<div class="body">Front</div>', self.preview_html.call_args.args[0])
+            self.assertNotIn("Arts", self.preview_html.call_args.args[0])
             self.assertEqual(dialog.appearance.selected_appearance(), {
                 "palette": "pink", "finish": "outlined", "centered": False,
             })
@@ -1231,12 +1292,16 @@ class AnkiStyleTests(unittest.TestCase):
             action = next(action for action in menu.actions() if not action.isSeparator())
             self.assertEqual(action.text(), "Convert to Material…")
             dialog_class = self.addon["ConvertMaterialDialog"]
-            with patch.object(dialog_class, "exec", return_value=False):
+            with patch.object(dialog_class, "open", lambda dialog: dialog.reject()):
                 action.trigger()
+                app.processEvents()
             self.assertEqual(target_ids, [])
-            with patch.object(dialog_class, "exec", return_value=True):
+            with patch.object(dialog_class, "open", lambda dialog: dialog.accept()):
                 action.trigger()
+                self.assertEqual(target_ids, [])
+                app.processEvents()
                 action.trigger()
+                app.processEvents()
 
         self.assertEqual(len(target_ids), 2)
         self.assertEqual(target_ids[0], target_ids[1])
@@ -1254,6 +1319,62 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(converted.fields, ["Question", "Answer"])
         self.assertEqual(converted.tags, ["study"])
         self.assertEqual([card.id for card in converted.cards()], [card.id for card in original_cards])
+
+    def test_custom_conversion_previews_vocabulary_with_media(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        browser = QWidget()
+        browser.col = self.collection
+        browser.mw = Mock()
+        browser.mw.prepare_card_text_for_display.side_effect = lambda html: html
+        source = self.models.new("Vocabulary with media")
+        for name in ("Word", "Image", "WordSound", "DefinitionPrefix", "Definition"):
+            self.models.add_field(source, self.models.new_field(name))
+        template = self.models.new_template("Card 1")
+        template["qfmt"] = "{{Word}} {{Image}} {{WordSound}}"
+        template["afmt"] = "{{FrontSide}}<hr id=answer>{{DefinitionPrefix}} {{Definition}}"
+        self.models.add_template(source, template)
+        self.models.add(source)
+        note = self.collection.new_note(source)
+        note.fields = ["hora", '<img src="clock.png">', "[sound:word.mp3]", "(n) fem.", "o’clock"]
+        self.collection.add_note(note, 1)
+        css = (ROOT / "models" / "styles.css").read_text()
+        dialog = self.addon["ConvertMaterialDialog"](browser, source, [note.id], 0, css)
+        self.addCleanup(dialog.close)
+        self.assertIn('<div class="body">Front</div>', self.preview_html.call_args.args[0])
+        self.assertIn('<div class="body">Back</div>', self.preview_html.call_args.args[0])
+        self.assertNotIn("hora", self.preview_html.call_args.args[0])
+
+        class PreviewWebView(QWidget):
+            stdHtml = Mock()
+            cleanup = Mock()
+            set_bridge_command = Mock()
+            eval = Mock()
+
+            def __init__(self, parent, *, kind):
+                super().__init__(parent)
+
+        preview_class = self.addon["MaterialConversionPreview"]
+
+        def check_preview(preview_dialog):
+            script = PreviewWebView.eval.call_args.args[0]
+            self.assertTrue(script.startswith("_showQuestion("))
+            self.assertIn("hora", script)
+            self.assertIn("clock.png", script)
+            self.assertEqual(preview_dialog.card.question_av_tags()[0].filename, "word.mp3")
+            preview_dialog.side.setCurrentIndex(1)
+            script = PreviewWebView.eval.call_args.args[0]
+            self.assertTrue(script.startswith("_showAnswer("))
+            self.assertIn(json.dumps("o’clock")[1:-1], script)
+            preview_dialog.reject()
+
+        with (
+            patch.dict(preview_class.__init__.__globals__, {"AnkiWebView": PreviewWebView}),
+            patch.object(self.addon["theme_manager"], "body_classes_for_card_ord", return_value="card card1"),
+            patch.object(preview_class, "open", check_preview),
+        ):
+            dialog.preview()
+        self.assertEqual(self.collection.get_note(note.id).mid, source["id"])
 
     def test_custom_conversion_preserves_fields_templates_and_card_mapping(self):
         source = self.models.by_name("Basic (optional reversed card)")
@@ -1274,20 +1395,21 @@ class AnkiStyleTests(unittest.TestCase):
         basic = self.models.by_name("Basic")
         basic["tmpls"][0]["qfmt"] = "<em>{{Front}}</em>"
         self.assertEqual(self.addon["stock_basic_template_count"](self.collection, basic), 0)
-        self.assertFalse(self.addon["can_convert_to_material"](self.models.by_name("Cloze")))
 
         css = ".note { color: blue; }"
         appearance = {"palette": "blue", "finish": "outlined"}
         styled = self.addon["styled_custom_model"]
         destination = self.addon["material_custom_destination"]
         model = styled(self.models, source, appearance, css)
-        self.assertTrue(model["css"].startswith(source["css"]))
+        self.assertNotIn(source["css"], model["css"])
         self.assertIn("note-blue-outlined", model["tmpls"][0]["qfmt"])
-        self.assertIn(source["tmpls"][0]["afmt"], model["tmpls"][0]["afmt"])
-        self.assertIn(source["tmpls"][0]["bqfmt"], model["tmpls"][0]["bqfmt"])
+        self.assertIn("<div>{{Back}}</div>", model["tmpls"][0]["afmt"])
+        self.assertNotIn("Optional", model["tmpls"][0]["afmt"])
+        self.assertIn("<div>{{Front}}</div>", model["tmpls"][0]["bqfmt"])
+        self.assertNotIn("<em>", model["tmpls"][0]["bqfmt"])
         preview = notes[1].ephemeral_card(1, custom_note_type=model).render_output()
         self.assertIn("Answer", preview.question_text)
-        self.assertIn('id=answer', preview.answer_text)
+        self.assertIn('id="answer"', preview.answer_text)
         target = destination(self.models, model)
         self.assertEqual(destination(self.models, styled(self.models, source, appearance, css))["id"], target["id"])
         self.assertEqual(target["flds"], source["flds"])
@@ -1316,8 +1438,93 @@ class AnkiStyleTests(unittest.TestCase):
             self.assertEqual(status, "updated")
             self.assertFalse(confirm)
             self.assertEqual(upgraded["tmpls"], target["tmpls"])
-            self.assertTrue(upgraded["css"].startswith(source["css"]))
+            self.assertNotIn(source["css"], upgraded["css"])
             self.assertTrue(upgraded["css"].endswith("\n.manual { display: block; }"))
+
+    def test_cloze_conversion_keeps_deletion_groups_and_existing_cards(self):
+        source = self.models.by_name("Cloze")
+        self.assertTrue(self.addon["can_convert_to_material"](source))
+        appearance = {"palette": "teal", "finish": "filled"}
+        css = (ROOT / "models" / "styles.css").read_text()
+        styled = self.addon["styled_custom_model"]
+        destination = self.addon["material_custom_destination"]
+        for mode in ("fixed", "tags"):
+            with self.subTest(mode=mode):
+                note = self.collection.new_note(source)
+                note["Text"] = "{{c1::Rome}} is in {{c3::Italy}} and {{c1::Europe}}."
+                note["Back Extra"] = "Geography"
+                note.tags = ["study"]
+                self.collection.add_note(note, 1)
+                original_cards = [(card.id, card.ord) for card in note.cards()]
+                self.assertEqual([ordinal for _, ordinal in original_cards], [0, 2])
+
+                model = styled(self.models, source, appearance, css, mode)
+                self.assertEqual(model["type"], source["type"])
+                self.assertIn("{{cloze:Text}}", model["tmpls"][0]["qfmt"])
+                self.assertIn("{{cloze:Text}}", model["tmpls"][0]["afmt"])
+                self.assertNotIn("{{FrontSide}}", model["tmpls"][0]["afmt"])
+                self.assertNotIn(source["css"], model["css"])
+                self.assertFalse(self.addon["stylesheet_needs_upgrade"](model, css))
+                target = destination(self.models, model)
+                self.assertFalse(self.addon["can_convert_to_material"](target))
+                request = self.models.change_notetype_info(old_notetype_id=source["id"], new_notetype_id=target["id"]).input
+                request.note_ids.append(note.id)
+                if mode == "tags":
+                    self.addon["convert_notes_with_style_tags"](self.collection, request, appearance)
+                else:
+                    self.models.change_notetype_of_notes(request)
+
+                converted = self.collection.get_note(note.id)
+                self.assertEqual(converted.fields, note.fields)
+                self.assertEqual([(card.id, card.ord) for card in converted.cards()], original_cards)
+                first, third = converted.cards()
+                self.assertEqual(first.question().count('class="cloze"'), 2)
+                self.assertIn('data-cloze="Italy" data-ordinal="3"', third.question())
+                self.assertIn("Geography", third.answer())
+                self.assertIn('data-ordinal="3">Italy</span>', third.answer())
+                style = "Material::note-teal-filled" if mode == "tags" else "note-teal-filled"
+                self.assertIn(f'class="note front {style}', third.question())
+
+    def test_custom_conversion_detects_fields_by_side_and_keeps_conditions(self):
+        source = self.models.by_name("Basic (optional reversed card)")
+        template = source["tmpls"][0]
+        template["qfmt"] = '<h1>{{Front}}</h1>{{#Add Reverse}}<em>{{text:Back}}</em>{{/Add Reverse}}'
+        template["afmt"] = '<script>const value = "{{Front}}";</script><!-- {{Add Reverse}} --><p>{{Back}}</p>'
+        model = self.addon["styled_custom_model"](self.models, source, {}, "")
+        front = model["tmpls"][0]["qfmt"]
+        back = model["tmpls"][0]["afmt"]
+        self.assertIn("{{#Add Reverse}}<div>{{text:Back}}</div>{{/Add Reverse}}", front)
+        self.assertIn("<div>{{Back}}</div>", back)
+        self.assertIn('{{FrontSide}}\n    <hr id="answer">', back)
+        self.assertNotIn("{{Front}}", back)
+        self.assertNotIn("{{Add Reverse}}", back)
+
+        template["qfmt"] = "<style>.card { color: red; }</style><b>Static prompt</b>"
+        with self.assertRaisesRegex(ValueError, "No visible fields"):
+            self.addon["styled_custom_model"](self.models, source, {}, "")
+
+    def test_custom_conversion_uses_template_order_for_each_side(self):
+        source = self.models.new("Vocabulary")
+        for name in ("Front", "Translation", "Def", "Audio", "ExampleSound", "Header", "Example"):
+            self.models.add_field(source, self.models.new_field(name))
+        template = self.models.new_template("Card 1")
+        template["qfmt"] = '<header>{{Header}}</header>{{Front}}<p>{{Def}}</p>{{Audio}}'
+        template["afmt"] = '{{FrontSide}}<hr id="answer">{{Example}} {{Translation}} {{ExampleSound}}'
+        self.models.add_template(source, template)
+        self.models.add(source)
+
+        converted = self.addon["styled_custom_model"](self.models, source, {}, "", "tags")
+        card = converted["tmpls"][0]
+        self.assertEqual(
+            re.findall(r"<div>\{\{(.*?)\}\}</div>", card["qfmt"]),
+            ["Header", "Front", "Def", "Audio"],
+        )
+        self.assertEqual(
+            re.findall(r"<div>\{\{(.*?)\}\}</div>", card["afmt"]),
+            ["Example", "Translation", "ExampleSound"],
+        )
+        self.assertEqual(card["afmt"].count("{{FrontSide}}"), 1)
+        self.assertEqual(converted["flds"], source["flds"])
 
     def test_material_conversion_replaces_old_style_tags_only_after_confirmation(self):
         app = QApplication.instance() or QApplication([])
@@ -1342,8 +1549,20 @@ class AnkiStyleTests(unittest.TestCase):
         css = (ROOT / "models" / "styles.css").read_text()
         dialog = self.addon["ConvertMaterialDialog"](browser, source, [note.id], 0, css)
         self.addCleanup(app.processEvents)
+        self.addCleanup(dialog.close)
+        dialog.resize(360, dialog.sizeHint().height())
+        dialog.show()
+        app.processEvents()
         self.assertFalse(dialog.appearance.style_application.isHidden())
+        self.preview_html.reset_mock()
         dialog.appearance.style_application.setChecked(True)
+        app.processEvents()
+        appearance = dialog.appearance
+        self.preview_html.assert_not_called()
+        self.assertLess(appearance.preview.geometry().bottom(), appearance.style_application.geometry().top())
+        self.assertLess(appearance.style_application.geometry().bottom(), appearance.tag_controls.geometry().top())
+        self.assertTrue(appearance.tag_controls.rect().contains(appearance.style_tags.geometry()))
+        self.assertTrue(dialog.rect().contains(appearance.geometry()))
         dialog.appearance.palette.setCurrentIndex(dialog.appearance.palette.findData("flag-france"))
         appearance = dialog.appearance.selected_appearance()
         style_application = dialog.appearance.style_application_value()
@@ -1353,29 +1572,13 @@ class AnkiStyleTests(unittest.TestCase):
         styled = self.addon["styled_custom_model"]
         fixed = styled(self.models, source, appearance, css)
         fixed_html = note.ephemeral_card(custom_note_type=fixed).render_output().question_text
-        self.assertTrue(fixed_html.startswith('<div class="front mfc-custom note-flag-france">'))
+        self.assertTrue(fixed_html.startswith('<div class="note front note-flag-france">'))
         self.assertFalse(self.addon["supports_material_style_tags"](fixed))
-        self.assertIn(".mfc-custom > .body .note:is(.front, .back)", fixed["css"])
-        self.assertIn(":is(.mfc-custom, .note:not(:where(.mfc-custom .note))):is(.note-flag-france", fixed["css"])
+        self.assertNotIn(".mfc-custom", fixed["css"])
         fixed_back = note.ephemeral_card(custom_note_type=fixed).render_output().answer_text
         self.assertIn('<div class="note back ', fixed_back)
         self.assertIn('<hr id="answer">', fixed_back)
-        self.assertIn(
-            '.mfc-custom.back > .body > [class~="note"].back > :is(#answer, .answer-divider) {\n'
-            '  height: 0;\n  margin: 0;\n  padding: 0;\n  border: 0;\n'
-            '  border-top: var(--answer-divider-width) solid var(--hr-color);\n  background: none;\n  box-shadow: none;',
-            fixed["css"].split(".mfc-custom.back .mfc-custom.front { display: contents; color: inherit; }", 1)[1],
-        )
-        self.assertTrue(fixed["css"].startswith(source["css"]))
-        legacy = styled(self.models, source, appearance, css)
-        legacy["css"] = legacy["css"].replace(".mfc-custom", ".note")
-        legacy["tmpls"][0]["qfmt"] = legacy["tmpls"][0]["qfmt"].replace(
-            'class="front mfc-custom', 'class="note front mfc-custom', 1,
-        )
-        status, upgraded, confirm = self.addon["prepare_note_type_upgrade"](legacy, css, css_only=True)
-        self.assertEqual(status, "updated")
-        self.assertFalse(confirm)
-        self.assertEqual(upgraded["tmpls"], legacy["tmpls"])
+        self.assertNotIn(source["css"], fixed["css"])
 
         model = styled(self.models, source, appearance, css, style_application)
         target = self.addon["material_custom_destination"](self.models, model)
@@ -1387,7 +1590,7 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(converted.mid, target["id"])
         self.assertEqual(set(converted.tags), {"Material::note-flag-france", "study"})
         self.assertEqual(converted.cards()[0].id, card_id)
-        self.assertIn('class="front mfc-custom Material::note-flag-france study"', converted.cards()[0].question())
+        self.assertIn('class="note front Material::note-flag-france study"', converted.cards()[0].question())
         self.collection.undo()
         original = self.collection.get_note(note.id)
         self.assertEqual(original.mid, source["id"])
@@ -1397,6 +1600,8 @@ class AnkiStyleTests(unittest.TestCase):
         source = self.models.by_name("Basic (and reversed card)")
         css = (ROOT / "models" / "styles.css").read_text()
         model = self.addon["styled_custom_model"](self.models, source, {}, css)
+        model.pop("mfc_custom_layout")
+        model["tmpls"][1]["qfmt"] = '<div class="note front mfc-custom"><div class="body">{{Back}}</div></div>'
         model["tmpls"][0]["qfmt"] = '<div class="note front {{Tags}}">{{Front}}</div>'
         model["tmpls"][0]["afmt"] = '<div class="note back {{Tags}}">{{FrontSide}}<hr id="answer">{{Back}}</div>'
         prepare = self.addon["prepare_note_type_upgrade"]

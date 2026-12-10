@@ -49,9 +49,11 @@ Las candidatas al diseño binario tienen dos opciones de texto breves y una resp
 
 ## Convertir notas existentes
 
-En **Browse**, seleccioná notas de un mismo tipo estándar y elegí **Convert to Material…**. Elegí un estilo y usá **Preview cards…** para revisar el frente y el reverso de cada tarjeta. Continuá al diálogo **Change Note Type** de Anki y revisá el mapeo de campos y tarjetas antes de confirmar. Las tarjetas asignadas a sus equivalentes conservan su historial de repaso.
+En **Browse**, seleccioná notas de un mismo tipo estándar o Cloze y elegí **Convert to Material…**. Elegí un estilo y usá **Preview cards…** para revisar el frente y el reverso de cada tarjeta. Continuá al diálogo **Change Note Type** de Anki y revisá el mapeo de campos y tarjetas antes de confirmar. Las tarjetas asignadas a sus equivalentes conservan su historial de repaso.
 
-Los tipos Basic estándar usan las plantillas de Material Basic, incluida la tarjeta invertida cuando corresponde. Los demás tipos estándar aparecen como **Custom** en **Tools → Material Notes…**. Material envuelve el HTML de las tarjetas y conserva los campos y el CSS original. Si la vista previa muestra algo que querés ajustar, editá el nuevo tipo desde **Cards…** en Anki.
+Los tipos Basic estándar usan las plantillas de Material Basic, incluida la tarjeta invertida cuando corresponde. Los demás tipos estándar aparecen como **Custom** en **Tools → Material Notes…**. Material reconstruye cada tarjeta con el diseño Basic y coloca los campos de cada lado en el orden de la plantilla original. El reverso muestra el frente encima de los campos de respuesta. Si querés recuperar un diseño, estilo o JavaScript personalizado, agregalo desde **Cards…** en Anki. Consultá la [guía de estilos y clases de Material](/es/card-styling).
+
+**Cloze** conserva los campos y los grupos de huecos originales. En **Preview cards…**, elegí un grupo como `c1` o `c2` para revisar el hueco y la respuesta revelada con el estilo Material.
 
 Activá **Dynamic styles (advanced)** para aplicar la apariencia elegida mediante etiquetas. Al confirmar la conversión, estas reemplazan las etiquetas de apariencia Material que ya tengan las notas seleccionadas.
 

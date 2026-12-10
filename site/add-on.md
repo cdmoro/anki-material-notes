@@ -50,9 +50,11 @@ Binary candidates have two short text options and one correct answer. Before app
 
 ## Convert existing notes
 
-In **Browse**, select notes of one standard note type and choose **Convert to Material…**. Pick a style and use **Preview cards…** to check each card’s front and back. Continue to Anki’s **Change Note Type** dialog and verify the field and card mapping before confirming. Cards mapped to their equivalents keep their review history.
+In **Browse**, select notes of one standard or Cloze note type and choose **Convert to Material…**. Pick a style and use **Preview cards…** to check each card’s front and back. Continue to Anki’s **Change Note Type** dialog and verify the field and card mapping before confirming. Cards mapped to their equivalents keep their review history.
 
-Standard Basic types use the Material Basic templates, including the reverse card when present. Other standard types appear as **Custom** in **Tools → Material Notes…**. Material wraps the existing card HTML and retains the fields and original CSS. If the preview shows a layout or style that needs adjustment, edit the new type in Anki’s **Cards…** editor.
+Standard Basic types use the Material Basic templates, including the reverse card when present. Other standard types appear as **Custom** in **Tools → Material Notes…**. Material rebuilds each card with the Basic layout and places the fields on each side in their original template order. The back shows the front above the answer fields. Recreate any custom layout, styling, or JavaScript in Anki’s **Cards…** editor. See the [Material styles and classes](/card-styling).
+
+**Cloze** keeps the original fields and deletion groups. In **Preview cards…**, choose a group such as `c1` or `c2` to check how the gap and revealed answer look with Material styling.
 
 Enable **Dynamic styles (advanced)** to apply the selected appearance as tags. When you confirm the conversion, these replace any existing Material appearance tags on the selected notes.
 

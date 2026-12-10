@@ -49,9 +49,11 @@ Les candidates à la disposition binaire ont deux choix courts et une seule bonn
 
 ## Convertir des notes existantes
 
-Dans **Browse**, sélectionnez des notes d’un même type standard et choisissez **Convert to Material…**. Choisissez un style et utilisez **Preview cards…** pour vérifier le recto et le verso de chaque carte. Dans **Change Note Type**, vérifiez la correspondance des champs et des cartes avant de confirmer. Les cartes associées à leurs équivalents conservent leur historique de révision.
+Dans **Browse**, sélectionnez des notes d’un même type standard ou Cloze et choisissez **Convert to Material…**. Choisissez un style et utilisez **Preview cards…** pour vérifier le recto et le verso de chaque carte. Dans **Change Note Type**, vérifiez la correspondance des champs et des cartes avant de confirmer. Les cartes associées à leurs équivalents conservent leur historique de révision.
 
-Les types Basic standard utilisent les modèles Material Basic, avec la carte inversée le cas échéant. Les autres types standard apparaissent sous **Custom** dans **Tools → Material Notes…**. Material ajoute un conteneur au HTML existant et conserve les champs et le CSS d’origine. Si l’aperçu révèle un ajustement à faire, modifiez le nouveau type dans l’éditeur **Cards…** d’Anki.
+Les types Basic standard utilisent les modèles Material Basic, avec la carte inversée le cas échéant. Les autres types standard apparaissent sous **Custom** dans **Tools → Material Notes…**. Material reconstruit chaque carte avec la mise en page Basic et conserve l’ordre des champs de chaque côté du modèle d’origine. Le verso affiche le recto au-dessus des champs de réponse. Recréez toute mise en page, tout style ou tout script personnalisé dans l’éditeur **Cards…** d’Anki. Consultez le [guide des styles et classes Material](/fr/card-styling).
+
+**Cloze** conserve les champs et les groupes de textes à trous d’origine. Dans **Preview cards…**, choisissez un groupe comme `c1` ou `c2` pour vérifier le texte masqué et la réponse révélée avec le style Material.
 
 Activez **Dynamic styles (advanced)** pour appliquer l’apparence choisie sous forme d’étiquettes. À la confirmation, elles remplacent les étiquettes d’apparence Material déjà présentes sur les notes sélectionnées.
 
