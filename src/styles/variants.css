@@ -371,6 +371,7 @@
   --front-light: #a8d7f3;
   --front-dark: #234b67;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #74acdf 0 33%, #fffaf0 33% 47%, #daaa3a 47% 53%, #fffaf0 53% 67%, #74acdf 67% 100%);
 }
 
@@ -388,6 +389,7 @@
   --link-light: #006b34;
   --front-dark: #116039;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #006e33 0 27%, #ffdf00 27% 44%, #23408e 44% 56%, #ffdf00 56% 73%, #006e33 73% 100%);
 }
 
@@ -405,6 +407,7 @@
   --link-light: #b41720;
   --front-dark: #991923;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #c9141e 0.00% 33.33%, #c9141e 33.33% 66.67%, #ffda44 66.67% 100.00%);
 }
 
@@ -420,6 +423,7 @@
   --ink-dark: #ffffff;
   --front-dark: #243874;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #284799 0.00% 33.33%, #ffffff 33.33% 66.67%, #ed2939 66.67% 100.00%);
 }
 
@@ -435,6 +439,7 @@
   --ink-dark: #fff2cb;
   --front-dark: #343236;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #29282a 0.00% 33.33%, #d22c36 33.33% 66.67%, #ffce41 66.67% 100.00%);
 }
 
@@ -450,6 +455,7 @@
   --ink-dark: #ffffff;
   --front-dark: #22598d;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #0d5eaf 0.00% 20.00%, #ffffff 20.00% 40.00%, #0d5eaf 40.00% 60.00%, #ffffff 60.00% 80.00%, #0d5eaf 80.00% 100.00%);
 }
 
@@ -466,6 +472,7 @@
   --link-light: #006b34;
   --front-dark: #166540;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #009246 0.00% 33.33%, #ffffff 33.33% 66.67%, #ce2b37 66.67% 100.00%);
 }
 
@@ -483,6 +490,7 @@
   --front-light: #fff5e8;
   --front-dark: #572333;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #fff4e4 0.00% 20.00%, #fff4e4 20.00% 40.00%, #bc2945 40.00% 60.00%, #fff4e4 60.00% 80.00%, #fff4e4 80.00% 100.00%);
 }
 
@@ -499,6 +507,7 @@
   --ink-dark: #fff3da;
   --front-dark: #214a3d;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #1f6149 0.00% 33.33%, #fff3da 33.33% 66.67%, #c02c42 66.67% 100.00%);
 }
 
@@ -514,6 +523,7 @@
   --ink-dark: #ffffff;
   --front-dark: #223c66;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #213f74 0.00% 20.00%, #ffffff 20.00% 40.00%, #c52a42 40.00% 60.00%, #ffffff 60.00% 80.00%, #213f74 80.00% 100.00%);
 }
 
@@ -529,6 +539,7 @@
   --ink-dark: #ffffff;
   --front-dark: #84203f;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right,
     #b31942 0 10%, #ffffff 10% 20%, #b31942 20% 30%, #ffffff 30% 40%,
     #284779 40% 60%,
@@ -571,35 +582,69 @@
   --answer-divider-width: 1px;
 }
 
+.note:is(.note-pattern-checkered-base, .Material\:\:note-pattern-checkered-base),
 .note:is(.note-pattern-checkered-ribbon, .Material\:\:note-pattern-checkered-ribbon) {
+  --fill-light: #f1f1ef;
+  --fill-dark: #272727;
   --ribbon-height: 8px;
   --ribbon-pattern: conic-gradient(#fff 0 25%, #121212 25% 50%, #fff 50% 75%, #121212 75% 100%) left top / var(--ribbon-height) var(--ribbon-height) repeat;
 }
 
+.note:is(.note-pattern-caution-base, .Material\:\:note-pattern-caution-base),
 .note:is(.note-pattern-caution-ribbon, .Material\:\:note-pattern-caution-ribbon) {
+  --fill-light: #fff6d5;
+  --fill-dark: #302c21;
+  --ribbon-height: 8px;
   --ribbon-pattern: repeating-linear-gradient(135deg, #ffd600 0 12px, #171717 12px 24px);
 }
 
+.note:is(.note-pattern-rainbow-base, .Material\:\:note-pattern-rainbow-base),
 .note:is(.note-pattern-rainbow-ribbon, .Material\:\:note-pattern-rainbow-ribbon) {
+  --fill-light: #faf0fa;
+  --fill-dark: #302633;
+  --ribbon-height: 8px;
   --ribbon-pattern: linear-gradient(to right, #e53935 0 16.67%, #fb8c00 16.67% 33.33%, #fdd835 33.33% 50%, #43a047 50% 66.67%, #1e88e5 66.67% 83.33%, #8e24aa 83.33% 100%);
 }
 
+.note:is(.note-pattern-olympic-base, .Material\:\:note-pattern-olympic-base),
 .note:is(.note-pattern-olympic-ribbon, .Material\:\:note-pattern-olympic-ribbon) {
+  --fill-light: #ecf5fa;
+  --fill-dark: #233039;
+  --ribbon-height: 8px;
   --ribbon-pattern: linear-gradient(to right, #0085c7 0 20%, #f4c300 20% 40%, #000 40% 60%, #009f3d 60% 80%, #df0024 80% 100%);
 }
 
+.note:is(.note-pattern-roulette-base, .Material\:\:note-pattern-roulette-base),
 .note:is(.note-pattern-roulette-ribbon, .Material\:\:note-pattern-roulette-ribbon) {
+  --fill-light: #edf5ed;
+  --fill-dark: #233129;
+  --ribbon-height: 8px;
   --roulette-half-width: calc(50% - 12px);
   --ribbon-pattern:
     repeating-linear-gradient(to left, #161616 0 24px, #cb252e 24px 48px) left / var(--roulette-half-width) 100% no-repeat,
     repeating-linear-gradient(to right, #cb252e 0 24px, #161616 24px 48px) right / var(--roulette-half-width) 100% no-repeat #16854b;
 }
 
+.note:is(.note-pattern-tv-bars-base, .Material\:\:note-pattern-tv-bars-base),
 .note:is(.note-pattern-tv-bars-ribbon, .Material\:\:note-pattern-tv-bars-ribbon) {
+  --fill-light: #edf2fb;
+  --fill-dark: #262c3a;
+  --ribbon-height: 8px;
   --ribbon-pattern: linear-gradient(to right,
     #fff 0 14.29%, #ff0 14.29% 28.57%, #0ff 28.57% 42.86%,
     #0f0 42.86% 57.14%, #f0f 57.14% 71.43%, #f00 71.43% 85.71%, #00f 85.71% 100%
   );
+}
+
+.note:is(.note-pattern-checkered-base, .Material\:\:note-pattern-checkered-base),
+.note:is(.note-pattern-caution-base, .Material\:\:note-pattern-caution-base),
+.note:is(.note-pattern-rainbow-base, .Material\:\:note-pattern-rainbow-base),
+.note:is(.note-pattern-olympic-base, .Material\:\:note-pattern-olympic-base),
+.note:is(.note-pattern-roulette-base, .Material\:\:note-pattern-roulette-base),
+.note:is(.note-pattern-tv-bars-base, .Material\:\:note-pattern-tv-bars-base) {
+  --ribbon-content: "";
+  --note-background: var(--palette-fill);
+  --ribbon-surface: var(--note-background);
 }
 
 .note.front::before {

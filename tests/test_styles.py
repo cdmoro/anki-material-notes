@@ -73,13 +73,23 @@ class StyleCatalogTests(unittest.TestCase):
             with self.subTest(palette=palette):
                 self.assertEqual(f"note-{palette}-ribbon" in tags, palette not in ("anki", "base"))
         self.assertIn('["base", "filled", "outlined", "ribbon"]', finish_picker)
-        self.assertIn('if (color.startsWith("pattern-")) return ["ribbon"]', finish_picker)
+        self.assertIn('if (color.startsWith("pattern-")) return ["base", "ribbon"]', finish_picker)
         pattern_group = re.search(r'<optgroup label="Patterns">([\s\S]*?)</optgroup>', palette_select).group(1)
         self.assertEqual(dict(re.findall(r'<option value="([^"]+)">([^<]+)</option>', pattern_group)), patterns)
         for palette in patterns:
             with self.subTest(pattern=palette):
-                self.assertEqual(namespace["available_finishes"](palette), ("ribbon",))
-                self.assertEqual({tag for tag in tags if tag.startswith(f"note-{palette}-")}, {f"note-{palette}-ribbon"})
+                self.assertEqual(namespace["available_finishes"](palette), ("base", "ribbon"))
+                self.assertEqual(
+                    {tag for tag in tags if tag.startswith(f"note-{palette}-")},
+                    {f"note-{palette}-base", f"note-{palette}-ribbon"},
+                )
+                for finish in ("base", "ribbon"):
+                    appearance = {"palette": palette, "finish": finish}
+                    self.assertEqual(namespace["normalize_appearance"](appearance), appearance)
+                self.assertEqual(
+                    namespace["normalize_appearance"]({"palette": palette}),
+                    {"palette": palette, "finish": "ribbon"},
+                )
         self.assertEqual(namespace["available_finishes"]("inverted"), tuple(finishes))
         self.assertEqual(namespace["available_finishes"]("base"), ("base", "filled", "outlined"))
         self.assertEqual(

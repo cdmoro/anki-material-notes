@@ -313,7 +313,7 @@ def available_finishes(palette):
     if palette == "base":
         return ("base", "filled", "outlined")
     if palette in PATTERNS:
-        return ("ribbon",)
+        return ("base", "ribbon")
     return tuple(FINISHES)
 
 
@@ -323,7 +323,7 @@ def normalize_appearance(appearance):
         appearance["palette"] = "inverted"
     if appearance.get("palette", "base") == "base" and appearance.get("finish") == "ribbon":
         appearance["finish"] = "base"
-    if appearance.get("palette") in PATTERNS:
+    if appearance.get("palette") in PATTERNS and appearance.get("finish") not in ("base", "ribbon"):
         appearance["finish"] = "ribbon"
     return appearance
 
@@ -331,7 +331,7 @@ def normalize_appearance(appearance):
 def appearance_classes(palette="base", finish="base", centered=False):
     if palette == "base" and finish == "ribbon":
         finish = "base"
-    if palette in PATTERNS:
+    if palette in PATTERNS and finish not in ("base", "ribbon"):
         finish = "ribbon"
     classes = []
     if palette == "anki":

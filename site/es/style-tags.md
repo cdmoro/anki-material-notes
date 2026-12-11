@@ -103,15 +103,15 @@ Los alias de Base equivalen a las etiquetas Base correspondientes. El guion indi
 
 ### Patrones
 
-Los patrones usan el fondo y el texto neutros de la paleta predeterminada y están disponibles como Franja (Ribbon).
+Las franjas de países y patrones miden 8 px de alto. Las franjas de color sólido miden 4 px. Los patrones ofrecen Base con un fondo teñido y Franja (Ribbon) con un fondo neutro en los modos claro y oscuro.
 
-| Patrón | Franja |
-| --- | --- |
-| Cinta de precaución | `note-pattern-caution-ribbon` |
-| Bandera a cuadros | `note-pattern-checkered-ribbon` |
-| Colores olímpicos | `note-pattern-olympic-ribbon` |
-| Arcoíris | `note-pattern-rainbow-ribbon` |
-| Ruleta | `note-pattern-roulette-ribbon` |
-| Barras de TV | `note-pattern-tv-bars-ribbon` |
+| Patrón | Base | Franja |
+| --- | --- | --- |
+| Cinta de precaución | `note-pattern-caution-base` | `note-pattern-caution-ribbon` |
+| Bandera a cuadros | `note-pattern-checkered-base` | `note-pattern-checkered-ribbon` |
+| Colores olímpicos | `note-pattern-olympic-base` | `note-pattern-olympic-ribbon` |
+| Arcoíris | `note-pattern-rainbow-base` | `note-pattern-rainbow-ribbon` |
+| Ruleta | `note-pattern-roulette-base` | `note-pattern-roulette-ribbon` |
+| Barras de TV | `note-pattern-tv-bars-base` | `note-pattern-tv-bars-ribbon` |
 
 <!-- END STYLE TAG CATALOG -->

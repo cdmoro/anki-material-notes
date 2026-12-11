@@ -44,8 +44,11 @@ def render_catalog(tags):
         cells = [f"`{tag}`" if tag in tags else "—" for tag in (*variants, f"note-{palette}")]
         lines.append("| " + " | ".join([label, *cells]) + " |")
     if patterns:
-        lines.extend(["", "### Patterns", "", "| Pattern | Ribbon |", "| --- | --- |"])
-        lines.extend(f"| {names[palette]} | `note-{palette}-ribbon` |" for palette in patterns)
+        lines.extend(["", "### Patterns", "", "| Pattern | Base | Ribbon |", "| --- | --- | --- |"])
+        lines.extend(
+            f"| {names[palette]} | `note-{palette}-base` | `note-{palette}-ribbon` |"
+            for palette in patterns
+        )
     return "\n".join(lines)
 
 

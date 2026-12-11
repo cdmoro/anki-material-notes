@@ -99,15 +99,15 @@ Les alias de Base équivalent aux tags Base correspondants. Un tiret indique qu�
 
 ### Motifs
 
-Les motifs utilisent le fond et le texte neutres de la palette par défaut. Ils sont disponibles en finition Bandeau (Ribbon).
+Les bandeaux de pays et de motifs mesurent 8 px de haut. Les bandeaux unis mesurent 4 px. Les motifs proposent la finition Base avec un fond teinté et la finition Bandeau (Ribbon) avec un fond neutre, en mode clair et sombre.
 
-| Motif | Bandeau |
-| --- | --- |
-| Bandes de signalisation | `note-pattern-caution-ribbon` |
-| Drapeau à damier | `note-pattern-checkered-ribbon` |
-| Couleurs olympiques | `note-pattern-olympic-ribbon` |
-| Arc-en-ciel | `note-pattern-rainbow-ribbon` |
-| Roulette | `note-pattern-roulette-ribbon` |
-| Mire de télévision | `note-pattern-tv-bars-ribbon` |
+| Motif | Base | Bandeau |
+| --- | --- | --- |
+| Bandes de signalisation | `note-pattern-caution-base` | `note-pattern-caution-ribbon` |
+| Drapeau à damier | `note-pattern-checkered-base` | `note-pattern-checkered-ribbon` |
+| Couleurs olympiques | `note-pattern-olympic-base` | `note-pattern-olympic-ribbon` |
+| Arc-en-ciel | `note-pattern-rainbow-base` | `note-pattern-rainbow-ribbon` |
+| Roulette | `note-pattern-roulette-base` | `note-pattern-roulette-ribbon` |
+| Mire de télévision | `note-pattern-tv-bars-base` | `note-pattern-tv-bars-ribbon` |
 
 <!-- END STYLE TAG CATALOG -->

@@ -99,15 +99,15 @@ Os aliases de Base equivalem às tags Base correspondentes. Um traço indica que
 
 ### Padrões
 
-Os padrões usam o fundo e o texto neutros da paleta padrão e estão disponíveis no acabamento Faixa (Ribbon).
+As faixas de países e padrões têm 8 px de altura. As faixas de cor sólida têm 4 px. Os padrões oferecem o acabamento Base com fundo colorido e o acabamento Faixa (Ribbon) com fundo neutro nos modos claro e escuro.
 
-| Padrão | Faixa |
-| --- | --- |
-| Faixas de precaução | `note-pattern-caution-ribbon` |
-| Bandeira quadriculada | `note-pattern-checkered-ribbon` |
-| Cores olímpicas | `note-pattern-olympic-ribbon` |
-| Arco-íris | `note-pattern-rainbow-ribbon` |
-| Roleta | `note-pattern-roulette-ribbon` |
-| Barras de TV | `note-pattern-tv-bars-ribbon` |
+| Padrão | Base | Faixa |
+| --- | --- | --- |
+| Faixas de precaução | `note-pattern-caution-base` | `note-pattern-caution-ribbon` |
+| Bandeira quadriculada | `note-pattern-checkered-base` | `note-pattern-checkered-ribbon` |
+| Cores olímpicas | `note-pattern-olympic-base` | `note-pattern-olympic-ribbon` |
+| Arco-íris | `note-pattern-rainbow-base` | `note-pattern-rainbow-ribbon` |
+| Roleta | `note-pattern-roulette-base` | `note-pattern-roulette-ribbon` |
+| Barras de TV | `note-pattern-tv-bars-base` | `note-pattern-tv-bars-ribbon` |
 
 <!-- END STYLE TAG CATALOG -->
