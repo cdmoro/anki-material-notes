@@ -764,8 +764,7 @@ body.card {
 .note:is(.note-pattern-roulette-base, .Material\:\:note-pattern-roulette-base),
 .note:is(.note-pattern-tv-bars-base, .Material\:\:note-pattern-tv-bars-base) {
   --ribbon-content: "";
-  --note-background: var(--palette-fill);
-  --ribbon-surface: var(--note-background);
+  --accent-color: var(--palette-fill);
 }
 
 .note.front::before {

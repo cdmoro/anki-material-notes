@@ -136,6 +136,19 @@ class StyleCatalogTests(unittest.TestCase):
         self.assertRegex(variant_css, r"(?s)\.note:is\(\.note-inverted-filled, \.Material\\:\\:note-inverted-filled\),.*?--note-background: var\(--palette-fill\);")
         self.assertRegex(variant_css, r"(?s)\.note:is\(\.note-inverted-outlined, \.Material\\:\\:note-inverted-outlined\),.*?--note-border: 2px solid var\(--outline\);")
 
+    def test_pattern_base_tints_only_the_header(self):
+        variant_css = (ROOT / "src" / "styles" / "variants.css").read_text(encoding="utf-8")
+        selectors = re.findall(r"([^{}]+)\{([^{}]+)\}", variant_css)
+        patterns = {
+            tag for tag in style_tags(variant_css)
+            if tag.startswith("note-pattern-") and tag.endswith("-base")
+        }
+        for tag in patterns:
+            with self.subTest(tag=tag):
+                rules = [rule for selector, rule in selectors if f".{tag}," in selector]
+                self.assertTrue(any("--accent-color: var(--palette-fill);" in rule for rule in rules))
+                self.assertFalse(any("--note-background:" in rule for rule in rules))
+
     def test_card_setup_sources_are_current(self):
         css = (ROOT / "models" / "styles.css").read_text(encoding="utf-8")
         sources = (ROOT / "src" / "js" / "card-setup-sources.js").read_text(encoding="utf-8")

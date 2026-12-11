@@ -103,7 +103,7 @@ Los alias de Base equivalen a las etiquetas Base correspondientes. El guion indi
 
 ### Patrones
 
-Las franjas de países y patrones miden 8 px de alto. Las franjas de color sólido miden 4 px. Los patrones ofrecen Base con un fondo teñido y Franja (Ribbon) con un fondo neutro en los modos claro y oscuro.
+Las franjas de países y patrones miden 8 px de alto. Las franjas de color sólido miden 4 px. Los patrones ofrecen Base con un fondo teñido solo en el encabezado de la pregunta y Franja (Ribbon) con un fondo neutro en los modos claro y oscuro.
 
 | Patrón | Base | Franja |
 | --- | --- | --- |

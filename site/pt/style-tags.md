@@ -99,7 +99,7 @@ Os aliases de Base equivalem às tags Base correspondentes. Um traço indica que
 
 ### Padrões
 
-As faixas de países e padrões têm 8 px de altura. As faixas de cor sólida têm 4 px. Os padrões oferecem o acabamento Base com fundo colorido e o acabamento Faixa (Ribbon) com fundo neutro nos modos claro e escuro.
+As faixas de países e padrões têm 8 px de altura. As faixas de cor sólida têm 4 px. Os padrões oferecem o acabamento Base com fundo colorido no cabeçalho da pergunta e o acabamento Faixa (Ribbon) com fundo neutro nos modos claro e escuro.
 
 | Padrão | Base | Faixa |
 | --- | --- | --- |

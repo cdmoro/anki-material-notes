@@ -99,7 +99,7 @@ Les alias de Base équivalent aux tags Base correspondants. Un tiret indique qu�
 
 ### Motifs
 
-Les bandeaux de pays et de motifs mesurent 8 px de haut. Les bandeaux unis mesurent 4 px. Les motifs proposent la finition Base avec un fond teinté et la finition Bandeau (Ribbon) avec un fond neutre, en mode clair et sombre.
+Les bandeaux de pays et de motifs mesurent 8 px de haut. Les bandeaux unis mesurent 4 px. Les motifs proposent la finition Base avec un fond teinté dans l’en-tête de la question et la finition Bandeau (Ribbon) avec un fond neutre, en mode clair et sombre.
 
 | Motif | Base | Bandeau |
 | --- | --- | --- |
