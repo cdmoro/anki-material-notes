@@ -10,7 +10,7 @@ Adicione as classes abaixo ao conteúdo dos campos pelo editor de HTML do Anki. 
 
 ## Blocos de texto e títulos
 
-Envolva o texto em um elemento com a classe `text-block`. Adicione `subtitle` para um título curto e use `text-sm`, `text-md` ou `text-base` para ajustar o tamanho do texto complementar.
+Envolva o texto em um elemento com a classe `text-block`. Adicione `subtitle` para um título curto e use `text-sm`, `text-md`, `text-lg`, `text-xl`, `text-xxl` ou `text-base` para ajustar o tamanho do texto complementar.
 
 ```html card-preview
 <div class="text-block">

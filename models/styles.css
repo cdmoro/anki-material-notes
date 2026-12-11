@@ -262,6 +262,20 @@ body.card {
   --link-light: #616000;
 }
 
+.note:is(.note-yellow, .Material\:\:note-yellow),
+.note:is(.note-yellow-base, .Material\:\:note-yellow-base),
+.note:is(.note-yellow-filled, .Material\:\:note-yellow-filled),
+.note:is(.note-yellow-outlined, .Material\:\:note-yellow-outlined),
+.note:is(.note-yellow-ribbon, .Material\:\:note-yellow-ribbon) {
+  --palette-light: #876600;
+  --palette-dark: #fff176;
+  --fill-light: #fff9c4;
+  --fill-dark: #40391d;
+  --ink-light: #2b2300;
+  --link-light: #755700;
+  --front-light: #ffeb3b;
+}
+
 .note:is(.note-red, .Material\:\:note-red),
 .note:is(.note-red-base, .Material\:\:note-red-base),
 .note:is(.note-red-filled, .Material\:\:note-red-filled),
@@ -329,6 +343,8 @@ body.card {
 .note:is(.note-brown-ribbon, .Material\:\:note-brown-ribbon),
 .note:is(.note-lime-base, .Material\:\:note-lime-base),
 .note:is(.note-lime-ribbon, .Material\:\:note-lime-ribbon),
+.note:is(.note-yellow-base, .Material\:\:note-yellow-base),
+.note:is(.note-yellow-ribbon, .Material\:\:note-yellow-ribbon),
 .note:is(.note-red-base, .Material\:\:note-red-base),
 .note:is(.note-red-ribbon, .Material\:\:note-red-ribbon),
 .note:is(.note-blue, .Material\:\:note-blue),
@@ -340,6 +356,7 @@ body.card {
 .note:is(.note-indigo, .Material\:\:note-indigo),
 .note:is(.note-brown, .Material\:\:note-brown),
 .note:is(.note-lime, .Material\:\:note-lime),
+.note:is(.note-yellow, .Material\:\:note-yellow),
 .note:is(.note-red, .Material\:\:note-red),
 .note:is(.note-flag-argentina-base, .Material\:\:note-flag-argentina-base),
 .note:is(.note-flag-argentina-ribbon, .Material\:\:note-flag-argentina-ribbon),
@@ -390,6 +407,7 @@ body.card {
 .note:is(.note-indigo-filled, .Material\:\:note-indigo-filled),
 .note:is(.note-brown-filled, .Material\:\:note-brown-filled),
 .note:is(.note-lime-filled, .Material\:\:note-lime-filled),
+.note:is(.note-yellow-filled, .Material\:\:note-yellow-filled),
 .note:is(.note-red-filled, .Material\:\:note-red-filled),
 .note:is(.note-inverted-filled, .Material\:\:note-inverted-filled),
 .note:is(.note-flag-argentina-filled, .Material\:\:note-flag-argentina-filled),
@@ -418,6 +436,7 @@ body.card {
 .note:is(.note-indigo-outlined, .Material\:\:note-indigo-outlined),
 .note:is(.note-brown-outlined, .Material\:\:note-brown-outlined),
 .note:is(.note-lime-outlined, .Material\:\:note-lime-outlined),
+.note:is(.note-yellow-outlined, .Material\:\:note-yellow-outlined),
 .note:is(.note-red-outlined, .Material\:\:note-red-outlined),
 .note:is(.note-inverted-outlined, .Material\:\:note-inverted-outlined),
 .note:is(.note-base-outlined, .Material\:\:note-base-outlined),
@@ -647,6 +666,7 @@ body.card {
 .note:is(.note-indigo-ribbon, .Material\:\:note-indigo-ribbon),
 .note:is(.note-brown-ribbon, .Material\:\:note-brown-ribbon),
 .note:is(.note-lime-ribbon, .Material\:\:note-lime-ribbon),
+.note:is(.note-yellow-ribbon, .Material\:\:note-yellow-ribbon),
 .note:is(.note-red-ribbon, .Material\:\:note-red-ribbon),
 .note:is(.note-inverted-ribbon, .Material\:\:note-inverted-ribbon),
 .note:is(.note-flag-argentina-ribbon, .Material\:\:note-flag-argentina-ribbon),
@@ -765,6 +785,18 @@ body.card {
   font-size: 1rem;
 }
 
+.note .text-lg {
+  font-size: 1.2em;
+}
+
+.note .text-xl {
+  font-size: 1.35em;
+}
+
+.note .text-xxl {
+  font-size: 1.5em;
+}
+
 .note .text-base {
   font-size: var(--note-font-size);
 }
@@ -825,12 +857,30 @@ body.card {
   border-bottom: 1px solid var(--hr-color);
 }
 
-.note .mc-question-content {
+.note :is(.mc-question-content, .mc-question-field) {
   max-inline-size: 100%;
 }
 
-.note .mc-question-content:empty {
+.note :is(.mc-question-content, .mc-question-field):empty {
   display: none;
+}
+
+.note .mc-question-field img:not(:where(.replaybutton *, .replay-button *, .soundLink *)) {
+  display: block;
+  margin-inline: auto;
+}
+
+.note :is(.mc-question-content, .question-options, .question-explanation) img:not(:where(.replaybutton *, .replay-button *, .soundLink *)) {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 400px);
+  max-height: 200px;
+  object-fit: contain;
+}
+
+.note .question-options img:not(:where(.replaybutton *, .replay-button *, .soundLink *)) {
+  max-width: min(100%, 200px);
+  max-height: 160px;
 }
 
 .note.front.question-card > .question-options {
@@ -987,10 +1037,18 @@ body.card {
   flex: 1;
   min-width: 0;
   max-width: 100%;
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--mc-option-size-scale, 1));
   pointer-events: none;
   text-align: center;
   text-wrap: balance;
+}
+
+.note .question-options .mc-two-columns[data-mc-option-size="2"] {
+  --mc-option-size-scale: 1.35;
+}
+
+.note .question-options .mc-two-columns[data-mc-option-size="3"] {
+  --mc-option-size-scale: 1.5;
 }
 
 .note .question-options ol:is(.mc-two-columns, .mc2-two-columns) input {
@@ -999,12 +1057,6 @@ body.card {
   inset-block-start: var(--mc-control-center);
   inset-inline-start: .6em;
   transform: translateY(-50%);
-}
-
-.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) img {
-  max-width: 100%;
-  max-height: 8em;
-  object-fit: contain;
 }
 
 .note .question-options ol:is(.mc-labeled, .mc2-labeled) > [data-choice] {
@@ -1144,7 +1196,7 @@ body.card {
 }
 
 .note.front.question-card .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer) {
-  background: color-mix(in srgb, var(--palette-fill) 85%, var(--surface));
+  background: color-mix(in srgb, var(--font-color) 22%, var(--surface));
 }
 
 .note.front:is(.note-base-filled, .Material\:\:note-base-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
@@ -1157,6 +1209,7 @@ body.card {
 .note.front:is(.note-indigo-filled, .Material\:\:note-indigo-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is(.note-brown-filled, .Material\:\:note-brown-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is(.note-lime-filled, .Material\:\:note-lime-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
+.note.front:is(.note-yellow-filled, .Material\:\:note-yellow-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is(.note-red-filled, .Material\:\:note-red-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is([class*="note-flag-"][class$="-filled"], [class*="Material::note-flag-"][class$="-filled"]) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer) {
   background: color-mix(in srgb, var(--palette-accent) 24%, var(--note-background));
@@ -1573,7 +1626,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   justify-content: center;
   min-width: 0;
   max-width: 100%;
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--mc-option-size-scale, 1));
   pointer-events: none;
   text-align: center;
 }

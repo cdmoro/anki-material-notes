@@ -39,7 +39,7 @@
             const back = backs[backs.length - 1];
             if (!back) return;
             const tagsRaw = "{{Tags}}";
-            const reservedConfig = /^note-(?:layout|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|vibration-feedback|shuffle-options|recall-mode|limit-selections|show-selection-count)(?:-|$)/;
+            const reservedConfig = /^note-(?:layout|option-size|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|vibration-feedback|shuffle-options|recall-mode|limit-selections|show-selection-count)(?:-|$)/;
             const front = back.querySelector("[data-mc-front]");
             if (front?.mcRecallMode && back.dataset.mcFeedbackRendered === "true") return;
             const defaults = front?.mcDefaults ?? {};

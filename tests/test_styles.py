@@ -131,6 +131,18 @@ class StyleCatalogTests(unittest.TestCase):
         sources = (ROOT / "src" / "js" / "card-setup-sources.js").read_text(encoding="utf-8")
         self.assertEqual(sources, render_card_setup_sources(css))
 
+    def test_multiple_choice_selection_has_a_visible_base_highlight_in_both_modes(self):
+        css = (ROOT / "src" / "styles" / "elements.css").read_text(encoding="utf-8")
+        selector = ".note.front.question-card .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer) {"
+        start = css.index(selector)
+        rule = css[start:css.index("}", start)]
+        self.assertIn("color-mix(in srgb, var(--font-color) 22%, var(--surface))", rule)
+
+        # Base cards without appearance tags must still match the general rule.
+        self.assertIn(".note.front.question-card .question-options [data-choice]", css)
+        self.assertIn("--surface: #1d1d1d;", (ROOT / "src" / "styles" / "base.css").read_text(encoding="utf-8"))
+        self.assertIn("--dark-font-color: #e9e9e9;", (ROOT / "src" / "styles" / "base.css").read_text(encoding="utf-8"))
+
     def test_basic_answer_divider_resets_the_reviewers_native_hr(self):
         css = (ROOT / "models" / "styles.css").read_text(encoding="utf-8")
         template = (ROOT / "models" / "back.html").read_text(encoding="utf-8")
@@ -1093,6 +1105,90 @@ class AnkiStyleTests(unittest.TestCase):
         })
         self.assertEqual(set(self.collection.get_note(unselected).tags), set(choice_tags))
 
+    def test_layout_suggestions_for_image_options(self):
+        self.addon["create_note_type"](self.models, "multiple-choice", "Image quiz")
+        model = self.models.by_name("Image quiz")
+        remote = '<img src="https://example.com/sign.png" alt="Road sign">'
+        local = "<div><img src='sign.png'></div>"
+        for options, expected in (
+            ([remote, local, remote, local], 2),
+            ([remote, local], 2),
+            ([remote, "London"], 1),
+            ([remote + "<br>Road sign", local], 1),
+            ([remote + local, local], 1),
+            ([remote + "[sound:sign.mp3]", local], 1),
+            (["Yes", "No"], 3),
+        ):
+            with self.subTest(options=options):
+                note = self.collection.new_note(model)
+                note["Question"] = "Road signs?" + remote
+                note["Correct Answers"] = "A"
+                for letter, value in zip("ABCD", options):
+                    note[f"Option {letter}"] = value
+                self.collection.add_note(note, 1)
+                [(_, suggestion)] = self.addon["scan_layout_suggestions"](self.collection, [note.id])
+                self.assertEqual(suggestion.layout, expected)
+
+    def test_suggested_option_sizes_preserve_existing_layouts_and_tags(self):
+        self.addon["create_note_type"](self.models, "multiple-choice", "Quiz")
+        self.addon["create_note_type"](self.models, "multiple-choice", "Columns quiz", option_layout_default=2)
+        scan = self.addon["scan_layout_suggestions"]
+        for options, tags, model_name, expected in (
+            (["<b>90</b>", "60", "108", "129"], [], "Quiz", {"note-layout": "2", "note-option-size": "3"}),
+            (["1908", "1918", "1988", "1928"], ["note-layout-02"], "Quiz", {"note-option-size": "3"}),
+            (["0.8%", "0.5%", "4.8%", "1.5%"], [], "Quiz", {"note-layout": "2", "note-option-size": "3"}),
+            (["0,8&nbsp;%", "12%", "100 %"], [], "Columns quiz", {"note-option-size": "3"}),
+            (["5.4%", "12%", "0,25 %"], [], "Columns quiz", {"note-option-size": "2"}),
+            (["5.4", "1,75", "0.125"], [], "Quiz", {"note-layout": "2", "note-option-size": "2"}),
+            (["5.4", "12", "0.125"], [], "Quiz", {"note-layout": "2"}),
+            (["SOS", "FMI", "FBI"], [], "Quiz", {"note-layout": "2", "note-option-size": "3"}),
+            (["A", "B", "C", "D"], [], "Quiz", {"note-layout": "2", "note-option-size": "3"}),
+            (["x", "y", "z"], [], "Quiz", {"note-layout": "2", "note-option-size": "3"}),
+            (["AaA", "BBB", "Ccc"], [], "Quiz", {"note-layout": "2", "note-option-size": "3"}),
+            (["a", "Bb", "ccc", "Dddd"], [], "Quiz", {"note-layout": "2", "note-option-size": "2"}),
+            (["AaA", "BBB", "Ccccc"], [], "Quiz", {"note-layout": "2"}),
+            (["A", "B", "1"], [], "Quiz", {"note-layout": "2"}),
+            (["1/2", "3⁄4", "⅔"], [], "Quiz", {"note-layout": "2", "note-option-size": "3"}),
+            (["1/2", "7/12", "⅔"], [], "Quiz", {"note-layout": "2", "note-option-size": "2"}),
+            (["1/2", "3/0", "1/8"], [], "Quiz", {"note-layout": "2"}),
+            (["£5", "£12.50", "£8,25"], [], "Quiz", {"note-layout": "2", "note-option-size": "2"}),
+            (["5&nbsp;€", "10,50€", "15€"], [], "Columns quiz", {"note-option-size": "2"}),
+            (["$5", "$10", "$20"], [], "Quiz", {"note-layout": "2", "note-option-size": "3"}),
+            (["5&nbsp;€", "10 €", "15€"], [], "Quiz", {"note-layout": "2", "note-option-size": "3"}),
+            (["$5", "$10", "$100"], [], "Quiz", {"note-layout": "2", "note-option-size": "2"}),
+            (["¥500", "¥750", "¥1000"], [], "Quiz", {"note-layout": "2", "note-option-size": "2"}),
+            (["£5", "$10", "£20"], [], "Quiz", {"note-layout": "2"}),
+            (["£100.50", "£10", "£20"], [], "Quiz", {"note-layout": "2"}),
+            (["9:30", "14:45", "00:05"], [], "Quiz", {"note-layout": "2", "note-option-size": "2"}),
+            (["9:30", "14:60", "24:00"], [], "Quiz", {"note-layout": "2"}),
+            (["9:30", "1/2", "3/4"], [], "Quiz", {"note-layout": "2"}),
+            (["5%", "1908", "FBI"], [], "Quiz", {"note-layout": "2"}),
+            (["1", "2"], [], "Quiz", {"note-layout": "3"}),
+            (["1", "2"], [], "Columns quiz", {"note-option-size": "3"}),
+            (["1", "2", "3"], ["note-layout-1"], "Quiz", None),
+            (["1", "2", "3"], ["note-layout-2", "note-option-size-2"], "Quiz", None),
+            (["1", "2", "3"], ["note-option-size-1"], "Quiz", {"note-layout": "2"}),
+        ):
+            with self.subTest(options=options, tags=tags, model=model_name):
+                note = self.collection.new_note(self.models.by_name(model_name))
+                note["Question"] = "Choose an option"
+                note["Correct Answers"] = "A"
+                for letter, value in zip("ABCD", options):
+                    note[f"Option {letter}"] = value
+                note.tags = tags + ["subject::quiz"]
+                self.collection.add_note(note, 1)
+                suggestions = list(scan(self.collection, [note.id]))
+                if expected is None:
+                    self.assertFalse(suggestions)
+                    continue
+                [(_, suggestion)] = suggestions
+                self.assertEqual(suggestion.tag_updates(), expected)
+                self.addon["apply_layout_suggestions"](self.collection, {note.id: expected})
+                self.assertEqual(
+                    set(self.collection.get_note(note.id).tags),
+                    {*tags, "subject::quiz", *(f"Material::{key}-{value}" for key, value in expected.items())},
+                )
+
     def test_browser_layout_suggestions_apply_checked_notes_as_one_undo(self):
         app = QApplication.instance() or QApplication([])
         self.addCleanup(app.processEvents)
@@ -1167,7 +1263,7 @@ class AnkiStyleTests(unittest.TestCase):
         populate_menu(browser, menu)
 
         def choose_layouts(dialog):
-            self.assertFalse(dialog.selected_layouts())
+            self.assertFalse(dialog.selected_settings())
             self.assertFalse(dialog.apply_button.isEnabled())
             self.assertEqual({suggestion.note_id: suggestion.layout for _, suggestion in dialog.rows}, {
                 binary: 3, columns: 2, unchecked: 2, changed: 3, recall: 3, default_recall: 3,
@@ -1193,26 +1289,29 @@ class AnkiStyleTests(unittest.TestCase):
                 checkboxes[note_id].click()
             checkboxes[unchecked].click()
             app.processEvents()
-            self.assertNotIn(unchecked, dialog.selected_layouts())
+            self.assertNotIn(unchecked, dialog.selected_settings())
             two_columns, group_checkbox, _ = dialog.group_buttons[2]
             self.assertEqual(group_checkbox.checkState(), Qt.CheckState.PartiallyChecked)
             self.assertEqual(two_columns.text(), "Select all: 2 columns (4)")
             group_checkbox.click()
             app.processEvents()
-            self.assertIn(unchecked, dialog.selected_layouts())
+            self.assertIn(unchecked, dialog.selected_settings())
             self.assertEqual(two_columns.text(), "Clear: 2 columns (4)")
             self.assertEqual(group_checkbox.checkState(), Qt.CheckState.Checked)
             two_columns.click()
             app.processEvents()
             self.assertEqual(group_checkbox.checkState(), Qt.CheckState.Unchecked)
             self.assertEqual(two_columns.text(), "Select all: 2 columns (4)")
-            self.assertEqual(dialog.selected_layouts(), {
+            selected_layouts = {
                 binary: 3, changed: 3, recall: 3, default_recall: 3, other_language: 3, existing_binary: 3,
                 **dict.fromkeys(list_notes, 1),
+            }
+            self.assertEqual(dialog.selected_settings(), {
+                note_id: {"note-layout": str(layout)} for note_id, layout in selected_layouts.items()
             })
             checkboxes[columns].click()
             app.processEvents()
-            self.assertEqual(dialog.apply_button.text(), "Apply layouts (10)")
+            self.assertEqual(dialog.apply_button.text(), "Apply suggestions (10)")
             note = self.collection.get_note(changed)
             note.add_tag("Material::note-layout-1")
             self.collection.update_note(note)
