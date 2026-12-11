@@ -8,6 +8,10 @@ Elegí el tema **Anki** para usar la apariencia nativa. Mantiene los botones de 
 
 Anki muestra botones de opción cuando hay una sola respuesta correcta y casillas cuando hay varias. En el reverso se conservan tus selecciones. El modo de corrección determina qué aciertos, omisiones y errores se resaltan.
 
+Las opciones de respuesta pueden contener imágenes. Este ejemplo muestra cuatro señales de tránsito en dos columnas.
+
+<img src="/screenshots/mc-image-options.png" alt="Tarjeta en modo oscuro que pregunta qué señal indica un puesto de cruce escolar, con cuatro señales en dos columnas" width="444" />
+
 ## Modo de recuerdo activo
 
 Intentá responder de memoria antes de dar vuelta la tarjeta. El frente muestra solo la pregunta. El reverso revela las respuestas correctas junto con la explicación y la fuente, si están completas. Agregá `Material::note-recall-mode-2` para activarlo en una nota o `Material::note-recall-mode-1` para usar el repaso habitual.

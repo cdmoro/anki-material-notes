@@ -8,6 +8,10 @@ Escolha a aparência **Anki** para usar o tema nativo. Ele mantém os botões de
 
 O Anki mostra botões de opção quando há uma única resposta correta e caixas de seleção quando há várias. As opções que você marcou continuam visíveis no verso. O modo de feedback determina quais acertos, omissões e erros são destacados.
 
+As opções de resposta podem conter imagens. Este exemplo mostra quatro placas de trânsito em duas colunas.
+
+<img src="/screenshots/mc-image-options.png" alt="Cartão em modo escuro que pergunta qual placa indica uma patrulha escolar, com quatro placas em duas colunas" width="444" />
+
 ## Modo de recordação ativa
 
 Tente lembrar a resposta antes de virar o cartão. A frente mostra apenas a pergunta. O verso revela as respostas corretas e exibe a explicação e a fonte quando preenchidas. Use `Material::note-recall-mode-2` para ativar o modo em uma nota ou `Material::note-recall-mode-1` para a revisão normal.
