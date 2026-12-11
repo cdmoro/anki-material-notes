@@ -33,7 +33,7 @@ En Anki Desktop, seleccioná notas o tarjetas en **Browse**, hacé clic derecho 
 
 En Anki Desktop, seleccioná tarjetas o notas en **Browse**, hacé clic derecho y elegí **Suggest layouts…**. El complemento sugiere **Binary** cuando hay dos opciones de texto de hasta 12 caracteres cada una y una respuesta correcta. Sugiere **2 columns** cuando cada opción tiene como máximo cuatro palabras y 15 caracteres, incluidos los espacios, con un máximo de 11 caracteres por palabra. Si la opción combina un número separado y texto, como en una fecha, el límite es de nueve caracteres. Se sugiere **1 column** cuando las opciones no encajan en los diseños compactos. Si encajan en ambos, tiene prioridad Binary.
 
-Las sugerencias aparecen desmarcadas. **Note type default** muestra el layout predeterminado del tipo de nota de cada fila. Aplicar una sugerencia agrega una etiqueta que tiene prioridad sobre ese valor. Revisá las opciones y usá las casillas de **Apply** para marcar notas o grupos enteros, o seleccioná los grupos con los botones de arriba. Hacé clic en **Apply layouts** para confirmar. El complemento omite las notas con una etiqueta de distribución explícita. Las notas en modo Recall pueden recibir una etiqueta de distribución, que se aplica cuando vuelven a MCQs. Para agregar Binary a un tipo de nota anterior, usá **Upgrade note…**.
+Las sugerencias aparecen desmarcadas. **Note type default** muestra el layout predeterminado del tipo de nota de cada fila. Aplicar una sugerencia agrega una etiqueta que tiene prioridad sobre ese valor. Revisá las opciones y usá las casillas de **Apply** para marcar notas o grupos enteros, o seleccioná los grupos con los botones de arriba. Hacé clic en **Apply suggestions** para confirmar. **Option size** muestra el tamaño sugerido para las respuestas. Las notas que ya usan dos columnas pueden recibir solo una sugerencia de tamaño. Se respetan las etiquetas de layout y tamaño existentes. Las notas en modo Recall pueden recibir una etiqueta de distribución, que se aplica cuando vuelven a MCQs. Para agregar Binary a un tipo de nota anterior, usá **Upgrade note…**.
 
 ## Repasar con atajos de teclado
 
@@ -83,6 +83,16 @@ Configurá **Limit selections** y **Show selection count** por separado en **Not
 | `note-layout-3` | Muestra ✓ y ✕ lado a lado. | <span class="feedback-preview feedback-preview-layout-2 feedback-preview-binary" aria-hidden="true"><i>✓</i><i data-correct>✕</i></span> |
 
 El diseño **Binary** (`note-layout-3`) se aplica a tarjetas con exactamente dos opciones y una respuesta correcta. Cargá la respuesta afirmativa (Verdadero o Sí) en Option A y la negativa (Falso o No) en Option B. Las opciones mantienen ese orden aunque esté activada la mezcla. El texto de cada opción sirve como etiqueta accesible y la paleta de corrección indica el resultado. Las demás tarjetas usan una columna. Con Recall activado, el anverso oculta ambos botones y el reverso muestra el texto de la respuesta correcta.
+
+### Tamaño de las opciones
+
+En tarjetas de dos columnas, estos tags agrandan las respuestas en ambas caras.
+
+- `note-option-size-1` · Estándar
+- `note-option-size-2` · Extra grande (+35%). Decimales y horas. También opciones de hasta cuatro letras, porcentajes, fracciones e importes cuando superan los límites de XXL.
+- `note-option-size-3` · XXL (+50%). Enteros de hasta tres cifras, números de cuatro cifras como los años, opciones de hasta tres letras, porcentajes de hasta cuatro caracteres sin contar el espacio antes de `%` (`0,8 %`, `12%`), fracciones de hasta tres caracteres (`1/2`, `¾`) o importes enteros de hasta dos cifras (`£5`, `£12`).
+
+Cada opción admite hasta seis caracteres, incluidos los espacios. Los decimales, porcentajes e importes admiten coma o punto. Todos los importes de la nota deben usar el mismo símbolo, antes o después del número (`£12.50`, `12,50€`). Se aceptan fracciones con barra o en un solo carácter (`1/2`, `¾`) y horas de 24 horas con minutos (`9:30`, `14:45`).
 
 ### Rótulos de opciones
 

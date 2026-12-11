@@ -76,7 +76,7 @@ function savePreference(key, value) {
 function availableFinishes(color) {
     if (color === "anki") return ["base"];
     if (color === "base") return ["base", "filled", "outlined"];
-    if (color.startsWith("pattern-")) return ["ribbon"];
+    if (color.startsWith("pattern-")) return ["base", "ribbon"];
     return ["base", "filled", "outlined", "ribbon"];
 }
 

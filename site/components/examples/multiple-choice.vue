@@ -124,7 +124,11 @@
       </details>
       <div class="note back choice-answer-card">
           <div class="note front question-card">
-              <div class="body question front-content flex flex-col"><div class="mc-question-content"><span data-example-field="Question"></span><span class="mc-selection-count" aria-live="polite" hidden></span></div></div>
+              <div class="body question front-content">
+                  <div class="mc-question-content flex flex-col">
+                      <div class="mc-question-field"><span data-example-field="Question"></span><span class="mc-selection-count" aria-live="polite" hidden></span></div>
+                  </div>
+              </div>
               <div class="body question-options">
                   <ol type="A"></ol>
               </div>

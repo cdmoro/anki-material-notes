@@ -42,9 +42,9 @@ Choose a fixed appearance when every card of the type should look the same. Enab
 
 ## Suggest layouts for existing notes
 
-Select Multiple Choice notes or cards in **Browse**, right-click, and choose **Suggest layouts…**. Review the suggested groups, use the buttons to select a whole group or tick individual notes in the **Apply** column, then choose **Apply layouts**.
+Select Multiple Choice notes or cards in **Browse**, right-click, and choose **Suggest layouts…**. Review the suggested groups, use the buttons to select a whole group or tick individual notes in the **Apply** column, then choose **Apply suggestions**.
 
-Binary candidates have two short text options and one correct answer. Before applying, check that ✓ for Option A and ✕ for Option B make sense for the question. For two columns, each choice can have at most four words and 15 characters, including spaces, with up to 11 characters per word. Options with a standalone number and text, such as dates, have a nine-character limit. The scan includes Recall notes and leaves notes with existing layout tags out of the suggestions.
+Binary candidates have two short text options and one correct answer. Before applying, check that ✓ for Option A and ✕ for Option B make sense for the question. For two columns, each choice can have at most four words and 15 characters, including spaces, with up to 11 characters per word. Options with a standalone number and text, such as dates, have a nine-character limit. The scan includes Recall notes and respects existing layout and size tags. Notes already in two columns can receive an option size suggestion.
 
 ![Suggested layouts with group selection buttons and each note type’s default layout](/screenshots/addon-suggest-layouts.png)
 

@@ -8,6 +8,10 @@ Choisissez l’apparence **Anki** pour utiliser le thème natif. Elle conserve l
 
 Anki affiche des boutons radio lorsqu’il y a une seule bonne réponse et des cases à cocher lorsqu’il y en a plusieurs. Vos choix restent visibles au verso. Le mode de retour détermine quels choix corrects, oubliés ou incorrects sont mis en évidence.
 
+Les réponses proposées peuvent contenir des images. Cet exemple présente quatre panneaux de signalisation sur deux colonnes.
+
+<img src="/screenshots/mc-image-options.png" alt="Carte en mode sombre demandant quel panneau signale une patrouille scolaire, avec quatre panneaux sur deux colonnes" width="444" />
+
 ## Mode de rappel actif
 
 Essayez de retrouver la réponse de mémoire avant de retourner la carte. Le recto affiche uniquement la question. Le verso révèle les bonnes réponses ainsi que l’explication et la source si elles sont renseignées. Ajoutez `Material::note-recall-mode-2` pour activer ce mode sur une note ou `Material::note-recall-mode-1` pour le mode QCM habituel.

@@ -10,7 +10,7 @@ The style classes below can be added to field content through Anki’s HTML edit
 
 ## Text blocks and headings
 
-Wrap text content in `text-block`. Add a `subtitle` for a small heading, or use `text-sm`, `text-md`, and `text-base` to adjust supporting text.
+Wrap text content in `text-block`. Add a `subtitle` for a small heading, or use `text-sm`, `text-md`, `text-lg`, `text-xl`, `text-xxl`, and `text-base` to adjust supporting text.
 
 ```html card-preview
 <div class="text-block">

@@ -8,6 +8,10 @@ Choose the **Anki** appearance from the style selector when you want these inter
 
 Anki shows radio buttons when one choice is correct and checkboxes when multiple choices are correct. On the answer side, your selections remain visible while the card highlights correct answers, missed answers, and incorrect selections.
 
+Answer options can contain images. This example uses four road signs in a two-column layout.
+
+<img src="/screenshots/mc-image-options.png" alt="Dark-mode card asking which sign shows a school crossing patrol, with four road signs in two columns" width="444" />
+
 ## Recall mode
 
 Try to answer from memory before revealing the card. Recall mode shows only the question on the front. The back reveals the correct choices with the explanation and source, when provided. Enable it on a note with `Material::note-recall-mode-2`, or use `Material::note-recall-mode-1` for regular Multiple Choice review.

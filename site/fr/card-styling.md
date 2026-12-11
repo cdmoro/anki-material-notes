@@ -10,7 +10,7 @@ Ajoutez les classes ci-dessous au contenu des champs dans l’éditeur HTML d’
 
 ## Blocs de texte et titres
 
-Placez le texte dans un élément de classe `text-block`. Ajoutez `subtitle` pour un petit titre et utilisez `text-sm`, `text-md` ou `text-base` pour régler la taille du texte complémentaire.
+Placez le texte dans un élément de classe `text-block`. Ajoutez `subtitle` pour un petit titre et utilisez `text-sm`, `text-md`, `text-lg`, `text-xl`, `text-xxl` ou `text-base` pour régler la taille du texte complémentaire.
 
 ```html card-preview
 <div class="text-block">

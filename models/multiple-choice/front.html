@@ -17,8 +17,10 @@
     }
 </template>
 <div class="note front question-card {{Tags}}" data-mc-front>
-    <div class="body question front-content flex flex-col">
-        <div class="mc-question-content">{{Question}}</div>
+    <div class="body question front-content">
+        <div class="mc-question-content flex flex-col">
+            <div class="mc-question-field">{{Question}}</div>
+        </div>
     </div>
     <div id="answer" class="choice-answer-anchor" data-mc-answer-anchor aria-hidden="true"></div>
     <div class="body question-options">
@@ -68,7 +70,7 @@
         root.dataset.mcInitialized = "true";
 
         const tagsRaw = "{{Tags}}";
-        const reservedConfig = /^note-(?:layout|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|vibration-feedback|shuffle-options|recall-mode|limit-selections|show-selection-count)(?:-|$)/;
+        const reservedConfig = /^note-(?:layout|option-size|label-option|label-options|answer-feedback|feedback-palette|feedback-symbols|sound-feedback|vibration-feedback|shuffle-options|recall-mode|limit-selections|show-selection-count)(?:-|$)/;
         const tagTokens = Array.from(new Set([
             ...root.classList,
             ...tagsRaw.trim().split(/\s+/).filter(Boolean),
@@ -91,8 +93,9 @@
         const isAnswerSide = Boolean(root.closest("[data-mc-back]"));
         const question = root.querySelector(".question");
         const questionContent = question.querySelector(".mc-question-content");
-        questionContent.querySelectorAll(".replay-button, .replaybutton, .soundLink, audio").forEach(player => {
-            if (questionContent.contains(player)) question.append(player);
+        const questionField = questionContent.querySelector(".mc-question-field");
+        questionField.querySelectorAll(".replay-button, .replaybutton, .soundLink, audio").forEach(player => {
+            if (questionField.contains(player)) questionContent.append(player);
         });
         window.materialNotesShortcutListeners?.abort();
         const stateKey = "mc";
@@ -186,6 +189,8 @@
         list.dataset.mcFeedbackSymbols = binary ? "none" : feedbackSymbols;
         list.classList.toggle("mc-binary", binary);
         list.classList.toggle("mc-two-columns", binary || optionLayout === 2);
+        const optionSize = validChoice("option-size", 3);
+        if (optionLayout === 2 && optionSize > 1) list.dataset.mcOptionSize = optionSize;
         list.classList.toggle("mc-no-labels", binary || labelStyle === "none");
         order.filter(letter => byLetter.has(letter)).forEach(letter => list.appendChild(byLetter.get(letter)));
         const stopReviewTap = event => event.stopPropagation();
@@ -210,9 +215,9 @@
                 const part = Array.from(block.childNodes).reverse().find(node => node.textContent.trim());
                 return part?.matches?.("div, p") ? lastTextPart(part) : part;
             };
-            const endOfQuestion = lastTextPart(questionContent);
+            const endOfQuestion = lastTextPart(questionField);
             if (endOfQuestion) endOfQuestion.after(selectionCount);
-            else questionContent.append(selectionCount);
+            else questionField.append(selectionCount);
             selectionCount.textContent = `(${selected.size}/${correct.size})`;
         }
         if (!isAnswerSide) {

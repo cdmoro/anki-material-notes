@@ -84,6 +84,7 @@ Les alias de Base équivalent aux tags Base correspondants. Un tiret indique qu�
 | Violet | `note-purple-base` | `note-purple-filled` | `note-purple-outlined` | `note-purple-ribbon` | `note-purple` |
 | Rouge | `note-red-base` | `note-red-filled` | `note-red-outlined` | `note-red-ribbon` | `note-red` |
 | Bleu-vert | `note-teal-base` | `note-teal-filled` | `note-teal-outlined` | `note-teal-ribbon` | `note-teal` |
+| Jaune | `note-yellow-base` | `note-yellow-filled` | `note-yellow-outlined` | `note-yellow-ribbon` | `note-yellow` |
 | Argentine | `note-flag-argentina-base` | `note-flag-argentina-filled` | `note-flag-argentina-outlined` | `note-flag-argentina-ribbon` | `note-flag-argentina` |
 | Brésil | `note-flag-brazil-base` | `note-flag-brazil-filled` | `note-flag-brazil-outlined` | `note-flag-brazil-ribbon` | `note-flag-brazil` |
 | Chine | `note-flag-china-base` | `note-flag-china-filled` | `note-flag-china-outlined` | `note-flag-china-ribbon` | `note-flag-china` |
@@ -98,15 +99,15 @@ Les alias de Base équivalent aux tags Base correspondants. Un tiret indique qu�
 
 ### Motifs
 
-Les motifs utilisent le fond et le texte neutres de la palette par défaut. Ils sont disponibles en finition Bandeau (Ribbon).
+Les bandeaux de pays et de motifs mesurent 8 px de haut. Les bandeaux unis mesurent 4 px. Les motifs proposent la finition Base avec un fond teinté dans l’en-tête de la question et la finition Bandeau (Ribbon) avec un fond neutre, en mode clair et sombre.
 
-| Motif | Bandeau |
-| --- | --- |
-| Bandes de signalisation | `note-pattern-caution-ribbon` |
-| Drapeau à damier | `note-pattern-checkered-ribbon` |
-| Couleurs olympiques | `note-pattern-olympic-ribbon` |
-| Arc-en-ciel | `note-pattern-rainbow-ribbon` |
-| Roulette | `note-pattern-roulette-ribbon` |
-| Mire de télévision | `note-pattern-tv-bars-ribbon` |
+| Motif | Base | Bandeau |
+| --- | --- | --- |
+| Bandes de signalisation | `note-pattern-caution-base` | `note-pattern-caution-ribbon` |
+| Drapeau à damier | `note-pattern-checkered-base` | `note-pattern-checkered-ribbon` |
+| Couleurs olympiques | `note-pattern-olympic-base` | `note-pattern-olympic-ribbon` |
+| Arc-en-ciel | `note-pattern-rainbow-base` | `note-pattern-rainbow-ribbon` |
+| Roulette | `note-pattern-roulette-base` | `note-pattern-roulette-ribbon` |
+| Mire de télévision | `note-pattern-tv-bars-base` | `note-pattern-tv-bars-ribbon` |
 
 <!-- END STYLE TAG CATALOG -->

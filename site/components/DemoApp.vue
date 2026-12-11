@@ -48,6 +48,7 @@
                       <option value="indigo">Indigo</option>
                       <option value="brown">Brown</option>
                       <option value="lime">Lime</option>
+                      <option value="yellow">Yellow</option>
                       <option value="red">Red</option>
                   </optgroup>
                   <optgroup label="Country palettes">

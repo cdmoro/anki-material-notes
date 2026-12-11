@@ -6,8 +6,10 @@ import re
 from collections import Counter
 from copy import deepcopy
 from html import escape, unescape
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import NamedTuple
+from unicodedata import category
 
 from anki.consts import MODEL_CLOZE, MODEL_STD
 from anki.errors import AnkiError, NotFoundError
@@ -78,7 +80,7 @@ MULTIPLE_CHOICE_SETTINGS_URL = (
 )
 COLORS = (
     "Inverted", "Blue", "Purple", "Pink", "Teal", "Green",
-    "Orange", "Indigo", "Brown", "Lime", "Red",
+    "Orange", "Indigo", "Brown", "Lime", "Yellow", "Red",
 )
 COUNTRIES = (
     ("Argentina", "ar", "argentina"), ("Brazil", "br", "brazil"),
@@ -155,6 +157,17 @@ OPTION_LABEL_ALIASES = {
 OPTION_LABELS = set(OPTION_LABEL_CHOICES) | OPTION_LABEL_ALIASES.keys()
 REVIEW_MODE_CHOICES = {False: "MCQs", True: "Recall"}
 OPTION_LAYOUT_CHOICES = {1: "1 column", 2: "2 columns", 3: "Binary"}
+OPTION_SIZE_CHOICES = {2: "Extra large", 3: "XXL"}
+OPTION_SIZE_MAX_LENGTH = 6
+OPTION_SIZE_FORMATS = (
+    (re.compile(r"\d{1,3}"), 3),
+    (re.compile(r"\d{4}"), 3),
+    (re.compile(r"\d+[.,]\d+"), 2),
+    (re.compile(r"(?:[01]?[0-9]|2[0-3]):[0-5][0-9]"), 2),
+)
+OPTION_SIZE_PERCENTAGE = re.compile(r"\d+(?:[.,]\d+)?\s?%")
+OPTION_SIZE_FRACTION = re.compile(r"\d+\s?[/⁄]\s?(?!0+$)\d+|[¼-¾⅐-⅞↉]")
+OPTION_SIZE_CURRENCY = re.compile(r"(?:([^\d\s])\s?)?\d+(?:[.,]\d+)?(?:\s?([^\d\s]))?")
 TWO_COLUMN_OPTION_LENGTH = 15
 TWO_COLUMN_OPTION_WORDS = 4
 TWO_COLUMN_WORD_LENGTH = 11
@@ -300,7 +313,7 @@ def available_finishes(palette):
     if palette == "base":
         return ("base", "filled", "outlined")
     if palette in PATTERNS:
-        return ("ribbon",)
+        return ("base", "ribbon")
     return tuple(FINISHES)
 
 
@@ -310,7 +323,7 @@ def normalize_appearance(appearance):
         appearance["palette"] = "inverted"
     if appearance.get("palette", "base") == "base" and appearance.get("finish") == "ribbon":
         appearance["finish"] = "base"
-    if appearance.get("palette") in PATTERNS:
+    if appearance.get("palette") in PATTERNS and appearance.get("finish") not in ("base", "ribbon"):
         appearance["finish"] = "ribbon"
     return appearance
 
@@ -318,7 +331,7 @@ def normalize_appearance(appearance):
 def appearance_classes(palette="base", finish="base", centered=False):
     if palette == "base" and finish == "ribbon":
         finish = "base"
-    if palette in PATTERNS:
+    if palette in PATTERNS and finish not in ("base", "ribbon"):
         finish = "ribbon"
     classes = []
     if palette == "anki":
@@ -2699,6 +2712,14 @@ class LayoutSuggestion(NamedTuple):
     default_layout: int
     question: str
     options: tuple[str, ...]
+    option_size: int | None
+    apply_layout: bool
+
+    def tag_updates(self):
+        updates = {"note-layout": str(self.layout)} if self.apply_layout else {}
+        if self.option_size:
+            updates["note-option-size"] = str(self.option_size)
+        return updates
 
 
 def layout_field_text(value, preserve_breaks=True):
@@ -2708,12 +2729,36 @@ def layout_field_text(value, preserve_breaks=True):
     return unescape(re.sub(r"</?[a-z][^>]*>", "", html, flags=re.IGNORECASE))
 
 
-def suggest_note_layout(note, supports_binary, default_layout):
-    if any(tag.casefold().removeprefix("material::").startswith("note-layout-") for tag in note.tags):
+class LayoutImageOption(HTMLParser):
+    def __init__(self, html):
+        super().__init__()
+        self.image_count = 0
+        self.has_other_content = False
+        self.feed(html)
+        self.close()
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "img" and any(name == "src" and (value or "").strip() for name, value in attrs):
+            self.image_count += 1
+        elif tag not in {"a", "b", "br", "div", "em", "font", "i", "p", "span", "strong", "u"}:
+            self.has_other_content = True
+
+    def handle_data(self, data):
+        if data.strip():
+            self.has_other_content = True
+
+
+def suggest_note_layout(note, supports_binary, default_layout, supports_option_size):
+    tags = {tag.casefold().removeprefix("material::") for tag in note.tags}
+    has_layout_tag = any(tag.startswith("note-layout-") for tag in tags)
+    can_suggest_size = supports_option_size and not any(tag.startswith("note-option-size-") for tag in tags)
+    explicit_layout = multiple_choice_note_setting(note.tags, "note-layout", {"1", "2", "3"})
+    if has_layout_tag and (explicit_layout != "2" or not can_suggest_size):
         return None
     fields = dict(note.items())
     options = {}
     compact_text = True
+    all_image_options = True
     for letter in "ABCDEFGHIJ":
         raw = fields.get(f"Option {letter}", "")
         visible = layout_field_text(raw)
@@ -2726,6 +2771,11 @@ def suggest_note_layout(note, supports_binary, default_layout):
             continue
         options[letter] = text or "[Media]"
         compact_text = compact_text and not has_media and "\n" not in visible.strip()
+        if all_image_options and has_media:
+            image_option = LayoutImageOption(raw)
+            all_image_options = image_option.image_count == 1 and not image_option.has_other_content
+        else:
+            all_image_options = False
 
     answer_key = layout_field_text(fields.get("Correct Answers", ""), preserve_breaks=False)
     if not LAYOUT_ANSWER_KEY.fullmatch(answer_key):
@@ -2739,18 +2789,57 @@ def suggest_note_layout(note, supports_binary, default_layout):
         return None
 
     choices = tuple(options.values())
+    option_size = suggest_option_size(choices) if compact_text and can_suggest_size else None
     binary = (
         compact_text and supports_binary and len(choices) == 2 and len(correct) == 1
         and all(len(choice) <= BINARY_OPTION_LENGTH for choice in choices)
     )
-    if binary:
+    if has_layout_tag or (default_layout == 2 and option_size):
+        layout = 2
+    elif binary:
         layout = 3
-    elif compact_text and all(fits_two_column_option(choice) for choice in choices):
+    elif all_image_options or (compact_text and all(fits_two_column_option(choice) for choice in choices)):
         layout = 2
     else:
         layout = 1
+    if layout != 2:
+        option_size = None
+    if has_layout_tag and not option_size:
+        return None
+    apply_layout = not has_layout_tag and not (option_size and default_layout == 2)
     question = " ".join(layout_field_text(fields.get("Question", "")).split())
-    return LayoutSuggestion(note.id, layout, default_layout, question, choices)
+    return LayoutSuggestion(note.id, layout, default_layout, question, choices, option_size, apply_layout)
+
+
+def suggest_option_size(choices):
+    longest = max(map(len, choices))
+    if longest > OPTION_SIZE_MAX_LENGTH:
+        return None
+    for pattern, size in OPTION_SIZE_FORMATS:
+        if all(pattern.fullmatch(choice) for choice in choices):
+            return size
+    if all(OPTION_SIZE_PERCENTAGE.fullmatch(choice) for choice in choices):
+        return 3 if all(len(choice.removesuffix("%").rstrip()) <= 3 for choice in choices) else 2
+    if longest <= 4 and all(choice.isalpha() for choice in choices):
+        return 3 if longest <= 3 else 2
+    if all(OPTION_SIZE_FRACTION.fullmatch(choice) for choice in choices):
+        return 3 if longest <= 3 else 2
+    symbols = {option_currency_symbol(choice) for choice in choices}
+    if len(symbols) == 1 and None not in symbols:
+        symbol = symbols.pop()
+        amounts = [choice.strip(symbol).strip() for choice in choices]
+        return 3 if all(len(amount) <= 2 and amount.isdecimal() for amount in amounts) else 2
+    return None
+
+
+def option_currency_symbol(text):
+    match = OPTION_SIZE_CURRENCY.fullmatch(text)
+    if match:
+        prefix, suffix = match.groups()
+        symbol = prefix or suffix
+        if symbol and not (prefix and suffix) and category(symbol) == "Sc":
+            return symbol
+    return None
 
 
 def fits_two_column_option(text):
@@ -2779,7 +2868,11 @@ def scan_layout_suggestions(collection, note_ids):
                 front = model["tmpls"][0]["qfmt"]
                 if "mc-two-columns" in front:
                     default_layout = int(multiple_choice_default_choices(model)["note-layout"])
-                    settings = "mc-binary" in front, default_layout
+                    settings = (
+                        "mc-binary" in front,
+                        default_layout,
+                        "mcOptionSize" in front and "data-mc-option-size" in model["css"],
+                    )
             settings_by_type[note.mid] = settings
         settings = settings_by_type[note.mid]
         if settings is not None:
@@ -2792,19 +2885,20 @@ class LayoutSuggestionsDialog(QDialog):
     def __init__(self, parent, suggestions):
         super().__init__(parent)
         self.setWindowTitle("Suggest layouts")
-        self.resize(820, 460)
+        self.resize(900, 460)
         self.rows = []
         self.group_buttons = {}
         selection_buttons = QHBoxLayout()
 
         tree = QTreeWidget()
-        tree.setHeaderLabels(["Apply", "Question", "Options", "Note type default"])
+        tree.setHeaderLabels(["Apply", "Question", "Options", "Note type default", "Option size"])
         tree.setTreePosition(1)
         tree.header().setSectionsMovable(False)
         tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.ResizeToContents)
         tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         tree.header().setSectionResizeMode(2, QHeaderView.ResizeMode.Stretch)
         tree.header().setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        tree.header().setSectionResizeMode(4, QHeaderView.ResizeMode.ResizeToContents)
         tree.header().setStretchLastSection(False)
         for layout_id, name in OPTION_LAYOUT_CHOICES.items():
             group = [suggestion for suggestion in suggestions if suggestion.layout == layout_id]
@@ -2817,9 +2911,12 @@ class LayoutSuggestionsDialog(QDialog):
                 question = suggestion.question or "[No question text]"
                 options = "  ·  ".join(suggestion.options)
                 default_layout = OPTION_LAYOUT_CHOICES[suggestion.default_layout]
-                row = QTreeWidgetItem(section, ["", question, options, default_layout])
+                option_size = OPTION_SIZE_CHOICES.get(suggestion.option_size, "")
+                row = QTreeWidgetItem(section, ["", question, options, default_layout, option_size])
                 row.setToolTip(1, f"<qt>{escape(question)}</qt>")
                 row.setToolTip(2, "<qt>" + "<br>".join(map(escape, suggestion.options)) + "</qt>")
+                if not suggestion.apply_layout:
+                    row.setToolTip(4, "Apply this option size using the existing two-column layout.")
                 checkbox = self.add_apply_checkbox(tree, row, f"Apply to {question}")
                 checkboxes.append(checkbox)
                 self.rows.append((checkbox, suggestion))
@@ -2833,7 +2930,7 @@ class LayoutSuggestionsDialog(QDialog):
         tree.expandAll()
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
-        self.apply_button = buttons.addButton("Apply layouts", QDialogButtonBox.ButtonRole.AcceptRole)
+        self.apply_button = buttons.addButton("Apply suggestions", QDialogButtonBox.ButtonRole.AcceptRole)
         buttons.button(QDialogButtonBox.StandardButton.Cancel).setDefault(True)
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
@@ -2845,9 +2942,8 @@ class LayoutSuggestionsDialog(QDialog):
         self.update_apply_button()
 
         instructions = QLabel(
-            "These notes may fit the suggested layouts. Review the options, then select individual "
-            "notes or whole groups using the Apply checkboxes or the group buttons. "
-            "Applying a layout adds a tag that takes precedence over the note type default."
+            "Review the suggested layouts and option sizes, then select individual notes or whole "
+            "groups using the Apply checkboxes or the group buttons. Applying suggestions adds tags."
         )
         instructions.setWordWrap(True)
         layout = QVBoxLayout(self)
@@ -2868,9 +2964,9 @@ class LayoutSuggestionsDialog(QDialog):
         for checkbox in checkboxes:
             checkbox.setChecked(checked)
 
-    def selected_layouts(self):
+    def selected_settings(self):
         return {
-            suggestion.note_id: suggestion.layout
+            suggestion.note_id: suggestion.tag_updates()
             for checkbox, suggestion in self.rows if checkbox.isChecked()
         }
 
@@ -2886,16 +2982,17 @@ class LayoutSuggestionsDialog(QDialog):
             group_checkbox.setCheckState(state)
             action = "Clear" if state == Qt.CheckState.Checked else "Select all"
             button.setText(f"{action}: {OPTION_LAYOUT_CHOICES[layout_id]} ({len(checkboxes)})")
-        selected = len(self.selected_layouts())
-        self.apply_button.setText(f"Apply layouts ({selected})")
+        selected = len(self.selected_settings())
+        self.apply_button.setText(f"Apply suggestions ({selected})")
         self.apply_button.setEnabled(bool(selected))
 
 
 def apply_layout_suggestions(collection, selected):
     notes = []
     for note, suggestion in scan_layout_suggestions(collection, selected):
-        if selected[note.id] == suggestion.layout:
-            note.tags = replace_multiple_choice_tags(note.tags, {"note-layout": str(suggestion.layout)})
+        updates = suggestion.tag_updates()
+        if selected[note.id] == updates:
+            note.tags = replace_multiple_choice_tags(note.tags, updates)
             notes.append(note)
     return collection.update_notes(notes)
 
@@ -2903,11 +3000,11 @@ def apply_layout_suggestions(collection, selected):
 def suggest_browser_layouts(browser, note_ids):
     def review(suggestions):
         if not suggestions:
-            showInfo("No layout suggestions for the selected notes.", parent=browser)
+            showInfo("No layout or option size suggestions for the selected notes.", parent=browser)
             return
         dialog = LayoutSuggestionsDialog(browser, suggestions)
         if dialog.exec():
-            selected = dialog.selected_layouts()
+            selected = dialog.selected_settings()
             CollectionOp(browser, lambda col: apply_layout_suggestions(col, selected)).run_in_background()
 
     QueryOp(

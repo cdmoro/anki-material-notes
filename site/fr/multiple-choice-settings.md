@@ -33,7 +33,7 @@ Dans Anki Desktop, sélectionnez des notes ou des cartes dans **Browse**, faites
 
 Dans Anki Desktop, sélectionnez des cartes ou des notes dans **Browse**, faites un clic droit et choisissez **Suggest layouts…**. L’extension suggère **Binary** pour deux choix de 12 caractères maximum chacun et une seule bonne réponse. Elle suggère **2 columns** si chaque choix contient au plus quatre mots et 15 caractères, espaces compris, avec au plus 11 caractères par mot. Un choix qui combine un nombre isolé et du texte, comme une date, est limité à neuf caractères. **1 column** est suggéré si aucune disposition compacte ne convient. Binary est prioritaire si les deux dispositions compactes conviennent.
 
-Les suggestions sont décochées au départ. **Note type default** affiche la disposition par défaut du type de note de chaque ligne. Appliquer une suggestion ajoute un tag prioritaire sur cette disposition. Vérifiez les choix, puis utilisez les cases **Apply** pour cocher des notes ou des groupes entiers, ou sélectionnez les groupes avec les boutons au-dessus de la liste. Cliquez sur **Apply layouts** pour confirmer. L’extension ignore les notes qui ont déjà un tag de disposition. Les notes en mode Recall peuvent recevoir un tag de disposition, qui prend effet à leur retour en mode MCQs. Pour ajouter Binary à un ancien type de note, utilisez **Upgrade note…**.
+Les suggestions sont décochées au départ. **Note type default** affiche la disposition par défaut du type de note de chaque ligne. Appliquer une suggestion ajoute un tag prioritaire sur cette disposition. Vérifiez les choix, puis utilisez les cases **Apply** pour cocher des notes ou des groupes entiers, ou sélectionnez les groupes avec les boutons au-dessus de la liste. Cliquez sur **Apply suggestions** pour confirmer. **Option size** affiche la taille de texte suggérée. Les notes déjà en deux colonnes peuvent recevoir une suggestion de taille seule. Les tags de disposition et de taille existants sont conservés. Les notes en mode Recall peuvent recevoir un tag de disposition, qui prend effet à leur retour en mode MCQs. Pour ajouter Binary à un ancien type de note, utilisez **Upgrade note…**.
 
 ## Réviser avec les raccourcis clavier
 
@@ -83,6 +83,16 @@ Réglez **Limit selections** et **Show selection count** indépendamment dans **
 | `note-layout-3` | Affiche ✓ et ✕ côte à côte. | <span class="feedback-preview feedback-preview-layout-2 feedback-preview-binary" aria-hidden="true"><i>✓</i><i data-correct>✕</i></span> |
 
 La disposition **Binary** (`note-layout-3`) s’applique aux cartes qui ont exactement deux options et une seule bonne réponse. Saisissez la réponse affirmative (Vrai ou Oui) dans Option A et la réponse négative (Faux ou Non) dans Option B. Les options restent dans cet ordre même lorsque le mélange est activé. Le texte de chaque option sert de libellé accessible et la palette de retour indique le résultat. Les autres cartes s’affichent sur une colonne. Lorsque Recall est activé, le recto masque les deux boutons et le verso affiche le texte de la bonne réponse.
+
+### Taille des choix
+
+Sur les cartes à deux colonnes, ces tags agrandissent les choix au recto et au verso.
+
+- `note-option-size-1` · Standard
+- `note-option-size-2` · Très grande (+35 %). Décimaux et heures. Aussi les choix de quatre lettres maximum, les pourcentages, les fractions et les montants qui dépassent les limites de la taille XXL.
+- `note-option-size-3` · XXL (+50 %). Entiers de trois chiffres maximum, nombres à quatre chiffres comme les années, choix de trois lettres maximum, pourcentages de quatre caractères maximum sans compter l’espace avant `%` (`0,8 %`, `12 %`), fractions de trois caractères maximum (`1/2`, `¾`) ou montants entiers de deux chiffres maximum (`£5`, `£12`).
+
+Chaque choix peut comporter jusqu’à six caractères, espaces compris. Les décimaux, pourcentages et montants acceptent la virgule ou le point. Tous les montants d’une note utilisent le même symbole, avant ou après le nombre (`£12.50`, `12,50€`). Les fractions avec une barre ou en un seul caractère (`1/2`, `¾`) et les heures au format 24 heures avec minutes (`9:30`, `14:45`) sont prises en charge.
 
 ### Libellés des options
 

@@ -262,6 +262,20 @@ body.card {
   --link-light: #616000;
 }
 
+.note:is(.note-yellow, .Material\:\:note-yellow),
+.note:is(.note-yellow-base, .Material\:\:note-yellow-base),
+.note:is(.note-yellow-filled, .Material\:\:note-yellow-filled),
+.note:is(.note-yellow-outlined, .Material\:\:note-yellow-outlined),
+.note:is(.note-yellow-ribbon, .Material\:\:note-yellow-ribbon) {
+  --palette-light: #876600;
+  --palette-dark: #fff176;
+  --fill-light: #fff9c4;
+  --fill-dark: #40391d;
+  --ink-light: #2b2300;
+  --link-light: #755700;
+  --front-light: #ffeb3b;
+}
+
 .note:is(.note-red, .Material\:\:note-red),
 .note:is(.note-red-base, .Material\:\:note-red-base),
 .note:is(.note-red-filled, .Material\:\:note-red-filled),
@@ -329,6 +343,8 @@ body.card {
 .note:is(.note-brown-ribbon, .Material\:\:note-brown-ribbon),
 .note:is(.note-lime-base, .Material\:\:note-lime-base),
 .note:is(.note-lime-ribbon, .Material\:\:note-lime-ribbon),
+.note:is(.note-yellow-base, .Material\:\:note-yellow-base),
+.note:is(.note-yellow-ribbon, .Material\:\:note-yellow-ribbon),
 .note:is(.note-red-base, .Material\:\:note-red-base),
 .note:is(.note-red-ribbon, .Material\:\:note-red-ribbon),
 .note:is(.note-blue, .Material\:\:note-blue),
@@ -340,6 +356,7 @@ body.card {
 .note:is(.note-indigo, .Material\:\:note-indigo),
 .note:is(.note-brown, .Material\:\:note-brown),
 .note:is(.note-lime, .Material\:\:note-lime),
+.note:is(.note-yellow, .Material\:\:note-yellow),
 .note:is(.note-red, .Material\:\:note-red),
 .note:is(.note-flag-argentina-base, .Material\:\:note-flag-argentina-base),
 .note:is(.note-flag-argentina-ribbon, .Material\:\:note-flag-argentina-ribbon),
@@ -390,6 +407,7 @@ body.card {
 .note:is(.note-indigo-filled, .Material\:\:note-indigo-filled),
 .note:is(.note-brown-filled, .Material\:\:note-brown-filled),
 .note:is(.note-lime-filled, .Material\:\:note-lime-filled),
+.note:is(.note-yellow-filled, .Material\:\:note-yellow-filled),
 .note:is(.note-red-filled, .Material\:\:note-red-filled),
 .note:is(.note-inverted-filled, .Material\:\:note-inverted-filled),
 .note:is(.note-flag-argentina-filled, .Material\:\:note-flag-argentina-filled),
@@ -418,6 +436,7 @@ body.card {
 .note:is(.note-indigo-outlined, .Material\:\:note-indigo-outlined),
 .note:is(.note-brown-outlined, .Material\:\:note-brown-outlined),
 .note:is(.note-lime-outlined, .Material\:\:note-lime-outlined),
+.note:is(.note-yellow-outlined, .Material\:\:note-yellow-outlined),
 .note:is(.note-red-outlined, .Material\:\:note-red-outlined),
 .note:is(.note-inverted-outlined, .Material\:\:note-inverted-outlined),
 .note:is(.note-base-outlined, .Material\:\:note-base-outlined),
@@ -473,6 +492,7 @@ body.card {
   --front-light: #a8d7f3;
   --front-dark: #234b67;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #74acdf 0 33%, #fffaf0 33% 47%, #daaa3a 47% 53%, #fffaf0 53% 67%, #74acdf 67% 100%);
 }
 
@@ -490,6 +510,7 @@ body.card {
   --link-light: #006b34;
   --front-dark: #116039;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #006e33 0 27%, #ffdf00 27% 44%, #23408e 44% 56%, #ffdf00 56% 73%, #006e33 73% 100%);
 }
 
@@ -507,6 +528,7 @@ body.card {
   --link-light: #b41720;
   --front-dark: #991923;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #c9141e 0.00% 33.33%, #c9141e 33.33% 66.67%, #ffda44 66.67% 100.00%);
 }
 
@@ -522,6 +544,7 @@ body.card {
   --ink-dark: #ffffff;
   --front-dark: #243874;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #284799 0.00% 33.33%, #ffffff 33.33% 66.67%, #ed2939 66.67% 100.00%);
 }
 
@@ -537,6 +560,7 @@ body.card {
   --ink-dark: #fff2cb;
   --front-dark: #343236;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #29282a 0.00% 33.33%, #d22c36 33.33% 66.67%, #ffce41 66.67% 100.00%);
 }
 
@@ -552,6 +576,7 @@ body.card {
   --ink-dark: #ffffff;
   --front-dark: #22598d;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #0d5eaf 0.00% 20.00%, #ffffff 20.00% 40.00%, #0d5eaf 40.00% 60.00%, #ffffff 60.00% 80.00%, #0d5eaf 80.00% 100.00%);
 }
 
@@ -568,6 +593,7 @@ body.card {
   --link-light: #006b34;
   --front-dark: #166540;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #009246 0.00% 33.33%, #ffffff 33.33% 66.67%, #ce2b37 66.67% 100.00%);
 }
 
@@ -585,6 +611,7 @@ body.card {
   --front-light: #fff5e8;
   --front-dark: #572333;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #fff4e4 0.00% 20.00%, #fff4e4 20.00% 40.00%, #bc2945 40.00% 60.00%, #fff4e4 60.00% 80.00%, #fff4e4 80.00% 100.00%);
 }
 
@@ -601,6 +628,7 @@ body.card {
   --ink-dark: #fff3da;
   --front-dark: #214a3d;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #1f6149 0.00% 33.33%, #fff3da 33.33% 66.67%, #c02c42 66.67% 100.00%);
 }
 
@@ -616,6 +644,7 @@ body.card {
   --ink-dark: #ffffff;
   --front-dark: #223c66;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right, #213f74 0.00% 20.00%, #ffffff 20.00% 40.00%, #c52a42 40.00% 60.00%, #ffffff 60.00% 80.00%, #213f74 80.00% 100.00%);
 }
 
@@ -631,6 +660,7 @@ body.card {
   --ink-dark: #ffffff;
   --front-dark: #84203f;
   --country-stripe-content: "";
+  --ribbon-height: 8px;
   --country-stripe: linear-gradient(to right,
     #b31942 0 10%, #ffffff 10% 20%, #b31942 20% 30%, #ffffff 30% 40%,
     #284779 40% 60%,
@@ -647,6 +677,7 @@ body.card {
 .note:is(.note-indigo-ribbon, .Material\:\:note-indigo-ribbon),
 .note:is(.note-brown-ribbon, .Material\:\:note-brown-ribbon),
 .note:is(.note-lime-ribbon, .Material\:\:note-lime-ribbon),
+.note:is(.note-yellow-ribbon, .Material\:\:note-yellow-ribbon),
 .note:is(.note-red-ribbon, .Material\:\:note-red-ribbon),
 .note:is(.note-inverted-ribbon, .Material\:\:note-inverted-ribbon),
 .note:is(.note-flag-argentina-ribbon, .Material\:\:note-flag-argentina-ribbon),
@@ -672,35 +703,68 @@ body.card {
   --answer-divider-width: 1px;
 }
 
+.note:is(.note-pattern-checkered-base, .Material\:\:note-pattern-checkered-base),
 .note:is(.note-pattern-checkered-ribbon, .Material\:\:note-pattern-checkered-ribbon) {
+  --fill-light: #f1f1ef;
+  --fill-dark: #272727;
   --ribbon-height: 8px;
   --ribbon-pattern: conic-gradient(#fff 0 25%, #121212 25% 50%, #fff 50% 75%, #121212 75% 100%) left top / var(--ribbon-height) var(--ribbon-height) repeat;
 }
 
+.note:is(.note-pattern-caution-base, .Material\:\:note-pattern-caution-base),
 .note:is(.note-pattern-caution-ribbon, .Material\:\:note-pattern-caution-ribbon) {
+  --fill-light: #fff6d5;
+  --fill-dark: #302c21;
+  --ribbon-height: 8px;
   --ribbon-pattern: repeating-linear-gradient(135deg, #ffd600 0 12px, #171717 12px 24px);
 }
 
+.note:is(.note-pattern-rainbow-base, .Material\:\:note-pattern-rainbow-base),
 .note:is(.note-pattern-rainbow-ribbon, .Material\:\:note-pattern-rainbow-ribbon) {
+  --fill-light: #faf0fa;
+  --fill-dark: #302633;
+  --ribbon-height: 8px;
   --ribbon-pattern: linear-gradient(to right, #e53935 0 16.67%, #fb8c00 16.67% 33.33%, #fdd835 33.33% 50%, #43a047 50% 66.67%, #1e88e5 66.67% 83.33%, #8e24aa 83.33% 100%);
 }
 
+.note:is(.note-pattern-olympic-base, .Material\:\:note-pattern-olympic-base),
 .note:is(.note-pattern-olympic-ribbon, .Material\:\:note-pattern-olympic-ribbon) {
+  --fill-light: #ecf5fa;
+  --fill-dark: #233039;
+  --ribbon-height: 8px;
   --ribbon-pattern: linear-gradient(to right, #0085c7 0 20%, #f4c300 20% 40%, #000 40% 60%, #009f3d 60% 80%, #df0024 80% 100%);
 }
 
+.note:is(.note-pattern-roulette-base, .Material\:\:note-pattern-roulette-base),
 .note:is(.note-pattern-roulette-ribbon, .Material\:\:note-pattern-roulette-ribbon) {
+  --fill-light: #edf5ed;
+  --fill-dark: #233129;
+  --ribbon-height: 8px;
   --roulette-half-width: calc(50% - 12px);
   --ribbon-pattern:
     repeating-linear-gradient(to left, #161616 0 24px, #cb252e 24px 48px) left / var(--roulette-half-width) 100% no-repeat,
     repeating-linear-gradient(to right, #cb252e 0 24px, #161616 24px 48px) right / var(--roulette-half-width) 100% no-repeat #16854b;
 }
 
+.note:is(.note-pattern-tv-bars-base, .Material\:\:note-pattern-tv-bars-base),
 .note:is(.note-pattern-tv-bars-ribbon, .Material\:\:note-pattern-tv-bars-ribbon) {
+  --fill-light: #edf2fb;
+  --fill-dark: #262c3a;
+  --ribbon-height: 8px;
   --ribbon-pattern: linear-gradient(to right,
     #fff 0 14.29%, #ff0 14.29% 28.57%, #0ff 28.57% 42.86%,
     #0f0 42.86% 57.14%, #f0f 57.14% 71.43%, #f00 71.43% 85.71%, #00f 85.71% 100%
   );
+}
+
+.note:is(.note-pattern-checkered-base, .Material\:\:note-pattern-checkered-base),
+.note:is(.note-pattern-caution-base, .Material\:\:note-pattern-caution-base),
+.note:is(.note-pattern-rainbow-base, .Material\:\:note-pattern-rainbow-base),
+.note:is(.note-pattern-olympic-base, .Material\:\:note-pattern-olympic-base),
+.note:is(.note-pattern-roulette-base, .Material\:\:note-pattern-roulette-base),
+.note:is(.note-pattern-tv-bars-base, .Material\:\:note-pattern-tv-bars-base) {
+  --ribbon-content: "";
+  --accent-color: var(--palette-fill);
 }
 
 .note.front::before {
@@ -765,6 +829,18 @@ body.card {
   font-size: 1rem;
 }
 
+.note .text-lg {
+  font-size: 1.2em;
+}
+
+.note .text-xl {
+  font-size: 1.35em;
+}
+
+.note .text-xxl {
+  font-size: 1.5em;
+}
+
 .note .text-base {
   font-size: var(--note-font-size);
 }
@@ -825,12 +901,30 @@ body.card {
   border-bottom: 1px solid var(--hr-color);
 }
 
-.note .mc-question-content {
+.note :is(.mc-question-content, .mc-question-field) {
   max-inline-size: 100%;
 }
 
-.note .mc-question-content:empty {
+.note :is(.mc-question-content, .mc-question-field):empty {
   display: none;
+}
+
+.note .mc-question-field img:not(:where(.replaybutton *, .replay-button *, .soundLink *)) {
+  display: block;
+  margin-inline: auto;
+}
+
+.note :is(.mc-question-content, .question-options, .question-explanation) img:not(:where(.replaybutton *, .replay-button *, .soundLink *)) {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 400px);
+  max-height: 200px;
+  object-fit: contain;
+}
+
+.note .question-options img:not(:where(.replaybutton *, .replay-button *, .soundLink *)) {
+  max-width: min(100%, 200px);
+  max-height: 160px;
 }
 
 .note.front.question-card > .question-options {
@@ -987,10 +1081,18 @@ body.card {
   flex: 1;
   min-width: 0;
   max-width: 100%;
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--mc-option-size-scale, 1));
   pointer-events: none;
   text-align: center;
   text-wrap: balance;
+}
+
+.note .question-options .mc-two-columns[data-mc-option-size="2"] {
+  --mc-option-size-scale: 1.35;
+}
+
+.note .question-options .mc-two-columns[data-mc-option-size="3"] {
+  --mc-option-size-scale: 1.5;
 }
 
 .note .question-options ol:is(.mc-two-columns, .mc2-two-columns) input {
@@ -999,12 +1101,6 @@ body.card {
   inset-block-start: var(--mc-control-center);
   inset-inline-start: .6em;
   transform: translateY(-50%);
-}
-
-.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) img {
-  max-width: 100%;
-  max-height: 8em;
-  object-fit: contain;
 }
 
 .note .question-options ol:is(.mc-labeled, .mc2-labeled) > [data-choice] {
@@ -1144,7 +1240,7 @@ body.card {
 }
 
 .note.front.question-card .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer) {
-  background: color-mix(in srgb, var(--palette-fill) 85%, var(--surface));
+  background: color-mix(in srgb, var(--font-color) 22%, var(--surface));
 }
 
 .note.front:is(.note-base-filled, .Material\:\:note-base-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
@@ -1157,6 +1253,7 @@ body.card {
 .note.front:is(.note-indigo-filled, .Material\:\:note-indigo-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is(.note-brown-filled, .Material\:\:note-brown-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is(.note-lime-filled, .Material\:\:note-lime-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
+.note.front:is(.note-yellow-filled, .Material\:\:note-yellow-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is(.note-red-filled, .Material\:\:note-red-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is([class*="note-flag-"][class$="-filled"], [class*="Material::note-flag-"][class$="-filled"]) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer) {
   background: color-mix(in srgb, var(--palette-accent) 24%, var(--note-background));
@@ -1573,7 +1670,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   justify-content: center;
   min-width: 0;
   max-width: 100%;
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--mc-option-size-scale, 1));
   pointer-events: none;
   text-align: center;
 }

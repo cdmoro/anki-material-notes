@@ -72,7 +72,7 @@ For more about tags in Anki, see the [Anki Manual](https://docs.ankiweb.net/edit
 
 The Base aliases produce the same result as the corresponding Base tags. A dash indicates an unavailable tag. The default Base appearance applies with no palette tag. Anki is a single native-style appearance for Multiple Choice, with centered content, native controls, and square answer borders. Country palettes add a flag-inspired stripe to the front. Inverted uses black in light mode and white in dark mode for the Base header and the Ribbon stripe.
 
-Patterns use the neutral background and text of the default palette. They are available as Ribbon.
+Country and pattern stripes are 8 px high. Solid-color ribbons are 4 px high. Patterns offer Base with a tinted question header and Ribbon with a neutral card background in light and dark mode.
 
 <!-- BEGIN STYLE TAG CATALOG -->
 
@@ -91,6 +91,7 @@ Patterns use the neutral background and text of the default palette. They are av
 | Purple | `note-purple-base` | `note-purple-filled` | `note-purple-outlined` | `note-purple-ribbon` | `note-purple` |
 | Red | `note-red-base` | `note-red-filled` | `note-red-outlined` | `note-red-ribbon` | `note-red` |
 | Teal | `note-teal-base` | `note-teal-filled` | `note-teal-outlined` | `note-teal-ribbon` | `note-teal` |
+| Yellow | `note-yellow-base` | `note-yellow-filled` | `note-yellow-outlined` | `note-yellow-ribbon` | `note-yellow` |
 | Argentina | `note-flag-argentina-base` | `note-flag-argentina-filled` | `note-flag-argentina-outlined` | `note-flag-argentina-ribbon` | `note-flag-argentina` |
 | Brazil | `note-flag-brazil-base` | `note-flag-brazil-filled` | `note-flag-brazil-outlined` | `note-flag-brazil-ribbon` | `note-flag-brazil` |
 | China | `note-flag-china-base` | `note-flag-china-filled` | `note-flag-china-outlined` | `note-flag-china-ribbon` | `note-flag-china` |
@@ -105,13 +106,13 @@ Patterns use the neutral background and text of the default palette. They are av
 
 ### Patterns
 
-| Pattern | Ribbon |
-| --- | --- |
-| Caution Stripes | `note-pattern-caution-ribbon` |
-| Checkered Flag | `note-pattern-checkered-ribbon` |
-| Olympic Colors | `note-pattern-olympic-ribbon` |
-| Rainbow | `note-pattern-rainbow-ribbon` |
-| Roulette | `note-pattern-roulette-ribbon` |
-| TV Color Bars | `note-pattern-tv-bars-ribbon` |
+| Pattern | Base | Ribbon |
+| --- | --- | --- |
+| Caution Stripes | `note-pattern-caution-base` | `note-pattern-caution-ribbon` |
+| Checkered Flag | `note-pattern-checkered-base` | `note-pattern-checkered-ribbon` |
+| Olympic Colors | `note-pattern-olympic-base` | `note-pattern-olympic-ribbon` |
+| Rainbow | `note-pattern-rainbow-base` | `note-pattern-rainbow-ribbon` |
+| Roulette | `note-pattern-roulette-base` | `note-pattern-roulette-ribbon` |
+| TV Color Bars | `note-pattern-tv-bars-base` | `note-pattern-tv-bars-ribbon` |
 
 <!-- END STYLE TAG CATALOG -->

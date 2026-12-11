@@ -51,6 +51,18 @@
   font-size: 1rem;
 }
 
+.note .text-lg {
+  font-size: 1.2em;
+}
+
+.note .text-xl {
+  font-size: 1.35em;
+}
+
+.note .text-xxl {
+  font-size: 1.5em;
+}
+
 .note .text-base {
   font-size: var(--note-font-size);
 }
@@ -111,12 +123,30 @@
   border-bottom: 1px solid var(--hr-color);
 }
 
-.note .mc-question-content {
+.note :is(.mc-question-content, .mc-question-field) {
   max-inline-size: 100%;
 }
 
-.note .mc-question-content:empty {
+.note :is(.mc-question-content, .mc-question-field):empty {
   display: none;
+}
+
+.note .mc-question-field img:not(:where(.replaybutton *, .replay-button *, .soundLink *)) {
+  display: block;
+  margin-inline: auto;
+}
+
+.note :is(.mc-question-content, .question-options, .question-explanation) img:not(:where(.replaybutton *, .replay-button *, .soundLink *)) {
+  width: auto;
+  height: auto;
+  max-width: min(100%, 400px);
+  max-height: 200px;
+  object-fit: contain;
+}
+
+.note .question-options img:not(:where(.replaybutton *, .replay-button *, .soundLink *)) {
+  max-width: min(100%, 200px);
+  max-height: 160px;
 }
 
 .note.front.question-card > .question-options {
@@ -273,10 +303,18 @@
   flex: 1;
   min-width: 0;
   max-width: 100%;
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--mc-option-size-scale, 1));
   pointer-events: none;
   text-align: center;
   text-wrap: balance;
+}
+
+.note .question-options .mc-two-columns[data-mc-option-size="2"] {
+  --mc-option-size-scale: 1.35;
+}
+
+.note .question-options .mc-two-columns[data-mc-option-size="3"] {
+  --mc-option-size-scale: 1.5;
 }
 
 .note .question-options ol:is(.mc-two-columns, .mc2-two-columns) input {
@@ -285,12 +323,6 @@
   inset-block-start: var(--mc-control-center);
   inset-inline-start: .6em;
   transform: translateY(-50%);
-}
-
-.note .question-options ol:is(.mc-two-columns, .mc2-two-columns) img {
-  max-width: 100%;
-  max-height: 8em;
-  object-fit: contain;
 }
 
 .note .question-options ol:is(.mc-labeled, .mc2-labeled) > [data-choice] {
@@ -430,7 +462,7 @@
 }
 
 .note.front.question-card .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer) {
-  background: color-mix(in srgb, var(--palette-fill) 85%, var(--surface));
+  background: color-mix(in srgb, var(--font-color) 22%, var(--surface));
 }
 
 .note.front:is(.note-base-filled, .Material\:\:note-base-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
@@ -443,6 +475,7 @@
 .note.front:is(.note-indigo-filled, .Material\:\:note-indigo-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is(.note-brown-filled, .Material\:\:note-brown-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is(.note-lime-filled, .Material\:\:note-lime-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
+.note.front:is(.note-yellow-filled, .Material\:\:note-yellow-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is(.note-red-filled, .Material\:\:note-red-filled) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer),
 .note.front:is([class*="note-flag-"][class$="-filled"], [class*="Material::note-flag-"][class$="-filled"]) .question-options [data-choice]:has(input:checked):not(.correct-answer):not(.wrong-answer) {
   background: color-mix(in srgb, var(--palette-accent) 24%, var(--note-background));
@@ -859,7 +892,7 @@ body.card:has(.note:is(.note-anki, .Material\:\:note-anki)) {
   justify-content: center;
   min-width: 0;
   max-width: 100%;
-  font-size: 1.5rem;
+  font-size: calc(1.5rem * var(--mc-option-size-scale, 1));
   pointer-events: none;
   text-align: center;
 }

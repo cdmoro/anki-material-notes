@@ -31,9 +31,9 @@ In Anki Desktop, select notes or cards in **Browse**, right-click, and choose **
 
 ## Suggest layouts for selected notes
 
-In Anki Desktop, select cards or notes in **Browse**, then right-click and choose **Suggest layouts…**. **Binary** is suggested for two text options of up to 12 characters each with one correct answer. **2 columns** is suggested when each option has at most four words and 15 characters, including spaces, with up to 11 characters per word. Options with a standalone number and text, such as dates, have a nine-character limit. **1 column** is suggested when neither compact layout suits the options. Binary takes priority when both compact layouts qualify.
+In Anki Desktop, select cards or notes in **Browse**, then right-click and choose **Suggest layouts…**. **Binary** is suggested for two text options of up to 12 characters each with one correct answer. **2 columns** is suggested when every option consists of a single image or when all options are short text. Each text option can have up to four words and 15 characters, including spaces, with up to 11 characters per word. Options with a standalone number and text, such as dates, have a nine-character limit. **1 column** is suggested for notes that mix text and images in their options or when neither compact layout fits. Binary takes priority when both compact layouts qualify.
 
-Suggestions start unchecked. **Note type default** shows the saved layout for each row’s note type. Applying a suggestion adds a tag that takes precedence over that default. Review the options, then use the **Apply** checkboxes to select notes or entire groups, or use the buttons above the list to select groups. Click **Apply layouts** to confirm. The add-on skips notes with an explicit layout tag. Recall notes can receive a layout tag, which takes effect when they return to MCQs. If your note type predates Binary, use **Upgrade note…** to add support.
+Suggestions start unchecked. **Note type default** shows the saved layout for each row’s note type. **Option size** shows the suggested text size for matching two-column notes. Notes already using two columns can receive a size suggestion on its own. Existing layout and size tags are respected. Review the options, select notes or groups, and click **Apply suggestions**. Recall notes can receive tags that take effect when they return to MCQs. Use **Upgrade note…** to update the card templates and styling on older note types.
 
 ## Review with keyboard shortcuts
 
@@ -93,6 +93,18 @@ Set **Limit selections** and **Show selection count** independently in **Note se
 | Material theme | Anki theme |
 | --- | --- |
 | ![Binary layout in the Material theme](screenshots/mc-layout-binary.png) | ![Binary layout in the Anki theme](screenshots/mc-layout-binary-anki.png) |
+
+### Option size
+
+These tags enlarge the answer text on both sides of a two-column card.
+
+| Tag | Size | Suggested when all options share one of these formats |
+| --- | --- | --- |
+| `note-option-size-1` | Standard | Use this tag to keep the standard size. |
+| `note-option-size-2` | Extra large (+35%) | Decimals, times, or sets of text, percentages, fractions, or currency amounts that exceed the XXL limits. Text options can have up to four letters in any case. |
+| `note-option-size-3` | XXL (+50%) | Integers of up to three digits, four-digit numbers such as years, text of up to three letters, percentages of up to four characters excluding the space before `%` (`0.8%`, `12%`), fractions of up to three characters (`1/2`, `¾`), or whole currency amounts of up to two digits (`£5`, `£12`). |
+
+Each option can have up to six characters, including spaces. Decimals, percentages, and currency amounts accept a comma or a point. Currency amounts use the same symbol throughout a note, before or after the number (such as `£5`, `£12.50`, or `12,50€` in a euro note). Fractions can use a slash or a single fraction character (`1/2`, `¾`). Times use 24-hour hours and minutes (`9:30`, `14:45`).
 
 ### Option labels
 

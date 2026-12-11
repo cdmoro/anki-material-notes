@@ -10,7 +10,7 @@ Agregá las clases de abajo al contenido de los campos desde el editor HTML de A
 
 ## Bloques de texto y encabezados
 
-Envolvé el texto en un elemento con la clase `text-block`. Agregá `subtitle` para un encabezado breve y usá `text-sm`, `text-md` o `text-base` para ajustar el tamaño del texto complementario.
+Envolvé el texto en un elemento con la clase `text-block`. Agregá `subtitle` para un encabezado breve y usá `text-sm`, `text-md`, `text-lg`, `text-xl`, `text-xxl` o `text-base` para ajustar el tamaño del texto complementario.
 
 ```html card-preview
 <div class="text-block">
