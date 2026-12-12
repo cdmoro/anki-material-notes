@@ -75,7 +75,8 @@ OPTION_LAYOUT_CONFIG_KEY = "multiple_choice_option_layout_default"
 NOTE_TYPES = json.loads((MODEL_DIR / "presets.json").read_text(encoding="utf-8"))
 DOCUMENTATION_URL = "https://anki-material-notes.netlify.app/"
 GUIDE_URL = "https://github.com/cdmoro/anki-material-notes/blob/main/docs/using-style-tags.md"
-MULTIPLE_CHOICE_SETTINGS_URL = (
+MULTIPLE_CHOICE_SETTINGS_URL = f"{DOCUMENTATION_URL}multiple-choice-settings"
+LEGACY_MULTIPLE_CHOICE_SETTINGS_URL = (
     "https://github.com/cdmoro/anki-material-notes/blob/main/docs/multiple-choice-settings.md"
 )
 COLORS = (
@@ -108,6 +109,12 @@ PALETTE_NAMES = {
 FINISHES = {"base": "Base", "filled": "Filled", "outlined": "Outlined", "ribbon": "Ribbon"}
 MULTIPLE_CHOICE_KIND = "multiple-choice"
 CUSTOM_KIND = "custom"
+UPGRADE_PREFERENCES = {
+    "full": "Templates and CSS",
+    "css": "CSS only",
+    "skip": "Skip upgrades",
+}
+UPGRADE_PREFERENCE_KEY = "mfc_upgrade_preference"
 CUSTOM_CSS_START = "/* Material Notes: managed styles start */"
 CUSTOM_CSS_END = "/* Material Notes: managed styles end */"
 TEMPLATE_SIDES = (("qfmt", "front"), ("afmt", "back"), ("bqfmt", "front"), ("bafmt", "back"))
@@ -911,14 +918,28 @@ def stylesheet_needs_upgrade(model, latest_css):
 
 
 def multiple_choice_templates_match(installed, latest):
-    # Unused options can leave blank lines before the list's closing tag.
     def front(template):
-        return re.sub(r"\n(?:[ \t]*\n)+(?=[ \t]*</ol>)", "\n", template["qfmt"], count=1).rstrip("\r\n")
+        # The documentation link in the opening comment does not require an upgrade.
+        source = template["qfmt"].replace(
+            f"Supported values: {LEGACY_MULTIPLE_CHOICE_SETTINGS_URL} -->",
+            f"Supported values: {MULTIPLE_CHOICE_SETTINGS_URL} -->",
+            1,
+        )
+        # Unused options can leave blank lines before the list's closing tag.
+        return re.sub(r"\n(?:[ \t]*\n)+(?=[ \t]*</ol>)", "\n", source, count=1).rstrip("\r\n")
 
     # The back starts with a script tag that may be saved without its indent.
     return front(installed) == front(latest) and (
         installed["afmt"].lstrip(" \t").rstrip("\r\n") == latest["afmt"].lstrip(" \t").rstrip("\r\n")
     )
+
+
+def upgrade_preference(model):
+    default = "css" if note_type_kind(model) == CUSTOM_KIND else "full"
+    preference = model.get(UPGRADE_PREFERENCE_KEY, default)
+    if preference in UPGRADE_PREFERENCES and not (preference == "full" and default == "css"):
+        return preference
+    return default
 
 
 def prepare_note_type_upgrade(model, css, *, css_only=False):
@@ -1075,7 +1096,12 @@ def save_multiple_choice_defaults(models, model, requested, latest):
         key: requested[field] for key, field, _, _ in MULTIPLE_CHOICE_DEFAULT_FIELDS
         if current[field] != requested[field]
     }
+    preference = requested.get(UPGRADE_PREFERENCE_KEY)
     if not changes:
+        if preference is not None and preference != model.get(UPGRADE_PREFERENCE_KEY):
+            updated = deepcopy(model)
+            updated[UPGRADE_PREFERENCE_KEY] = preference
+            models.update_dict(updated)
         return True
     needs_feedback_css = (
         changes.get("feedbackSymbols", "none") != "none"
@@ -1100,6 +1126,8 @@ def save_multiple_choice_defaults(models, model, requested, latest):
         return False
 
     updated = deepcopy(model)
+    if preference is not None:
+        updated[UPGRADE_PREFERENCE_KEY] = preference
     updated["tmpls"][0]["qfmt"] = render_multiple_choice_defaults(installed["qfmt"], {**defaults, **changes})
     for key, field, _, _ in MULTIPLE_CHOICE_DEFAULT_FIELDS:
         if key in changes:
@@ -1120,10 +1148,13 @@ def edit_note_type_settings(
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none",
     sound_feedback=0, vibration_feedback=0, recall_mode=False,
     limit_selections=False, show_selection_count=False, confirm_remove_options=None,
+    preferred_upgrade=None,
 ):
     kind = note_type_kind(model)
+    updated = deepcopy(model)
+    if preferred_upgrade is not None:
+        updated[UPGRADE_PREFERENCE_KEY] = preferred_upgrade
     if kind == CUSTOM_KIND and model["type"] in (MODEL_STD, MODEL_CLOZE):
-        updated = deepcopy(model)
         current_style = model["mfc_style_application"]
         current_appearance = normalize_appearance(model.get("mfc_appearance"))
         appearance = normalize_appearance(appearance)
@@ -1166,7 +1197,6 @@ def edit_note_type_settings(
     if vibration_feedback not in (0, 1):
         vibration_feedback = 0
 
-    updated = deepcopy(model)
     current_count = multiple_choice_option_count(
         model, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
     ) if is_multiple_choice else None
@@ -1745,6 +1775,15 @@ class EditNoteTypeDialog(QDialog):
         note_group = QGroupBox("Note type")
         note_layout = QFormLayout(note_group)
         note_layout.addRow("Name", QLabel(model["name"]))
+        self.upgrade_preference = QComboBox()
+        preferences = ("css", "skip") if kind == CUSTOM_KIND else UPGRADE_PREFERENCES
+        for value in preferences:
+            self.upgrade_preference.addItem(UPGRADE_PREFERENCES[value], value)
+        self.upgrade_preference.setCurrentIndex(self.upgrade_preference.findData(upgrade_preference(model)))
+        self.upgrade_preference.setToolTip(
+            "CSS only preserves the card templates. Skip upgrades excludes this type from Upgrade all."
+        )
+        note_layout.addRow("Upgrades", self.upgrade_preference)
         if self.is_multiple_choice:
             option_count_label = QLabel("Number of options")
             option_count_label.setBuddy(self.option_count)
@@ -1792,6 +1831,7 @@ class EditNoteTypeDialog(QDialog):
             self.multiple_choice_controls.hide()
             layout.addWidget(self.appearance)
         layout.addWidget(buttons)
+        self.saved_settings = self.settings_values()
 
     def update_option_count_controls(self, count):
         self.reset_option_count.setVisible(count != self.saved_option_count)
@@ -1816,25 +1856,40 @@ class EditNoteTypeDialog(QDialog):
             defaultno=True,
         )
 
+    def settings_values(self):
+        return dict(
+            appearance=self.appearance.selected_appearance(),
+            style_application=self.appearance.style_application_value(),
+            shuffle_default=self.shuffle_default.isChecked(),
+            option_count=self.option_count.value(),
+            answer_coloring=self.answer_coloring.currentData(),
+            option_labels=self.option_labels.currentData(),
+            option_layout_default=self.option_layout_default.currentData(),
+            feedback_palette=self.feedback_palette.currentData(),
+            feedback_symbols=self.feedback_symbols.currentData(),
+            sound_feedback=int(self.sound_feedback.isChecked()),
+            vibration_feedback=int(self.vibration_feedback.isChecked()),
+            recall_mode=self.recall_mode.currentData(),
+            limit_selections=self.limit_selections.isChecked(),
+            show_selection_count=self.show_selection_count.isChecked(),
+        )
+
     def save(self):
-        style_application = self.appearance.style_application_value()
-        appearance = self.appearance.selected_appearance()
+        settings = self.settings_values()
+        preference = self.upgrade_preference.currentData()
+        preference_changed = preference != upgrade_preference(self.model)
         try:
-            result = edit_note_type_settings(
-                self.models, self.model, appearance, style_application,
-                self.shuffle_default.isChecked(), self.option_count.value(),
-                self.answer_coloring.currentData(),
-                self.option_labels.currentData(), self.option_layout_default.currentData(),
-                self.confirm_overwrite,
-                feedback_palette=self.feedback_palette.currentData(),
-                feedback_symbols=self.feedback_symbols.currentData(),
-                sound_feedback=int(self.sound_feedback.isChecked()),
-                vibration_feedback=int(self.vibration_feedback.isChecked()),
-                recall_mode=self.recall_mode.currentData(),
-                limit_selections=self.limit_selections.isChecked(),
-                show_selection_count=self.show_selection_count.isChecked(),
-                confirm_remove_options=self.confirm_remove_options,
-            )
+            if preference_changed and settings == self.saved_settings:
+                updated = {**self.model, UPGRADE_PREFERENCE_KEY: preference}
+                self.models.update_dict(updated)
+                result = "updated"
+            else:
+                result = edit_note_type_settings(
+                    self.models, self.model, **settings,
+                    confirm_overwrite=self.confirm_overwrite,
+                    confirm_remove_options=self.confirm_remove_options,
+                    preferred_upgrade=preference if preference_changed else None,
+                )
         except (AnkiError, OSError) as error:
             showInfo(str(error), parent=self, textFormat="plain")
             return
@@ -2302,10 +2357,11 @@ class NoteTypesDialog(QDialog):
         self.note_types.clear()
         pending_count = 0
         for row, model in enumerate(note_types):
+            preference = upgrade_preference(model)
             upgrade_state = css_error or False
             if css is not None:
                 try:
-                    _, upgraded, _ = prepare_note_type_upgrade(model, css)
+                    _, upgraded, _ = prepare_note_type_upgrade(model, css, css_only=preference == "css")
                     upgrade_state = upgraded is not None
                 except OSError as error:
                     upgrade_state = str(error)
@@ -2313,7 +2369,9 @@ class NoteTypesDialog(QDialog):
             count = note_counts.get(model["id"], 0)
             unit = "note" if count == 1 else "notes"
             label = f'{model["name"]} [{count} {unit}]'
-            if upgrade_state is True:
+            if UPGRADE_PREFERENCE_KEY in model and preference != "full":
+                label += f" · {UPGRADE_PREFERENCES[preference]}"
+            if upgrade_state is True and preference != "skip":
                 label += " *"
                 pending_count += 1
             self.note_types.addItem(label)
@@ -2321,7 +2379,10 @@ class NoteTypesDialog(QDialog):
             item.setData(Qt.ItemDataRole.UserRole, model["name"])
             item.setData(self.UPGRADE_STATE_ROLE, upgrade_state)
             if upgrade_state is True:
-                item.setToolTip("Upgrade available")
+                item.setToolTip(
+                    "Excluded from Upgrade all. An upgrade is available from the note details."
+                    if preference == "skip" else "Upgrade available"
+                )
             if model["name"] == selected_name:
                 selected_row = row
         self.empty_message.setVisible(not note_types)
@@ -2349,7 +2410,7 @@ class NoteTypesDialog(QDialog):
         else:
             self.update_button.setToolTip(
                 "Update the Material styles for all cards that use the selected note type."
-                if model and note_type_kind(model) == CUSTOM_KIND else
+                if model and (note_type_kind(model) == CUSTOM_KIND or upgrade_preference(model) == "css") else
                 "Update the templates and styling for all cards that use the selected note type."
             )
         self.details_title.setText(model["name"] if model else "")
@@ -2377,7 +2438,7 @@ class NoteTypesDialog(QDialog):
             template = "Cloze"
         if not model.get("mfc_managed_by_addon"):
             template += " (legacy)"
-        appearance_lines = [f"Style: {style}"]
+        appearance_lines = [f"Style: {style}", f"Upgrades: {UPGRADE_PREFERENCES[upgrade_preference(model)]}"]
         if len(managed_template_indices(model)) == 2:
             appearance_lines.append("Cards: Front → Back and Back → Front")
         if kind == CUSTOM_KIND:
@@ -2531,30 +2592,39 @@ class NoteTypesDialog(QDialog):
     def confirm_overwrite(self, name):
         return confirm_note_type_overwrite(self, name)
 
-    def choose_upgrade_mode(self, title, question, css_message, *, css_available, details=""):
+    def choose_upgrade_mode(
+        self, title, question, css_message, *, css_available, details="",
+        full_available=True, full_label="Upgrade templates and CSS",
+    ):
         dialog = QMessageBox(self)
         dialog.setWindowTitle(title)
         dialog.setIcon(QMessageBox.Icon.Warning)
         dialog.setTextFormat(Qt.TextFormat.PlainText)
         dialog.setText(question)
+        template_warning = (
+            "For Basic and Multiple Choice, upgrading templates and CSS can overwrite custom CSS, HTML and JavaScript. "
+            if full_available else ""
+        )
         dialog.setInformativeText(
             f"{css_message}\n\n"
-            "For Basic and Multiple Choice, upgrading templates and CSS can overwrite custom CSS, HTML and JavaScript. "
-            "For Custom types, both upgrade options refresh only the Material styles. "
-            "Both upgrades keep your note contents and tags.\n\n"
+            f"{template_warning}For Custom types, upgrades refresh only the Material styles. "
+            "Upgrades keep your note contents and tags.\n\n"
             "After closing Material Notes, you can undo the upgrade from Anki’s Edit menu."
         )
         if details:
             dialog.setDetailedText(details)
         cancel = dialog.addButton(QMessageBox.StandardButton.Cancel)
         css_button = dialog.addButton("Upgrade CSS only", QMessageBox.ButtonRole.ActionRole)
-        full_button = dialog.addButton("Upgrade templates and CSS", QMessageBox.ButtonRole.ActionRole)
+        modes = {css_button: "css"}
+        if full_available:
+            full_button = dialog.addButton(full_label, QMessageBox.ButtonRole.ActionRole)
+            modes[full_button] = "full"
         css_button.setEnabled(css_available)
         dialog.setDefaultButton(cancel)
         dialog.setEscapeButton(cancel)
         dialog.exec()
         selected = dialog.clickedButton()
-        return {css_button: "css", full_button: "full"}.get(selected)
+        return modes.get(selected)
 
     def update_selected(self):
         model = self.selected_model()
@@ -2564,22 +2634,29 @@ class NoteTypesDialog(QDialog):
         try:
             css = read_model_file(MODEL_DIR / "styles.css")
             css_available = stylesheet_needs_upgrade(model, css)
+            preference = upgrade_preference(model)
+            question = f'Upgrade "{model["name"]}"?'
+            if preference == "skip":
+                question += "\n\nThis type is set to Skip upgrades. Your choice applies only to this upgrade."
             if note_type_kind(model) == CUSTOM_KIND:
                 mode = "css" if askUser(
-                    f'Update the Material styles for "{model["name"]}"?\n\n'
+                    f'{question}\n\n'
                     "Your card templates and CSS outside the Material styles block are preserved.",
                     parent=self, defaultno=True,
                 ) else None
             else:
                 mode = self.choose_upgrade_mode(
-                    "Upgrade note type", f'Upgrade "{model["name"]}"?',
+                    "Upgrade note type", question,
                     "Upgrade CSS only replaces the stylesheet, including any custom CSS. It keeps your card HTML."
                     if css_available else "The CSS is already up to date.",
                     css_available=css_available,
+                    full_available=preference != "css",
                 )
             if mode is None:
                 return
-            status = update_note_type(self.models, model, css, lambda _: True, css_only=mode == "css")
+            status = update_note_type(
+                self.models, model, css, lambda _: True, css_only=preference == "css" or mode == "css",
+            )
         except (AnkiError, OSError) as error:
             status = f"could not update ({error})"
 
@@ -2611,21 +2688,30 @@ class NoteTypesDialog(QDialog):
     def upgrade_all(self):
         try:
             css = read_model_file(MODEL_DIR / "styles.css")
-            full_upgrades = []
+            preferred_upgrades = []
             css_upgrades = []
+            details = []
             for model in managed_note_types(self.models):
-                _, upgraded, _ = prepare_note_type_upgrade(model, css)
+                preference = upgrade_preference(model)
+                if preference == "skip":
+                    continue
+                _, upgraded, _ = prepare_note_type_upgrade(model, css, css_only=preference == "css")
                 if upgraded is None:
                     continue
-                full_upgrades.append(upgraded)
-                _, styled, _ = prepare_note_type_upgrade(model, css, css_only=True)
+                preferred_upgrades.append(upgraded)
+                if preference == "css":
+                    details.append(f'{model["name"]} · CSS only')
+                    styled = upgraded
+                else:
+                    details.append(model["name"])
+                    _, styled, _ = prepare_note_type_upgrade(model, css, css_only=True)
                 if styled is not None:
                     css_upgrades.append(styled)
         except OSError as error:
             showInfo(f"Could not prepare the upgrades.\n{error}", parent=self, textFormat="plain")
             return
 
-        if not full_upgrades:
+        if not preferred_upgrades:
             self.refresh()
             return
 
@@ -2635,15 +2721,20 @@ class NoteTypesDialog(QDialog):
             "Upgrade CSS only keeps the card HTML."
             if css_count else "The CSS is already up to date for these note types."
         )
+        css_only_count = sum(upgrade_preference(model) == "css" for model in preferred_upgrades)
+        if css_only_count:
+            css_message += "\n\nTypes set to CSS only will keep their templates with either choice."
         mode = self.choose_upgrade_mode(
-            "Upgrade all note types", f"Upgrade {len(full_upgrades)} pending note types?", css_message,
+            "Upgrade all note types", f"Upgrade {len(preferred_upgrades)} pending note types?", css_message,
             css_available=bool(css_upgrades),
-            details="\n".join(model["name"] for model in full_upgrades),
+            details="\n".join(details),
+            full_available=css_only_count < len(preferred_upgrades),
+            full_label="Upgrade using preferences" if css_only_count else "Upgrade templates and CSS",
         )
         if mode is None:
             return
 
-        upgrades = css_upgrades if mode == "css" else full_upgrades
+        upgrades = css_upgrades if mode == "css" else preferred_upgrades
         undo_step = None
         updated_count = 0
         failure = ""
