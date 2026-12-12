@@ -63,6 +63,8 @@ En **Tools → Material Notes…**, seleccioná un tipo de nota y elegí **Upgra
 
 **Upgrade CSS only** actualiza las hojas de estilo que tengan una actualización disponible. Elegí **Upgrade templates and CSS** para incorporar las nuevas funciones de Multiple Choice. Esta opción puede reemplazar HTML, JavaScript y CSS personalizados. Las dos opciones conservan el contenido y las etiquetas. Después de cerrar Material Notes, podés deshacer toda la actualización desde el menú **Editar** de Anki.
 
+En **Settings… → Upgrades**, elegí una preferencia para cada tipo de nota. **Templates and CSS** es la opción predeterminada para Basic y Multiple Choice. **CSS only** conserva las plantillas y reemplaza la hoja de estilos cuando hay una actualización de CSS. **Skip upgrades** omite el tipo en **Upgrade all…**. Todavía podés confirmar una actualización puntual con **Upgrade**.
+
 En los tipos Custom, las actualizaciones renuevan el bloque de CSS de Material y conservan las plantillas y el resto de la hoja de estilos.
 
 ![Confirmación con las opciones de actualizar solo el CSS o actualizar todo](/screenshots/addon-upgrade.png)

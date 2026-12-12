@@ -968,6 +968,10 @@ body.card {
   text-wrap: wrap;
 }
 
+.note.back.choice-answer-card > .body:not(:has(> :not([hidden], .question-explanation:empty, .question-source:empty))) {
+  display: none;
+}
+
 .note.back.choice-answer-card:is(.note-centered, .Material\:\:note-centered) > .body {
   text-align: center;
   text-wrap: balance;
