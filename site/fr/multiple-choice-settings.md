@@ -52,7 +52,7 @@ Utilisez au maximum un tag valide par catégorie pour chaque note.
 | Tag | Description |
 | --- | --- |
 | `note-recall-mode-1` | Utilise la révision habituelle des QCM (par défaut). |
-| `note-recall-mode-2` | Affiche uniquement la question au recto et révèle uniquement les bonnes réponses au verso. |
+| `note-recall-mode-2` | Masque les options au recto et révèle les bonnes réponses au verso. |
 
 Utilisez ce mode pour essayer de retrouver la réponse avant de l’afficher. Le verso affiche aussi **Explanation** et **Source** si ces champs sont renseignés. Vous pouvez appliquer le tag dans **Parcourir → Edit Multiple Choice settings…**. Pour les types de notes existants, utilisez **Upgrade note…** pour mettre à jour les modèles et le CSS. Pour activer Recall pour tout le type de note, choisissez **Mode → Recall** dans **Note settings…**. Pour modifier une note, utilisez les tags ci-dessus.
 
@@ -251,8 +251,11 @@ La [démo du choix multiple](/fr/demos/multiple-choice) permet de choisir les r�
 Les tags remplacent les anciens champs `Shuffle Options` et `Option Layout`. Les champs ci-dessous contiennent les données de la carte.
 
 - `Question`
+- `Header` (facultatif).
 - `Option A` et `Option B` (obligatoires), avec des options supplémentaires jusqu’à `Option J`.
 - `Correct Answers` (nécessaire pour corriger les réponses).
 - `Explanation` et `Source` (facultatifs).
+
+Utilisez **Header** pour afficher une ligne centrée au-dessus de la question, par exemple **History of the UK** ou **Test 1 · 4/24**. Laissez le champ vide pour conserver l’espacement d’origine. L’en-tête apparaît sur les deux faces, y compris en mode Recall. Pour ajouter le champ à un type de note existant du module, choisissez **Upgrade note… → Upgrade templates and CSS**. Le contenu des notes est conservé. Si vous copiez les modèles à la main, créez le champ `Header` avant de coller le modèle du recto.
 
 Dans **Correct Answers**, saisissez des lettres (`A C` ou `A,C`) ou des numéros d’option (`1 3`), séparés par des espaces, des virgules ou les deux. Le numéro 1 correspond à Option A. Le mélange conserve la correspondance avec les champs d’origine, même si des champs facultatifs sont vides.

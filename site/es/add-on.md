@@ -25,7 +25,7 @@ Para un tipo Material Basic existente con una sola plantilla, seleccionalo y ele
 
 En **Settings… → Multiple Choice defaults** podés configurar el modo de repaso, el diseño de una o dos columnas o binario, el contador y el límite de selecciones, el orden, los rótulos y la corrección. Consultá la [guía de ajustes](/es/multiple-choice-settings) para ver los valores disponibles.
 
-![Pestaña de ajustes predeterminados de opción múltiple](/screenshots/addon-defaults.png)
+![Ajustes del tipo de nota con el menú Upgrades y la pestaña de ajustes predeterminados de opción múltiple](/screenshots/addon-defaults.png)
 
 ## Aplicar estilos a notas existentes
 
@@ -62,6 +62,8 @@ Activá **Dynamic styles (advanced)** para aplicar la apariencia elegida mediant
 En **Tools → Material Notes…**, seleccioná un tipo de nota y elegí **Upgrade**. Cuando haya varios tipos con actualizaciones pendientes, usá **Upgrade all…** debajo de la lista para actualizarlos juntos.
 
 **Upgrade CSS only** actualiza las hojas de estilo que tengan una actualización disponible. Elegí **Upgrade templates and CSS** para incorporar las nuevas funciones de Multiple Choice. Esta opción puede reemplazar HTML, JavaScript y CSS personalizados. Las dos opciones conservan el contenido y las etiquetas. Después de cerrar Material Notes, podés deshacer toda la actualización desde el menú **Editar** de Anki.
+
+En **Settings… → Upgrades**, elegí una preferencia para cada tipo de nota. **Templates and CSS** es la opción predeterminada para Basic y Multiple Choice. **CSS only** conserva las plantillas y reemplaza la hoja de estilos cuando hay una actualización de CSS. **Skip upgrades** omite el tipo en **Upgrade all…**. Todavía podés confirmar una actualización puntual con **Upgrade**.
 
 En los tipos Custom, las actualizaciones renuevan el bloque de CSS de Material y conservan las plantillas y el resto de la hoja de estilos.
 

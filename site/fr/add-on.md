@@ -25,7 +25,7 @@ Pour un type Material Basic existant avec un seul modèle de carte, sélectionne
 
 Dans **Settings… → Multiple Choice defaults**, réglez le mode de révision, la disposition sur une ou deux colonnes ou binaire, le compteur et la limite, le mélange, les libellés et la correction. Consultez le [guide des réglages](/fr/multiple-choice-settings) pour connaître les valeurs disponibles.
 
-![Onglet des réglages par défaut des cartes à choix multiple](/screenshots/addon-defaults.png)
+![Réglages du type de note avec le menu Upgrades et l’onglet des réglages par défaut des cartes à choix multiple](/screenshots/addon-defaults.png)
 
 ## Appliquer un style à des notes existantes
 
@@ -62,6 +62,8 @@ Activez **Dynamic styles (advanced)** pour appliquer l’apparence choisie sous 
 Dans **Tools → Material Notes…**, sélectionnez un type de note et cliquez sur **Upgrade**. Si plusieurs types ont des mises à jour en attente, utilisez **Upgrade all…** sous la liste pour les mettre à jour ensemble.
 
 **Upgrade CSS only** actualise les feuilles de style pour lesquelles une mise à jour est disponible. Choisissez **Upgrade templates and CSS** pour installer les nouvelles fonctionnalités de Multiple Choice. Cette option peut remplacer le HTML, le JavaScript et le CSS personnalisés. Les deux options préservent le contenu et les tags des notes. Après avoir fermé Material Notes, vous pouvez annuler toute la mise à jour depuis le menu **Édition** d’Anki.
+
+Dans **Settings… → Upgrades**, choisissez une préférence pour chaque type de note. **Templates and CSS** est l’option par défaut pour Basic et Multiple Choice. **CSS only** conserve les modèles de cartes et remplace la feuille de style quand une mise à jour CSS est disponible. **Skip upgrades** exclut le type de **Upgrade all…**. Vous pouvez toujours confirmer une mise à jour individuelle avec **Upgrade**.
 
 Pour les types Custom, les mises à jour actualisent le bloc CSS de Material et préservent les modèles de cartes ainsi que le reste de la feuille de style.
 

@@ -248,7 +248,7 @@ class AnkiStyleTests(unittest.TestCase):
         values = {
             "Question": "Question", "Option A": "First", "Option B": "Second",
             "Option C": "Third", "Option D": "Fourth", "Correct Answers": "A,D",
-            "Explanation": "Explanation", "Source": "Source",
+            "Explanation": "Explanation", "Source": "Source", "Header": "History of the UK",
         }
         for field, value in values.items():
             note[field] = value
@@ -276,7 +276,7 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(resize(3), "updated")
         self.assertEqual(dict(self.collection.get_note(note.id).items()), {**expected, "Option C": ""})
         self.assertEqual([field["name"] for field in self.models.by_name("Quiz")["flds"]], [
-            "Question", "Option A", "Option B", "Option C", "Correct Answers", "Explanation", "Source",
+            "Question", "Header", "Option A", "Option B", "Option C", "Correct Answers", "Explanation", "Source",
         ])
 
     def test_upgrade_moves_appended_option_without_changing_values(self):
@@ -296,11 +296,64 @@ class AnkiStyleTests(unittest.TestCase):
         update = self.addon["update_note_type"]
         self.assertEqual(update(self.models, model, model["css"], lambda _: False), "updated")
         upgraded = self.models.by_name("Quiz")
-        self.assertEqual([field["name"] for field in upgraded["flds"]][6:], [
+        self.assertEqual([field["name"] for field in upgraded["flds"]], [
+            "Question", "Header", "Option A", "Option B", "Option C", "Option D", "Option E",
             "Option F", "Option G", "Correct Answers", "Explanation", "Source",
         ])
         self.assertEqual(dict(self.collection.get_note(note.id).items()), values)
         self.assertEqual(update(self.models, upgraded, upgraded["css"], lambda _: False), "up to date")
+
+    def test_full_upgrade_adds_optional_header_without_changing_notes_or_cards(self):
+        header_block = '{{#Header}}<div class="header">{{Header}}</div>{{/Header}}'
+        for existing_header in (False, True):
+            with self.subTest(existing_header=existing_header):
+                name = f"Quiz {existing_header}"
+                self.addon["create_note_type"](self.models, "multiple-choice", name, recall_mode=True)
+                model = self.models.by_name(name)
+                template = model["tmpls"][0]
+                template["qfmt"] = template["qfmt"].replace(f"        {header_block}\n", "")
+                header = model["flds"][1]
+                self.assertEqual(header["name"], "Header")
+                if existing_header:
+                    self.models.reposition_field(model, header, len(model["flds"]) - 1)
+                else:
+                    self.models.remove_field(model, header)
+                self.addon["record_installed_content"](model, "multiple-choice", model["css"], template)
+                self.models.update_dict(model)
+                model = self.models.by_name(name)
+
+                note = self.collection.new_note(model)
+                values = {field: value for field, value in {
+                    "Question": "Which year?", "Option A": "1066", "Option B": "1215",
+                    "Correct Answers": "A", "Explanation": "The Battle of Hastings", "Source": "History notes",
+                    "Header": "Test 1 · 4/24",
+                }.items() if field in note}
+                for field, value in values.items():
+                    note[field] = value
+                note.tags = ["history", "note-recall-mode-2"]
+                self.collection.add_note(note, 1)
+                original_values = dict(note.items())
+                original_cards = [card.id for card in note.cards()]
+
+                update = self.addon["update_note_type"]
+                css = model["css"]
+                self.assertEqual(update(self.models, model, css, lambda _: False, css_only=True), "up to date")
+                self.assertEqual(self.models.by_name(name)["flds"], model["flds"])
+                self.assertEqual(update(self.models, model, css, lambda _: False), "updated")
+                upgraded = self.models.by_name(name)
+                self.assertEqual(upgraded["flds"][-1 if existing_header else 1]["name"], "Header")
+                self.assertEqual(upgraded["tmpls"][0]["qfmt"].count(header_block), 1)
+                self.assertEqual(update(self.models, upgraded, css, lambda _: False), "up to date")
+
+                saved = self.collection.get_note(note.id)
+                self.assertEqual(dict(saved.items()), {"Header": "", **original_values})
+                self.assertCountEqual(saved.tags, note.tags)
+                self.assertEqual([card.id for card in saved.cards()], original_cards)
+                card = saved.cards()[0]
+                markup = '<div class="header">Test 1 · 4/24</div>'
+                for html in (card.question(), card.answer()):
+                    self.assertEqual(markup in html, existing_header)
+                    self.assertNotIn('<div class="header"></div>', html)
 
     def test_anki_appearance_keeps_the_shared_template(self):
         templates = self.addon["template_content"](
@@ -486,7 +539,7 @@ class AnkiStyleTests(unittest.TestCase):
         template["afmt"] += "\n<div>Custom answer</div>"
         self.models.update_dict(model)
         upgrade = self.addon["prepare_note_type_upgrade"]
-        self.assertEqual(upgrade(model, packaged_css)[0], "up to date")
+        self.assertEqual(upgrade(self.models, model, packaged_css)[0], "up to date")
 
         confirm = Mock(return_value=False)
         result = self.addon["edit_note_type_settings"](
@@ -499,7 +552,7 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(saved["tmpls"][0]["afmt"], template["afmt"])
         self.assertEqual(saved["tmpls"][0]["qfmt"], template["qfmt"].replace('"none"', '"upper-alpha"', 1))
         self.assertEqual(saved["mfc_option_labels"], "upper-alpha")
-        self.assertEqual(upgrade(saved, packaged_css)[0], "up to date")
+        self.assertEqual(upgrade(self.models, saved, packaged_css)[0], "up to date")
 
     def test_recall_default_refreshes_older_templates_and_can_be_disabled(self):
         name = "Recall Multiple Choice"
@@ -642,6 +695,7 @@ class AnkiStyleTests(unittest.TestCase):
         dialog.show()
         app.processEvents()
         self.assertIn('class="note front question-card ', self.preview_html.call_args.args[0])
+        self.assertIn('<div class="header">History of the UK</div>', self.preview_html.call_args.args[0])
         self.assertIn('data-choice="B"', self.preview_html.call_args.args[0])
         self.assertIn("<span>Option B</span>", self.preview_html.call_args.args[0])
         self.assertEqual(appearance.dark_preview.isChecked(), self.addon["theme_manager"].night_mode)
@@ -795,7 +849,7 @@ class AnkiStyleTests(unittest.TestCase):
         reverse = notes[0].cards()[1]
         self.assertIn(">Answer</div>", reverse.question())
         self.assertIn("note-pink-outlined", reverse.question())
-        self.assertEqual(self.addon["prepare_note_type_upgrade"](updated, latest_css)[0], "up to date")
+        self.assertEqual(self.addon["prepare_note_type_upgrade"](self.models, updated, latest_css)[0], "up to date")
 
         self.collection.undo()
         self.assertEqual([len(note.cards()) for note in notes], [1, 1, 1, 1])
@@ -823,6 +877,7 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertFalse(dialog.option_count_warning.isVisible())
 
         dialog.shuffle_default.setChecked(True)
+        dialog.upgrade_preference.setCurrentIndex(dialog.upgrade_preference.findData("css"))
         dialog.option_count.setValue(6)
         dialog.reset_option_count.click()
         self.assertEqual(dialog.option_count.value(), 7)
@@ -832,6 +887,7 @@ class AnkiStyleTests(unittest.TestCase):
         model = self.models.byName("Quiz")
         self.assertEqual(model["mfc_option_count"], 7)
         self.assertTrue(model["mfc_shuffle_default"])
+        self.assertEqual(model["mfc_upgrade_preference"], "css")
 
     def test_edit_shows_appearance_and_copies_tags_without_fixing_the_style(self):
         app = QApplication.instance() or QApplication([])
@@ -1556,7 +1612,7 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertIn("<em>{{Front}}</em>", target["tmpls"][0]["qfmt"])
         upgrade = self.addon["prepare_note_type_upgrade"]
         for css_only in (True, False):
-            status, upgraded, confirm = upgrade(target, ".note { color: red; }", css_only=css_only)
+            status, upgraded, confirm = upgrade(self.models, target, ".note { color: red; }", css_only=css_only)
             self.assertEqual(status, "updated")
             self.assertFalse(confirm)
             self.assertEqual(upgraded["tmpls"], target["tmpls"])
@@ -1733,7 +1789,7 @@ class AnkiStyleTests(unittest.TestCase):
             with self.subTest(pasted_length=len(pasted)):
                 model["css"] = pasted
                 self.assertTrue(needs_upgrade(model, css))
-                status, updated, confirm = prepare(model, css, css_only=True)
+                status, updated, confirm = prepare(self.models, model, css, css_only=True)
                 self.assertEqual(status, "updated")
                 self.assertFalse(confirm)
                 self.assertEqual(updated["tmpls"], model["tmpls"])
@@ -1747,7 +1803,7 @@ class AnkiStyleTests(unittest.TestCase):
                     self.assertTrue(before.startswith(pasted))
                     self.assertNotIn("@layer material-notes", managed)
                 self.assertFalse(needs_upgrade(updated, css))
-                self.assertEqual(prepare(updated, css, css_only=True)[0], "up to date")
+                self.assertEqual(prepare(self.models, updated, css, css_only=True)[0], "up to date")
 
     def test_css_only_and_full_upgrades_can_be_undone(self):
         self.addon["create_note_type"](self.models, "basic", "Quiz", style_application="tags")
@@ -1886,6 +1942,65 @@ class AnkiStyleTests(unittest.TestCase):
         self.collection.undo()
         self.assertEqual(self.models.by_name("Old Template")["tmpls"], original_templates)
 
+    def test_upgrade_preferences_preserve_custom_templates_and_skip_bulk_updates(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        create = self.addon["create_note_type"]
+        original = {}
+        for name in ("CSS Quiz", "Full Quiz", "Skipped Quiz"):
+            model = create(self.models, "multiple-choice", name)
+            self.models.add_field(model, self.models.new_field("Audio"))
+            model["tmpls"][0]["afmt"] += "\n<div>{{Audio}}</div>"
+            model["css"] = ".card {}"
+            model.pop("mfc_original_css_hash")
+            model.pop("mfc_template_hash")
+            self.models.update_dict(model)
+            original[name] = self.models.get(model["id"])
+
+        settings_class = self.addon["EditNoteTypeDialog"]
+        confirm_overwrite = Mock(return_value=False)
+        for name, preference in (("CSS Quiz", "css"), ("Skipped Quiz", "skip")):
+            settings = settings_class(None, self.collection, original[name], confirm_overwrite)
+            settings.upgrade_preference.setCurrentIndex(settings.upgrade_preference.findData(preference))
+            settings.save()
+            saved = self.models.by_name(name)
+            self.assertEqual(saved, {**original[name], "mfc_upgrade_preference": preference})
+            original[name] = saved
+        confirm_overwrite.assert_not_called()
+
+        dialog = self.addon["NoteTypesDialog"](None, self.collection)
+        self.assertIn("CSS only", dialog.note_types.item(0).text())
+        self.assertIn("Skip upgrades", dialog.note_types.item(2).text())
+        with (
+            patch.dict(dialog.upgrade_all.__func__.__globals__, {"mw": Mock(), "showInfo": Mock()}),
+            patch.object(dialog, "choose_upgrade_mode", side_effect=[None, "full", None, "full"]) as confirm,
+        ):
+            dialog.note_types.setCurrentRow(0)
+            dialog.update_button.click()
+            self.assertFalse(confirm.call_args.kwargs["full_available"])
+            self.assertEqual(self.models.by_name("CSS Quiz"), original["CSS Quiz"])
+
+            dialog.upgrade_all_button.click()
+            self.assertIn("CSS Quiz · CSS only", confirm.call_args.kwargs["details"])
+            self.assertNotIn("Skipped Quiz", confirm.call_args.kwargs["details"])
+            styled = self.models.by_name("CSS Quiz")
+            full = self.models.by_name("Full Quiz")
+            self.assertEqual(styled["css"], full["css"])
+            self.assertNotEqual(styled["css"], original["CSS Quiz"]["css"])
+            self.assertEqual(styled["tmpls"], original["CSS Quiz"]["tmpls"])
+            self.assertNotIn("{{Audio}}", full["tmpls"][0]["afmt"])
+            self.assertEqual(self.models.by_name("Skipped Quiz"), original["Skipped Quiz"])
+            self.assertTrue(dialog.upgrade_all_button.isHidden())
+
+            dialog.note_types.setCurrentRow(2)
+            dialog.update_button.click()
+            self.assertIn("Skip upgrades", confirm.call_args.args[1])
+            self.assertEqual(self.models.by_name("Skipped Quiz"), original["Skipped Quiz"])
+            dialog.update_button.click()
+            upgraded = self.models.by_name("Skipped Quiz")
+            self.assertEqual(upgraded["mfc_upgrade_preference"], "skip")
+            self.assertNotIn("{{Audio}}", upgraded["tmpls"][0]["afmt"])
+
     def test_upgrade_ignores_multiple_choice_template_formatting(self):
         self.addon["create_note_type"](self.models, "multiple-choice", "Quiz", option_count=7)
         model = self.models.by_name("Quiz")
@@ -1896,14 +2011,14 @@ class AnkiStyleTests(unittest.TestCase):
         prepare_upgrade = self.addon["prepare_note_type_upgrade"]
         css = model["css"]
 
-        self.assertEqual(prepare_upgrade(model, css), ("up to date", None, False))
-        status, updated, confirm = prepare_upgrade(model, css + "\n.card { color: red; }\n")
+        self.assertEqual(prepare_upgrade(self.models, model, css), ("up to date", None, False))
+        status, updated, confirm = prepare_upgrade(self.models, model, css + "\n.card { color: red; }\n")
         self.assertEqual(status, "updated")
         self.assertFalse(confirm)
         self.assertEqual(updated["tmpls"][0], template)
 
         template["afmt"] = template["afmt"].replace("navigator?.vibrate", "navigator?.customVibrate")
-        status, updated, confirm = prepare_upgrade(model, css)
+        status, updated, confirm = prepare_upgrade(self.models, model, css)
         self.assertEqual(status, "updated")
         self.assertTrue(confirm)
         self.assertIn("navigator?.vibrate", updated["tmpls"][0]["afmt"])

@@ -25,7 +25,7 @@ For an existing Material Basic type with one card template, select it and choose
 
 Choose the review mode, one column, two columns or Binary, selection counter and limit, shuffling, option labels, and answer feedback in **Settings… → Multiple Choice defaults**. See the [Multiple Choice settings guide](/multiple-choice-settings) for the available values.
 
-![Note type settings with the Multiple Choice defaults tab open](/screenshots/addon-defaults.png)
+![Note type settings showing the Upgrades menu and the Multiple Choice defaults tab](/screenshots/addon-defaults.png)
 
 ## Apply styles to existing notes
 
@@ -63,6 +63,8 @@ Enable **Dynamic styles (advanced)** to apply the selected appearance as tags. W
 In **Tools → Material Notes…**, select a note type and choose **Upgrade**. When multiple types have pending updates, use **Upgrade all…** below the list to update them together.
 
 **Upgrade CSS only** refreshes the stylesheets that have updates. Choose **Upgrade templates and CSS** to install new Multiple Choice features. This can replace customized HTML, JavaScript, and CSS. Both options preserve note contents and tags. After closing Material Notes, you can undo the entire upgrade from Anki’s **Edit** menu.
+
+Under **Settings… → Upgrades**, choose a preference for each note type. **Templates and CSS** is the default for Basic and Multiple Choice. **CSS only** keeps the card templates and replaces the stylesheet when a CSS update is available. **Skip upgrades** excludes the type from **Upgrade all…**. You can still confirm a one-time upgrade with **Upgrade**.
 
 For Custom types, upgrades refresh the Material CSS block and preserve the card templates and the rest of the stylesheet.
 

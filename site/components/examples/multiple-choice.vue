@@ -125,6 +125,7 @@
       <div class="note back choice-answer-card">
           <div class="note front question-card">
               <div class="body question front-content">
+                  <div class="header" data-example-if="Header" data-example-field="Header"></div>
                   <div class="mc-question-content flex flex-col">
                       <div class="mc-question-field"><span data-example-field="Question"></span><span class="mc-selection-count" aria-live="polite" hidden></span></div>
                   </div>

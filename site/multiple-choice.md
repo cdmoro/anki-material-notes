@@ -1,6 +1,6 @@
 # Multiple Choice
 
-The add-on’s Multiple Choice note type supports both single-answer and multiple-answer questions, using the Material Notes card styles. It creates fields for the question, 2–10 answer options, correct answers, an optional explanation, and an optional source. Choose a color or country palette, a Base, Filled, Outlined, or Ribbon finish, and preview cards in light or dark mode.
+The add-on’s Multiple Choice note type supports both single-answer and multiple-answer questions, using the Material Notes card styles. It creates fields for the question, 2–10 answer options, and the correct answers. Optional fields include an explanation, a source, and a centered **Header** above the question. Choose a color or country palette, a Base, Filled, Outlined, or Ribbon finish, and preview cards in light or dark mode.
 
 Choose the **Anki** appearance from the style selector when you want these interactive questions without Material styling. It keeps Anki’s native radio buttons and checkboxes, centers the question and feedback, uses a full-width separator, and limits the answer content to 500 px. Shuffling, feedback colors and symbols, labels, and one- or two-column layouts remain available.
 
@@ -14,7 +14,7 @@ Answer options can contain images. This example uses four road signs in a two-co
 
 ## Recall mode
 
-Try to answer from memory before revealing the card. Recall mode shows only the question on the front. The back reveals the correct choices with the explanation and source, when provided. Enable it on a note with `Material::note-recall-mode-2`, or use `Material::note-recall-mode-1` for regular Multiple Choice review.
+Try to answer from memory before revealing the card. Recall mode shows the question and its optional header on the front. The back reveals the correct choices with the explanation and source, when provided. Enable it on a note with `Material::note-recall-mode-2`, or use `Material::note-recall-mode-1` for regular Multiple Choice review.
 
 In the [interactive demo](./demos/multiple-choice), open **Multiple choice settings** and select **Recall** under **Mode**.
 

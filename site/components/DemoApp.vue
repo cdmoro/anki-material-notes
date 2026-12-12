@@ -89,6 +89,8 @@
               <button type="button" class="demo-control-button" data-mc-selection="single" aria-pressed="true">Single</button>
               <button type="button" class="demo-control-button" data-mc-selection="multiple" aria-pressed="false">Multiple</button>
             </div>
+            <button v-if="multipleChoice" type="button" class="demo-control-button" data-mc-header-toggle
+                aria-pressed="true">Show header</button>
         </div>
         <p class="example-template-classes demo-preview-classes">
           <strong>Classes on the outer note element</strong>
@@ -105,7 +107,7 @@
               </li>
               <li>
                 <h3>Set up the fields</h3>
-                <p v-if="multipleChoice">Open Fields… for the new note type. Name the first field Question and the second Option A, then add the other fields listed below.</p>
+                <p v-if="multipleChoice">Open Fields… for the new note type. Name the first field Question and the second Header, then add the remaining fields in the order shown below.</p>
                 <p v-else>Open Fields… for the new note type. Name the first field Front and the second Back, then add any other fields listed below.</p>
                 <div class="example-fields"></div>
               </li>

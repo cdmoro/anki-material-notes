@@ -1,6 +1,6 @@
 # Tarjetas de opción múltiple
 
-El tipo de nota de opción múltiple admite preguntas con una o varias respuestas correctas y usa los estilos de Material Notes. Incluye campos para la pregunta, de 2 a 10 opciones, las respuestas correctas, una explicación opcional y una fuente opcional. Elegí una paleta de color o de país y un acabado básico, de relleno, de contorno o de franja. Podés previsualizar la tarjeta en modo claro u oscuro.
+El tipo de nota de opción múltiple admite preguntas con una o varias respuestas correctas y usa los estilos de Material Notes. Incluye campos para la pregunta, de 2 a 10 opciones, y las respuestas correctas. Los campos opcionales incluyen una explicación, una fuente y un **Header** centrado encima de la pregunta. Elegí una paleta de color o de país y un acabado básico, de relleno, de contorno o de franja. Podés previsualizar la tarjeta en modo claro u oscuro.
 
 Elegí el tema **Anki** para usar la apariencia nativa. Mantiene los botones de opción y las casillas de Anki, centra la pregunta y la corrección, usa un separador de ancho completo y limita el contenido de las respuestas a 500 px. También podés mezclar las opciones, usar rótulos y elegir colores, símbolos y una o dos columnas.
 
@@ -14,7 +14,7 @@ Las opciones de respuesta pueden contener imágenes. Este ejemplo muestra cuatro
 
 ## Modo de recuerdo activo
 
-Intentá responder de memoria antes de dar vuelta la tarjeta. El frente muestra solo la pregunta. El reverso revela las respuestas correctas junto con la explicación y la fuente, si están completas. Agregá `Material::note-recall-mode-2` para activarlo en una nota o `Material::note-recall-mode-1` para usar el repaso habitual.
+Intentá responder de memoria antes de dar vuelta la tarjeta. El frente muestra la pregunta y su encabezado opcional. El reverso revela las respuestas correctas junto con la explicación y la fuente, si están completas. Agregá `Material::note-recall-mode-2` para activarlo en una nota o `Material::note-recall-mode-1` para usar el repaso habitual.
 
 En la [demo interactiva](./demos/multiple-choice), abrí **Ajustes de opción múltiple** y elegí **Recuerdo** en **Modo**.
 
