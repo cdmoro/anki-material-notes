@@ -25,7 +25,7 @@ Para un tipo Material Basic existente con una sola plantilla, seleccionalo y ele
 
 En **Settings… → Multiple Choice defaults** podés configurar el modo de repaso, el diseño de una o dos columnas o binario, el contador y el límite de selecciones, el orden, los rótulos y la corrección. Consultá la [guía de ajustes](/es/multiple-choice-settings) para ver los valores disponibles.
 
-![Pestaña de ajustes predeterminados de opción múltiple](/screenshots/addon-defaults.png)
+![Ajustes del tipo de nota con el menú Upgrades y la pestaña de ajustes predeterminados de opción múltiple](/screenshots/addon-defaults.png)
 
 ## Aplicar estilos a notas existentes
 

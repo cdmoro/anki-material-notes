@@ -20,6 +20,13 @@ Wrap text content in `text-block`. Add a `subtitle` for a small heading, or use 
 </div>
 ```
 
+Use `header` for a small italic heading above the main text. Paste this example into the HTML editor for **Front** on a Basic note. The class works with any note type that uses the shared Material styles.
+
+```html card-preview
+<div class="header">History of the UK</div>
+<div class="text-block">When was the Battle of Hastings?</div>
+```
+
 ## Pills
 
 Use `pill` for compact labels, related words, or categories.

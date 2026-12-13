@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Multiple Choice has an optional **Header** field for a topic or quiz position above the question. Upgrading templates and CSS adds the field to existing types and preserves note contents.
+- Each note type can prefer templates and CSS, CSS only, or skipping bulk upgrades.
+- The Multiple Choice answer side omits the feedback block when there is no feedback, explanation, or source to show.
+
 ## 0.8.1
 
 ### Anki Desktop add-on

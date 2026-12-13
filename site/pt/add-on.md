@@ -25,7 +25,7 @@ Para um tipo Material Basic existente com um único modelo de cartão, selecione
 
 Em **Settings… → Multiple Choice defaults**, configure o modo de revisão, o layout de uma ou duas colunas ou binário, o contador e o limite, o embaralhamento, os rótulos e o feedback. Consulte o [guia de configurações](/pt/multiple-choice-settings) para ver os valores disponíveis.
 
-![Aba de configurações padrão de múltipla escolha](/screenshots/addon-defaults.png)
+![Configurações do tipo de nota com o menu Upgrades e a aba de configurações padrão de múltipla escolha](/screenshots/addon-defaults.png)
 
 ## Aplicar estilos a notas existentes
 

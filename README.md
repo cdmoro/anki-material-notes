@@ -9,6 +9,7 @@ Create Basic cards and interactive Multiple Choice cards for Anki Desktop. Use t
 ## Multiple Choice
 
 - **Build quizzes with one or several correct answers.** Set up 2–10 option fields with the add-on. Leave unused fields blank to show a different number of choices on each card.
+- **Add context above the question.** Use the optional **Header** field for a topic or quiz position, such as **Test 1 · 4/24**.
 - **Practice active recall.** Add `Material::note-recall-mode-2` to see the question first and reveal only the correct choices.
 - **Change the order and layout.** Shuffle the choices, arrange them in one or two columns, or use Binary with ✓ and ✕ for true/false and yes/no questions.
 - **Set a selection counter or limit.** Show a live count such as `(1/2)`, cap the number of selections at the number of correct answers, or enable both.

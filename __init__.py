@@ -500,11 +500,12 @@ def preset_fields(kind, preset=None, option_count=None):
         requested=option_count, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
     )
     options = [f"Option {chr(ord('A') + index)}" for index in range(count)]
-    return ["Question", *options, "Correct Answers", "Explanation", "Source"]
+    return ["Question", "Header", *options, "Correct Answers", "Explanation", "Source"]
 
 
 def group_multiple_choice_fields(model, option_count):
-    option_names = preset_fields(MULTIPLE_CHOICE_KIND, option_count=option_count)[1:1 + option_count]
+    option_names = [name for name in preset_fields(MULTIPLE_CHOICE_KIND, option_count=option_count)
+                    if name.startswith("Option ")]
     fields = model["flds"]
     options = {field["name"]: field for field in fields if field["name"] in option_names}
     start = next((index for index, field in enumerate(fields) if field["name"] in options), len(fields))
@@ -515,6 +516,14 @@ def group_multiple_choice_fields(model, option_count):
     # Keep each field's original ordinal so Anki moves its values when saving.
     model["flds"] = ordered
     return True
+
+
+def insert_multiple_choice_header(models, model):
+    header = models.new_field("Header")
+    header["description"] = NOTE_TYPES[MULTIPLE_CHOICE_KIND]["field_descriptions"]["Header"]
+    fields = model["flds"]
+    position = next((index + 1 for index, field in enumerate(fields) if field["name"] == "Question"), len(fields))
+    fields.insert(position, header)
 
 
 def template_content(
@@ -942,7 +951,7 @@ def upgrade_preference(model):
     return default
 
 
-def prepare_note_type_upgrade(model, css, *, css_only=False):
+def prepare_note_type_upgrade(models, model, css, *, css_only=False):
     kind = note_type_kind(model)
     if kind == CUSTOM_KIND and model["type"] in (MODEL_STD, MODEL_CLOZE):
         latest = updated_custom_stylesheet(model, css)
@@ -959,7 +968,9 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
     option_count = multiple_choice_option_count(
         model, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
     ) if kind == MULTIPLE_CHOICE_KIND else None
-    required_fields = preset_fields(kind, preset, option_count)
+    required_fields = set(preset_fields(kind, preset, option_count))
+    if kind == MULTIPLE_CHOICE_KIND:
+        required_fields.remove("Header")  # Older types gain it with the template upgrade.
     model_fields = {field["name"] for field in model["flds"]}
     template_indices = managed_template_indices(model)
     if not model_fields.issuperset(required_fields) or len(model["tmpls"]) != len(template_indices):
@@ -984,6 +995,10 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
     descriptions = preset.get("field_descriptions", {})
     updated = deepcopy(model)
     fields_changed = option_count is not None and group_multiple_choice_fields(updated, option_count)
+    add_header = kind == MULTIPLE_CHOICE_KIND and "Header" not in model_fields
+    if add_header:
+        insert_multiple_choice_header(models, updated)
+        fields_changed = True
     for field in updated["flds"]:
         description = descriptions.get(field["name"])
         if description and not field.get("description"):
@@ -1033,7 +1048,7 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
         else installed_template_hash == latest_template_hash
     )
     template_changed = adopting_legacy or (
-        model.get("mfc_template_hash") != latest_template_hash and not templates_match
+        (add_header or model.get("mfc_template_hash") != latest_template_hash) and not templates_match
     )
     if not css_changed and not template_changed and not adopting_legacy:
         if fields_changed:
@@ -1077,7 +1092,7 @@ def prepare_note_type_upgrade(model, css, *, css_only=False):
 
 
 def update_note_type(models, model, css, confirm_overwrite, *, css_only=False):
-    status, upgraded, requires_confirmation = prepare_note_type_upgrade(model, css, css_only=css_only)
+    status, upgraded, requires_confirmation = prepare_note_type_upgrade(models, model, css, css_only=css_only)
     if requires_confirmation and not confirm_overwrite(model["name"]):
         return "skipped"
     if upgraded is not None:
@@ -1266,6 +1281,9 @@ def edit_note_type_settings(
     if removed_fields and (confirm_remove_options is None or not confirm_remove_options(removed_fields)):
         return "skipped"
 
+    if is_multiple_choice and "Header" not in fields_by_name:
+        insert_multiple_choice_header(models, updated)
+
     updated["css"] = css
     for index, formats in zip(template_indices, latest_templates):
         updated["tmpls"][index].update(formats)
@@ -1289,9 +1307,10 @@ class AppearancePreview(QWebEngineView):
         body_class = "card nightMode" if night_mode else "card"
         style_classes = " ".join(classes)
         is_multiple_choice = kind in (MULTIPLE_CHOICE_KIND, "multiple-choice-legacy")
-        self.setFixedHeight(128 if is_multiple_choice else 92)
         surround = self.palette().color(QPalette.ColorRole.Window).name()
         if is_multiple_choice:
+            header = '<div class="header">History of the UK</div>' if kind == MULTIPLE_CHOICE_KIND else ""
+            self.setFixedHeight(152 if header else 128)
             options = "".join(
                 f'<li data-choice="{letter}"><label><input type="radio" {checked}>'
                 f'<span>Option {letter}</span></label></li>'
@@ -1299,11 +1318,12 @@ class AppearancePreview(QWebEngineView):
             )
             sample = f"""
                 <div class="note front question-card {style_classes}">
-                    <div class="body question front-content">Front</div>
+                    <div class="body question front-content">{header}<div>Question</div></div>
                     <div class="body question-options"><ol class="mc-labeled mc-no-labels">{options}</ol></div>
                 </div>
             """
         else:
+            self.setFixedHeight(92)
             sample = f"""
                 <div class="note back {style_classes}">
                     <div class="note front {style_classes}"><div class="body">Front</div></div>
@@ -1337,6 +1357,7 @@ class AppearancePreview(QWebEngineView):
                 .preview-stage .note.front.question-card > .body {{
                     padding-block: 5px;
                 }}
+                .preview-stage .note .header {{ margin-bottom: 4px; }}
                 .preview-stage .note .question-options ol.mc-labeled {{
                     --mc-row-padding-block: 2px;
                     --mc-input-size: 12px;
@@ -2361,7 +2382,7 @@ class NoteTypesDialog(QDialog):
             upgrade_state = css_error or False
             if css is not None:
                 try:
-                    _, upgraded, _ = prepare_note_type_upgrade(model, css, css_only=preference == "css")
+                    _, upgraded, _ = prepare_note_type_upgrade(self.models, model, css, css_only=preference == "css")
                     upgrade_state = upgraded is not None
                 except OSError as error:
                     upgrade_state = str(error)
@@ -2695,7 +2716,7 @@ class NoteTypesDialog(QDialog):
                 preference = upgrade_preference(model)
                 if preference == "skip":
                     continue
-                _, upgraded, _ = prepare_note_type_upgrade(model, css, css_only=preference == "css")
+                _, upgraded, _ = prepare_note_type_upgrade(self.models, model, css, css_only=preference == "css")
                 if upgraded is None:
                     continue
                 preferred_upgrades.append(upgraded)
@@ -2704,7 +2725,7 @@ class NoteTypesDialog(QDialog):
                     styled = upgraded
                 else:
                     details.append(model["name"])
-                    _, styled, _ = prepare_note_type_upgrade(model, css, css_only=True)
+                    _, styled, _ = prepare_note_type_upgrade(self.models, model, css, css_only=True)
                 if styled is not None:
                     css_upgrades.append(styled)
         except OSError as error:

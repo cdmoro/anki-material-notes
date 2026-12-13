@@ -52,7 +52,7 @@ Use at most one valid tag from each category on a note.
 | Tag | Description |
 | --- | --- |
 | `note-recall-mode-1` | Use regular Multiple Choice review (default). |
-| `note-recall-mode-2` | Show only the question on the front and reveal only the correct answers on the back. |
+| `note-recall-mode-2` | Hide the answer options on the front and reveal the correct answers on the back. |
 
 Use Recall mode to try to remember the answer before revealing it. The back also shows **Explanation** and **Source** when filled in. Choose **Mode → Recall** in **Note settings…** to enable it for the entire note type. Use **Browse → Edit Multiple Choice settings…** or the tags above to override it on individual notes. For existing note types, use **Upgrade note…** to update the templates and CSS.
 
@@ -259,8 +259,11 @@ Tags belong to notes rather than individual cards. If one note creates forward a
 The configuration tags replace the `Shuffle Options` and `Option Layout` fields. The content fields remain:
 
 - `Question`
+- `Header` (optional)
 - `Option A` and `Option B` (required), plus any additional options up to `Option J`
 - `Correct Answers` (required to color answers correctly)
 - `Explanation` and `Source` (optional)
+
+Use **Header** for a centered line above the question, such as **History of the UK** or **Test 1 · 4/24**. Leave it blank to keep the original spacing. The header appears on both sides, including in Recall mode. For existing add-on note types, choose **Upgrade note… → Upgrade templates and CSS** to add the field while keeping your note contents. When copying the templates by hand, add a field named `Header` before pasting the new front template.
 
 In **Correct Answers**, enter letters (`A C` or `A,C`) or option numbers (`1 3`), separated by spaces, commas, or both. Number 1 means Option A. Blank optional choices keep their positions and labels when choices are shuffled.

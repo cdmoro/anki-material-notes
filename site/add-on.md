@@ -25,7 +25,7 @@ For an existing Material Basic type with one card template, select it and choose
 
 Choose the review mode, one column, two columns or Binary, selection counter and limit, shuffling, option labels, and answer feedback in **Settings… → Multiple Choice defaults**. See the [Multiple Choice settings guide](/multiple-choice-settings) for the available values.
 
-![Note type settings with the Multiple Choice defaults tab open](/screenshots/addon-defaults.png)
+![Note type settings showing the Upgrades menu and the Multiple Choice defaults tab](/screenshots/addon-defaults.png)
 
 ## Apply styles to existing notes
 

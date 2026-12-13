@@ -20,6 +20,13 @@ Envolvé el texto en un elemento con la clase `text-block`. Agregá `subtitle` p
 </div>
 ```
 
+Usá `header` para mostrar un encabezado breve en cursiva encima del texto principal. Pegá este ejemplo en el editor HTML del campo **Front** de una nota Basic. La clase funciona con cualquier tipo de nota que use los estilos compartidos de Material.
+
+```html card-preview
+<div class="header">Historia del Reino Unido</div>
+<div class="text-block">¿Cuándo fue la batalla de Hastings?</div>
+```
+
 ## Etiquetas compactas
 
 Usá `pill` para etiquetas cortas, palabras relacionadas o categorías.

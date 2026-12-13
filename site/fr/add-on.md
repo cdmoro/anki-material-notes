@@ -25,7 +25,7 @@ Pour un type Material Basic existant avec un seul modèle de carte, sélectionne
 
 Dans **Settings… → Multiple Choice defaults**, réglez le mode de révision, la disposition sur une ou deux colonnes ou binaire, le compteur et la limite, le mélange, les libellés et la correction. Consultez le [guide des réglages](/fr/multiple-choice-settings) pour connaître les valeurs disponibles.
 
-![Onglet des réglages par défaut des cartes à choix multiple](/screenshots/addon-defaults.png)
+![Réglages du type de note avec le menu Upgrades et l’onglet des réglages par défaut des cartes à choix multiple](/screenshots/addon-defaults.png)
 
 ## Appliquer un style à des notes existantes
 
