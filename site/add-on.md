@@ -64,6 +64,8 @@ In **Tools → Material Notes…**, select a note type and choose **Upgrade**. W
 
 **Upgrade CSS only** refreshes the stylesheets that have updates. Choose **Upgrade templates and CSS** to install new Multiple Choice features. This can replace customized HTML, JavaScript, and CSS. Both options preserve note contents and tags. After closing Material Notes, you can undo the entire upgrade from Anki’s **Edit** menu.
 
+Under **Settings… → Upgrades**, choose a preference for each note type. **Templates and CSS** is the default for Basic and Multiple Choice. **CSS only** keeps the card templates and replaces the stylesheet when a CSS update is available. **Skip upgrades** excludes the type from **Upgrade all…**. You can still confirm a one-time upgrade with **Upgrade**.
+
 For Custom types, upgrades refresh the Material CSS block and preserve the card templates and the rest of the stylesheet.
 
 ![Upgrade confirmation with stylesheet-only and full upgrade choices](/screenshots/addon-upgrade.png)

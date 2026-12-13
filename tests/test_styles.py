@@ -823,6 +823,7 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertFalse(dialog.option_count_warning.isVisible())
 
         dialog.shuffle_default.setChecked(True)
+        dialog.upgrade_preference.setCurrentIndex(dialog.upgrade_preference.findData("css"))
         dialog.option_count.setValue(6)
         dialog.reset_option_count.click()
         self.assertEqual(dialog.option_count.value(), 7)
@@ -832,6 +833,7 @@ class AnkiStyleTests(unittest.TestCase):
         model = self.models.byName("Quiz")
         self.assertEqual(model["mfc_option_count"], 7)
         self.assertTrue(model["mfc_shuffle_default"])
+        self.assertEqual(model["mfc_upgrade_preference"], "css")
 
     def test_edit_shows_appearance_and_copies_tags_without_fixing_the_style(self):
         app = QApplication.instance() or QApplication([])
@@ -1885,6 +1887,65 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(self.models.by_name("Old Template"), model)
         self.collection.undo()
         self.assertEqual(self.models.by_name("Old Template")["tmpls"], original_templates)
+
+    def test_upgrade_preferences_preserve_custom_templates_and_skip_bulk_updates(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        create = self.addon["create_note_type"]
+        original = {}
+        for name in ("CSS Quiz", "Full Quiz", "Skipped Quiz"):
+            model = create(self.models, "multiple-choice", name)
+            self.models.add_field(model, self.models.new_field("Audio"))
+            model["tmpls"][0]["afmt"] += "\n<div>{{Audio}}</div>"
+            model["css"] = ".card {}"
+            model.pop("mfc_original_css_hash")
+            model.pop("mfc_template_hash")
+            self.models.update_dict(model)
+            original[name] = self.models.get(model["id"])
+
+        settings_class = self.addon["EditNoteTypeDialog"]
+        confirm_overwrite = Mock(return_value=False)
+        for name, preference in (("CSS Quiz", "css"), ("Skipped Quiz", "skip")):
+            settings = settings_class(None, self.collection, original[name], confirm_overwrite)
+            settings.upgrade_preference.setCurrentIndex(settings.upgrade_preference.findData(preference))
+            settings.save()
+            saved = self.models.by_name(name)
+            self.assertEqual(saved, {**original[name], "mfc_upgrade_preference": preference})
+            original[name] = saved
+        confirm_overwrite.assert_not_called()
+
+        dialog = self.addon["NoteTypesDialog"](None, self.collection)
+        self.assertIn("CSS only", dialog.note_types.item(0).text())
+        self.assertIn("Skip upgrades", dialog.note_types.item(2).text())
+        with (
+            patch.dict(dialog.upgrade_all.__func__.__globals__, {"mw": Mock(), "showInfo": Mock()}),
+            patch.object(dialog, "choose_upgrade_mode", side_effect=[None, "full", None, "full"]) as confirm,
+        ):
+            dialog.note_types.setCurrentRow(0)
+            dialog.update_button.click()
+            self.assertFalse(confirm.call_args.kwargs["full_available"])
+            self.assertEqual(self.models.by_name("CSS Quiz"), original["CSS Quiz"])
+
+            dialog.upgrade_all_button.click()
+            self.assertIn("CSS Quiz · CSS only", confirm.call_args.kwargs["details"])
+            self.assertNotIn("Skipped Quiz", confirm.call_args.kwargs["details"])
+            styled = self.models.by_name("CSS Quiz")
+            full = self.models.by_name("Full Quiz")
+            self.assertEqual(styled["css"], full["css"])
+            self.assertNotEqual(styled["css"], original["CSS Quiz"]["css"])
+            self.assertEqual(styled["tmpls"], original["CSS Quiz"]["tmpls"])
+            self.assertNotIn("{{Audio}}", full["tmpls"][0]["afmt"])
+            self.assertEqual(self.models.by_name("Skipped Quiz"), original["Skipped Quiz"])
+            self.assertTrue(dialog.upgrade_all_button.isHidden())
+
+            dialog.note_types.setCurrentRow(2)
+            dialog.update_button.click()
+            self.assertIn("Skip upgrades", confirm.call_args.args[1])
+            self.assertEqual(self.models.by_name("Skipped Quiz"), original["Skipped Quiz"])
+            dialog.update_button.click()
+            upgraded = self.models.by_name("Skipped Quiz")
+            self.assertEqual(upgraded["mfc_upgrade_preference"], "skip")
+            self.assertNotIn("{{Audio}}", upgraded["tmpls"][0]["afmt"])
 
     def test_upgrade_ignores_multiple_choice_template_formatting(self):
         self.addon["create_note_type"](self.models, "multiple-choice", "Quiz", option_count=7)
