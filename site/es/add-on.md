@@ -37,9 +37,9 @@ Con **Dynamic styles (advanced)** podés usar distintos estilos en un mismo tipo
 
 ## Editar una selección en Browse
 
-Hacé clic derecho sobre las notas seleccionadas y elegí **Apply Material style…** o **Edit Multiple Choice settings…**. Los ajustes actuales aparecen al lado de los valores predeterminados. Para volver al valor del tipo de nota en un ajuste, elegí **Use note type default**. Si la selección corresponde a un solo tipo administrado por el complemento, **Edit note type defaults…** abre su configuración compartida.
+Hacé clic derecho sobre las notas seleccionadas y elegí **Apply Material style…** o **Edit Multiple Choice settings…**. Los ajustes actuales aparecen al lado de los valores predeterminados. Para volver al valor del tipo de nota en un ajuste, elegí **Note type default**. Si la selección corresponde a un solo tipo administrado por el complemento, **Edit note type defaults…** abre su configuración compartida.
 
-El menú **Recall mode → Enable, Disable** o **Reset to default** aplica el ajuste de Recall a las notas compatibles. Enable y Disable establecen una etiqueta propia de la nota; Reset la quita para que se use el valor predeterminado del tipo. Anki confirma cuántas notas se van a cambiar, cuenta cada nota una sola vez aunque tenga varias tarjetas y permite **Deshacer**.
+El menú **Study mode → MCQs, Recall** o **Reset to note type default** establece el modo de estudio de las notas Multiple Choice compatibles. Anki confirma cuántas notas se van a cambiar, cuenta cada nota una sola vez aunque tenga varias tarjetas y permite **Deshacer**.
 
 ![Ajustes de una nota de opción múltiple y valores predeterminados de su tipo](/screenshots/addon-selected-settings.png)
 
@@ -53,7 +53,7 @@ Las candidatas al diseño binario tienen dos opciones de texto breves y una resp
 
 El menú contextual también ofrece **Suggest layouts…** para analizar notas seleccionadas y proponer diseños binarios, de una o dos columnas, y tamaños de opción. **Convert to Material…** convierte notas estándar o Cloze seleccionadas y permite revisar cómo se asignan sus tarjetas a las plantillas Material.
 
-En la lista de mazos, el menú de opciones incluye **Recall mode → Enable, Disable** o **Reset to default**. La operación abarca las notas compatibles de los submazos, ignora los otros tipos de nota y pide confirmar la cantidad afectada.
+En la lista de mazos, el menú de opciones incluye **Study mode → MCQs, Recall** o **Reset to note type default**. La operación abarca las notas compatibles de los submazos, ignora los otros tipos de nota y pide confirmar la cantidad afectada.
 
 ## Convertir notas existentes
 

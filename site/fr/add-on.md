@@ -37,9 +37,9 @@ Activez **Dynamic styles (advanced)** pour varier l’apparence au sein d’un m
 
 ## Modifier une sélection dans Browse
 
-Faites un clic droit sur les notes sélectionnées et choisissez **Apply Material style…** ou **Edit Multiple Choice settings…**. Les réglages actuels s’affichent à côté des valeurs par défaut. Choisissez **Use note type default** pour revenir à la valeur du type de note. Si la sélection correspond à un seul type géré par le module, **Edit note type defaults…** ouvre les réglages partagés.
+Faites un clic droit sur les notes sélectionnées et choisissez **Apply Material style…** ou **Edit Multiple Choice settings…**. Les réglages actuels s’affichent à côté des valeurs par défaut. Choisissez **Note type default** pour revenir à la valeur du type de note. Si la sélection correspond à un seul type géré par le module, **Edit note type defaults…** ouvre les réglages partagés.
 
-Le menu **Recall mode → Enable, Disable** ou **Reset to default** applique le réglage Recall aux notes compatibles. Enable et Disable définissent une exception sur la note ; Reset la supprime pour rétablir la valeur par défaut du type de note. Anki demande de confirmer le nombre de notes concernées, compte chaque note une seule fois même si elle possède plusieurs cartes et prend en charge **Annuler**.
+Le menu **Study mode → MCQs, Recall** ou **Reset to note type default** définit le mode d’étude des notes à choix multiple compatibles. Anki demande de confirmer le nombre de notes concernées, compte chaque note une seule fois même si elle possède plusieurs cartes et prend en charge **Annuler**.
 
 ![Réglages d’une note à choix multiple à côté des valeurs par défaut de son type](/screenshots/addon-selected-settings.png)
 
@@ -53,7 +53,7 @@ Les candidates à la disposition binaire ont deux choix courts et une seule bonn
 
 Le menu contextuel propose aussi **Suggest layouts…** pour analyser les notes sélectionnées et suggérer les modes binaire, une ou deux colonnes et la taille des options. **Convert to Material…** convertit des notes standard ou Cloze sélectionnées et permet de vérifier leur correspondance avec les modèles Material.
 
-Dans la liste des paquets, le menu d’options propose **Recall mode → Enable, Disable** ou **Reset to default**. L’opération inclut les notes compatibles des sous-paquets, ignore les autres types et demande de confirmer le nombre de notes concernées.
+Dans la liste des paquets, le menu d’options propose **Study mode → MCQs, Recall** ou **Reset to note type default**. L’opération inclut les notes compatibles des sous-paquets, ignore les autres types et demande de confirmer le nombre de notes concernées.
 
 ## Convertir des notes existantes
 

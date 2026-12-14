@@ -37,9 +37,9 @@ Ative **Dynamic styles (advanced)** para usar estilos diferentes em um mesmo tip
 
 ## Editar uma seleção no Browse
 
-Clique com o botão direito nas notas selecionadas e escolha **Apply Material style…** ou **Edit Multiple Choice settings…**. As configurações atuais aparecem ao lado dos valores padrão. Escolha **Use note type default** para voltar ao valor do tipo de nota. Se a seleção usar um único tipo gerenciado pelo complemento, **Edit note type defaults…** abre as configurações desse tipo.
+Clique com o botão direito nas notas selecionadas e escolha **Apply Material style…** ou **Edit Multiple Choice settings…**. As configurações atuais aparecem ao lado dos valores padrão. Escolha **Note type default** para voltar ao valor do tipo de nota. Se a seleção usar um único tipo gerenciado pelo complemento, **Edit note type defaults…** abre as configurações desse tipo.
 
-O menu **Recall mode → Enable, Disable** ou **Reset to default** aplica a configuração de Recall às notas compatíveis. Enable e Disable definem uma tag na nota; Reset remove a tag para usar o padrão do tipo de nota. O Anki confirma a quantidade de notas afetadas, conta cada nota apenas uma vez mesmo que tenha vários cartões e oferece **Desfazer**.
+O menu **Study mode → MCQs, Recall** ou **Reset to note type default** define o modo de estudo das notas compatíveis de múltipla escolha. O Anki confirma a quantidade de notas afetadas, conta cada nota apenas uma vez mesmo que tenha vários cartões e oferece **Desfazer**.
 
 ![Configurações de uma nota de múltipla escolha ao lado dos valores padrão do tipo](/screenshots/addon-selected-settings.png)
 
@@ -53,7 +53,7 @@ As candidatas ao layout binário têm duas opções curtas e uma resposta corret
 
 O menu de contexto também oferece **Suggest layouts…** para analisar as notas selecionadas e sugerir layouts binário, de uma ou duas colunas e tamanho das opções. **Convert to Material…** converte notas padrão ou Cloze selecionadas e permite conferir como os cartões serão associados aos modelos Material.
 
-Na lista de baralhos, o menu de opções oferece **Recall mode → Enable, Disable** ou **Reset to default**. A operação inclui as notas compatíveis dos subbaralhos, ignora outros tipos de nota e pede confirmação da quantidade afetada.
+Na lista de baralhos, o menu de opções oferece **Study mode → MCQs, Recall** ou **Reset to note type default**. A operação inclui as notas compatíveis dos subbaralhos, ignora outros tipos de nota e pede confirmação da quantidade afetada.
 
 ## Converter notas existentes
 

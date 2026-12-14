@@ -181,7 +181,7 @@ LAYOUT_ANSWER_KEY = re.compile(r"\s*(?:[A-Za-z]|[0-9]+)(?:(?:\s*,\s*|\s+)(?:[A-Z
 LAYOUT_MEDIA = re.compile(r"<(?:img|audio|video|svg|iframe|object|math)\b|\[sound:|\\\(|\\\[", re.IGNORECASE)
 LAYOUT_LINE_BREAK = re.compile(r"<(?:br\b[^>]*|/(?:div|p|li|tr)\s*)>", re.IGNORECASE)
 MULTIPLE_CHOICE_TAG_SETTINGS = (
-    ("Mode", "note-recall-mode", {"1": REVIEW_MODE_CHOICES[False], "2": REVIEW_MODE_CHOICES[True]}),
+    ("Study mode", "note-recall-mode", {"1": REVIEW_MODE_CHOICES[False], "2": REVIEW_MODE_CHOICES[True]}),
     ("Shuffle options", "note-shuffle-options", {"1": "Keep listed order", "2": "Shuffle"}),
     ("Limit selections", "note-limit-selections", {"1": "Disabled", "2": "Enabled"}),
     ("Show selection count", "note-show-selection-count", {"1": "Disabled", "2": "Enabled"}),
@@ -268,7 +268,7 @@ def multiple_choice_defaults_group(dialog):
     group = QGroupBox("Multiple Choice defaults", dialog)
     layout = QFormLayout(group)
     layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-    layout.addRow("Mode", dialog.recall_mode)
+    layout.addRow("Study mode", dialog.recall_mode)
     dialog.limit_selections.setToolTip("Limit selections to the number of correct answers when there is more than one.")
     layout.addRow("Limit selections", dialog.limit_selections)
     dialog.show_selection_count.setToolTip("Append a count such as (0/2) to the question when there is more than one correct answer.")
@@ -457,13 +457,13 @@ def notes_with_updated_tags(collection, note_ids, edit_tags):
     return changed_notes
 
 
-RECALL_MODE_TAGS = ("note-recall-mode-0", "note-recall-mode-1")
+RECALL_MODE_TAGS = ("note-recall-mode-0", "note-recall-mode-1", "note-recall-mode-2")
 
 
 def edit_recall_mode_tags(tags, mode):
     updated = [tag for tag in tags if tag.removeprefix("Material::") not in RECALL_MODE_TAGS]
-    if mode in ("enable", "disable"):
-        token = "note-recall-mode-1" if mode == "enable" else "note-recall-mode-0"
+    if mode in ("mcqs", "recall"):
+        token = "note-recall-mode-1" if mode == "mcqs" else "note-recall-mode-2"
         updated.append(token)
     return updated
 
@@ -2224,7 +2224,7 @@ class MultipleChoiceTagsDialog(QDialog):
             picker = QComboBox()
             if initial is None:
                 picker.addItem("Keep each note’s current setting" if len(notes) > 1 else "Keep current setting", None)
-            picker.addItem("Use note type default", "")
+            picker.addItem("Note type default", "")
             for value, label in choices.items():
                 picker.addItem(label, value)
             picker.setCurrentIndex(0 if initial is None else picker.findData(initial))
@@ -3273,7 +3273,7 @@ def confirm_recall_mode_bulk(parent, note_ids):
     unique_ids = sorted(set(note_ids))
     if not unique_ids:
         return False
-    return askUser(f"Change Recall mode tags on {len(unique_ids)} Multiple Choice notes?", parent=parent)
+    return askUser(f"Change Study mode for {len(unique_ids)} compatible Multiple Choice notes?", parent=parent)
 
 
 def apply_recall_mode_bulk(parent, collection, note_ids, mode):
@@ -3291,9 +3291,9 @@ def add_recall_mode_submenu(menu, parent, collection, note_ids):
     unique_ids = sorted(set(note_ids))
     if not unique_ids:
         return None
-    submenu = QMenu("Recall mode", menu)
+    submenu = QMenu("Study mode", menu)
     menu.addMenu(submenu)
-    for label, mode in (("Enable", "enable"), ("Disable", "disable"), ("Reset to default", "reset")):
+    for label, mode in (("MCQs", "mcqs"), ("Recall", "recall"), ("Reset to note type default", "reset")):
         action = submenu.addAction(label)
         action.triggered.connect(
             lambda _checked=False, mode=mode: apply_recall_mode_bulk(parent, collection, unique_ids, mode)

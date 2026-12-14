@@ -27,7 +27,7 @@ Estas capturas muestran el resultado en la tarjeta. La etiqueta se agrega en **E
 
 En las secciones siguientes están las demás etiquetas. Usá como máximo una etiqueta válida por categoría en cada nota. Podés combinar categorías, por ejemplo `note-layout-1` y `note-label-option-upper-alpha`. También podés combinar etiquetas de configuración con etiquetas visuales como `note-pink-outlined`.
 
-En Anki Desktop, seleccioná notas o tarjetas en **Browse**, hacé clic derecho y elegí **Edit Multiple Choice settings…**. Cada control muestra el ajuste actual junto al valor predeterminado del tipo de nota. Elegí **Use note type default** para volver a ese valor. Cuando las notas seleccionadas tienen ajustes distintos, **Keep each note’s current setting** conserva esas diferencias. Si la selección corresponde a un solo tipo de nota administrado por el complemento, **Edit note type defaults…** abre los ajustes predeterminados de todo el tipo.
+En Anki Desktop, seleccioná notas o tarjetas en **Browse**, hacé clic derecho y elegí **Edit Multiple Choice settings…**. Cada control muestra el ajuste actual junto al valor predeterminado del tipo de nota. Elegí **Note type default** para volver a ese valor. Cuando las notas seleccionadas tienen ajustes distintos, **Keep each note’s current setting** conserva esas diferencias. Si la selección corresponde a un solo tipo de nota administrado por el complemento, **Edit note type defaults…** abre los ajustes predeterminados de todo el tipo.
 
 ## Sugerir distribuciones para las notas seleccionadas
 
@@ -47,14 +47,14 @@ Al soltar **Alt** u **Opción**, se ocultan las insignias. En Anki Desktop, desp
 
 Usá como máximo una etiqueta válida por ajuste en cada nota.
 
-### Modo de recuerdo activo (Recall mode)
+### Modo de estudio (Study mode)
 
 | Etiqueta | Descripción |
 | --- | --- |
 | `note-recall-mode-1` | Usa la revisión habitual de Multiple Choice (predeterminado). |
 | `note-recall-mode-2` | Oculta las opciones en el frente y revela las respuestas correctas en el reverso. |
 
-Usá este modo para intentar recordar la respuesta antes de revelarla. El reverso también muestra **Explanation** y **Source** si están completos. Para activar Recall en todo el tipo de nota, elegí **Mode → Recall** en **Note settings…**. En Browse, seleccioná notas o tarjetas Multiple Choice, hacé clic derecho y elegí **Recall mode → Enable**, **Disable** o **Reset to default** para cambiar la selección en lote. En la lista de mazos, abrí el menú de opciones de un mazo para aplicar las mismas acciones a sus notas compatibles, incluidas las de sus submazos. Anki pide confirmar la cantidad de notas afectadas. Ambos menús ignoran los otros tipos de nota, cuentan una sola vez las notas con varias tarjetas y admiten **Deshacer** de Anki. También podés usar **Edit Multiple Choice settings…** o las etiquetas de la tabla para cambiar ajustes individuales. Para tipos de nota existentes, usá **Upgrade note…** para actualizar las plantillas y el CSS.
+Study mode permite elegir **MCQs** o **Recall**. Recall sirve para intentar recordar la respuesta antes de revelarla. El reverso también muestra **Explanation** y **Source** si están completos. Elegí **Study mode → Recall** en **Note settings…** para establecerlo como predeterminado del tipo de nota. Para una nota individual, elegí **Note type default**, **MCQs** o **Recall** en **Edit Multiple Choice settings…**. En Browse, seleccioná notas o tarjetas Multiple Choice, hacé clic derecho y elegí **Study mode → MCQs**, **Recall** o **Reset to note type default** para cambiar la selección en lote. En la lista de mazos, abrí el menú de opciones de un mazo para aplicar las mismas acciones a sus notas compatibles, incluidas las de sus submazos. Anki pide confirmar la cantidad de notas afectadas. Ambos menús ignoran los otros tipos de nota, cuentan una sola vez las notas con varias tarjetas y admiten **Deshacer** de Anki. Para tipos de nota existentes, usá **Upgrade note…** para actualizar las plantillas y el CSS.
 
 ### Límite y contador de selecciones
 

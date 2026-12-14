@@ -27,7 +27,7 @@ Ces captures montrent le résultat sur la carte. Le tag s’ajoute dans le champ
 
 Les sections suivantes répertorient les autres tags. Utilisez au maximum un tag valide par catégorie pour chaque note. Vous pouvez combiner plusieurs catégories, par exemple `note-layout-1` et `note-label-option-upper-alpha`, ainsi que des tags visuels comme `note-pink-outlined`.
 
-Dans Anki Desktop, sélectionnez des notes ou des cartes dans **Browse**, faites un clic droit et choisissez **Edit Multiple Choice settings…**. Chaque réglage s’affiche à côté de la valeur par défaut du type de note. Choisissez **Use note type default** pour revenir à cette valeur. Si les notes sélectionnées ont des réglages différents, **Keep each note’s current setting** conserve ces différences. Si la sélection correspond à un seul type de note géré par l’extension, **Edit note type defaults…** ouvre les réglages par défaut de ce type.
+Dans Anki Desktop, sélectionnez des notes ou des cartes dans **Browse**, faites un clic droit et choisissez **Edit Multiple Choice settings…**. Chaque réglage s’affiche à côté de la valeur par défaut du type de note. Choisissez **Note type default** pour revenir à cette valeur. Si les notes sélectionnées ont des réglages différents, **Keep each note’s current setting** conserve ces différences. Si la sélection correspond à un seul type de note géré par l’extension, **Edit note type defaults…** ouvre les réglages par défaut de ce type.
 
 ## Suggérer des dispositions pour les notes sélectionnées
 
@@ -47,14 +47,14 @@ Relâchez **Alt** ou **Option** pour masquer les numéros. Dans Anki sur ordinat
 
 Utilisez au maximum un tag valide par catégorie pour chaque note.
 
-### Mode de rappel actif (Recall mode)
+### Mode d’étude (Study mode)
 
 | Tag | Description |
 | --- | --- |
 | `note-recall-mode-1` | Utilise la révision habituelle des QCM (par défaut). |
 | `note-recall-mode-2` | Masque les options au recto et révèle les bonnes réponses au verso. |
 
-Utilisez ce mode pour essayer de retrouver la réponse avant de l’afficher. Le verso affiche aussi **Explanation** et **Source** si ces champs sont renseignés. Pour activer Recall pour tout le type de note, choisissez **Mode → Recall** dans **Note settings…**. Dans Browse, sélectionnez des notes ou des cartes à choix multiple, faites un clic droit, puis choisissez **Recall mode → Enable**, **Disable** ou **Reset to default** pour modifier la sélection en bloc. Dans la liste des paquets, ouvrez le menu d’un paquet pour appliquer les mêmes actions aux notes compatibles de ce paquet et de ses sous-paquets. Anki demande de confirmer le nombre de notes concernées. Les deux menus ignorent les autres types de notes, ne comptent qu’une fois les notes ayant plusieurs cartes et prennent en charge **Annuler** dans Anki. Vous pouvez aussi utiliser **Edit Multiple Choice settings…** ou les tags ci-dessus pour modifier des notes individuelles. Pour les types de notes existants, utilisez **Upgrade note…** pour mettre à jour les modèles et le CSS.
+Study mode permet de choisir **MCQs** ou **Recall**. Recall permet d’essayer de retrouver la réponse avant de l’afficher. Le verso affiche aussi **Explanation** et **Source** si ces champs sont renseignés. Choisissez **Study mode → Recall** dans **Note settings…** pour en faire le réglage par défaut du type de note. Pour une note, choisissez **Note type default**, **MCQs** ou **Recall** dans **Edit Multiple Choice settings…**. Dans Browse, sélectionnez des notes ou des cartes à choix multiple, faites un clic droit, puis choisissez **Study mode → MCQs**, **Recall** ou **Reset to note type default** pour modifier la sélection en bloc. Dans la liste des paquets, ouvrez le menu d’un paquet pour appliquer les mêmes actions aux notes compatibles de ce paquet et de ses sous-paquets. Anki demande de confirmer le nombre de notes concernées. Les deux menus ignorent les autres types de notes, ne comptent qu’une fois les notes ayant plusieurs cartes et prennent en charge **Annuler** dans Anki. Pour les types de notes existants, utilisez **Upgrade note…** pour mettre à jour les modèles et le CSS.
 
 ### Limite et compteur de sélections
 

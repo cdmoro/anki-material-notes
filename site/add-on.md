@@ -38,14 +38,14 @@ Choose a fixed appearance when every card of the type should look the same. Enab
 ## Edit a selection in Browse
 
 - **Apply Material style…** changes the appearance of selected notes that support Material style tags.
-- **Edit Multiple Choice settings…** shows the current settings and note type defaults side by side. Change only the settings you need, or choose **Use note type default** to remove an individual override. **Edit note type defaults…** opens the shared settings when the selection uses one managed note type.
-- **Recall mode → Enable, Disable, or Reset to default** applies the Recall override to compatible Multiple Choice notes. Enable and Disable set the note-level override; Reset removes it so the note type’s default applies. Anki confirms the number of selected notes, counts each note once even if it has multiple cards, and supports Undo.
+- **Edit Multiple Choice settings…** shows the current settings and note type defaults side by side. Change only the settings you need, or choose **Note type default** to remove an individual override. **Edit note type defaults…** opens the shared settings when the selection uses one managed note type.
+- **Study mode → MCQs, Recall, or Reset to note type default** sets the study mode for compatible Multiple Choice notes. Anki confirms the number of selected notes, counts each note once even if it has multiple cards, and supports Undo.
 - **Suggest layouts…** analyzes selected Multiple Choice notes and offers Binary, one-column, two-column, and option-size suggestions.
 - **Convert to Material…** converts selected standard or Cloze notes and previews how their cards map to Material templates.
 
 ![Multiple Choice settings for a selected note showing two columns alongside its one-column default](/screenshots/addon-selected-settings.png)
 
-The deck list also provides **Recall mode → Enable, Disable, or Reset to default** in a deck’s options menu. It includes compatible notes from subdecks, ignores other note types, and asks you to confirm the affected-note count.
+The deck list also provides **Study mode → MCQs, Recall, or Reset to note type default** in a deck’s options menu. It includes compatible notes from subdecks, ignores other note types, and asks you to confirm the affected-note count.
 
 ## Suggest layouts for existing notes
 

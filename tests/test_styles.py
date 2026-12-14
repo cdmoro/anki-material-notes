@@ -1232,11 +1232,11 @@ class AnkiStyleTests(unittest.TestCase):
         populate_menu(browser, menu)
         actions = [action for action in menu.actions() if not action.isSeparator()]
         self.assertEqual([action.text() for action in actions], [
-            "Apply Material style…", "Recall mode", "Edit Multiple Choice settings…", "Suggest layouts…",
+            "Apply Material style…", "Study mode", "Edit Multiple Choice settings…", "Suggest layouts…",
         ])
         visible_actions = menu.actions()
         self.assertTrue(any(
-            visible_actions[index].isSeparator() and visible_actions[index + 1].text() == "Recall mode"
+            visible_actions[index].isSeparator() and visible_actions[index + 1].text() == "Study mode"
             for index in range(len(visible_actions) - 1)
         ))
 
@@ -1258,17 +1258,17 @@ class AnkiStyleTests(unittest.TestCase):
             recall = dialog.settings["note-recall-mode"]
             layout = dialog.settings["note-layout"]
             shuffle = dialog.settings["note-shuffle-options"]
-            self.assertEqual(recall.currentText(), "Use note type default")
+            self.assertEqual(recall.currentText(), "Note type default")
             self.assertEqual(dialog.default_labels["note-recall-mode"].text(), "MCQs")
             self.assertEqual(layout.currentText(), "2 columns")
             self.assertEqual(dialog.default_labels["note-layout"].text(), "1 column")
-            self.assertEqual(shuffle.currentText(), "Use note type default")
+            self.assertEqual(shuffle.currentText(), "Note type default")
             mixed = self.addon["MultipleChoiceTagsDialog"](browser, [
                 self.collection.get_note(quiz), default_note,
             ], 0)
             self.assertEqual(mixed.settings["note-layout"].currentText(), "Keep each note’s current setting")
             self.assertEqual(mixed.default_labels["note-layout"].text(), "Varies by note type")
-            self.assertEqual(mixed.settings["note-shuffle-options"].currentText(), "Use note type default")
+            self.assertEqual(mixed.settings["note-shuffle-options"].currentText(), "Note type default")
             self.assertEqual(mixed.selected_settings(), {})
             self.assertTrue(mixed.edit_defaults_button.isHidden())
             layout.setCurrentIndex(layout.findData(""))
@@ -1314,9 +1314,11 @@ class AnkiStyleTests(unittest.TestCase):
 
     def test_recall_mode_bulk_tags_keep_all_choices_deduplicate_and_undo(self):
         edit = self.addon["edit_recall_mode_tags"]
-        self.assertEqual(edit(["x", "Material::note-recall-mode-0"], "enable"), ["x", "note-recall-mode-1"])
-        self.assertEqual(edit(["x", "note-recall-mode-1"], "disable"), ["x", "note-recall-mode-0"])
-        self.assertEqual(edit(["x", "note-recall-mode-0", "Material::note-recall-mode-1"], "reset"), ["x"])
+        self.assertEqual(edit(["x", "Material::note-recall-mode-0"], "recall"), ["x", "note-recall-mode-2"])
+        self.assertEqual(edit(["x", "note-recall-mode-2"], "mcqs"), ["x", "note-recall-mode-1"])
+        self.assertEqual(edit([
+            "x", "note-recall-mode-0", "Material::note-recall-mode-1", "note-recall-mode-2",
+        ], "reset"), ["x"])
 
         self.addon["create_note_type"](self.models, "multiple-choice", "Recall bulk")
         model = self.models.by_name("Recall bulk")
@@ -1327,9 +1329,9 @@ class AnkiStyleTests(unittest.TestCase):
         self.collection.add_note(note, 1)
         note_id = note.id
         before = list(note.tags)
-        updated = self.addon["update_recall_mode_tags"](self.collection, [note_id, note_id], "enable")
+        updated = self.addon["update_recall_mode_tags"](self.collection, [note_id, note_id], "recall")
         self.assertEqual(updated, 1)
-        self.assertEqual(self.collection.get_note(note_id).tags, ["keep", "note-recall-mode-1"])
+        self.assertEqual(self.collection.get_note(note_id).tags, ["keep", "note-recall-mode-2"])
         self.collection.undo()
         self.assertEqual(self.collection.get_note(note_id).tags, before)
 
@@ -1354,8 +1356,10 @@ class AnkiStyleTests(unittest.TestCase):
         browser.selected_notes = lambda: [ids[0]]
         self.addon["add_browser_material_actions"](browser, menu)
         action = next(item for item in menu.actions() if item.menu())
-        self.assertEqual(action.text(), "Recall mode")
-        self.assertEqual([item.text() for item in action.menu().actions()], ["Enable", "Disable", "Reset to default"])
+        self.assertEqual(action.text(), "Study mode")
+        self.assertEqual([item.text() for item in action.menu().actions()], [
+            "MCQs", "Recall", "Reset to note type default",
+        ])
 
     def test_deck_recall_menu_includes_subdecks_and_deduplicates_notes(self):
         app = QApplication.instance() or QApplication([])
@@ -1389,7 +1393,7 @@ class AnkiStyleTests(unittest.TestCase):
             self.addon["add_deck_browser_recall_mode_action"](deck_browser, menu)
             self.collection.find_cards.assert_called_once_with('deck:"Parent*"')
             submenu = next(action.menu() for action in menu.actions() if action.menu())
-            self.assertEqual(submenu.title(), "Recall mode")
+            self.assertEqual(submenu.title(), "Study mode")
             ask = self.addon["confirm_recall_mode_bulk"].__globals__["askUser"]
             ask.reset_mock()
             submenu.actions()[0].trigger()

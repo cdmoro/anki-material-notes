@@ -13,7 +13,7 @@
               <p class="mc-preset-description">Try the settings here. When you copy the templates, they include these defaults and the number of options you choose.</p>
               <div class="mc-preset-grid">
                   <div class="mc-preset-field">
-                      <span id="mc-mode-label">Mode</span>
+                      <span id="mc-mode-label">Study mode</span>
                       <div class="demo-segmented" role="group" aria-labelledby="mc-mode-label">
                           <button type="button" class="demo-control-button" data-mc-mode="mcqs" aria-pressed="true">MCQs</button>
                           <button type="button" class="demo-control-button" data-mc-mode="recall" aria-pressed="false">Recall</button>
