@@ -1,4 +1,4 @@
-/* Material Multiple Choice Cards · Carlos Bonadeo · 0.8.1
+/* Material Multiple Choice Cards · Carlos Bonadeo · 0.8.2
  * https://github.com/cdmoro/anki-material-notes
  * Generated from src/styles/ by make build-css.
  */
@@ -966,6 +966,10 @@ body.card {
   padding-block-start: 0;
   text-align: start;
   text-wrap: wrap;
+}
+
+.note.back.choice-answer-card > .body:not(:has(> :not([hidden], .question-explanation:empty, .question-source:empty))) {
+  display: none;
 }
 
 .note.back.choice-answer-card:is(.note-centered, .Material\:\:note-centered) > .body {

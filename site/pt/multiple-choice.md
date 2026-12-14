@@ -1,6 +1,6 @@
 # Cartões de múltipla escolha
 
-O tipo de nota de múltipla escolha aceita perguntas com uma ou várias respostas corretas e usa os estilos do Material Notes. Ele inclui campos para a pergunta, de 2 a 10 opções, as respostas corretas, uma explicação opcional e uma fonte opcional. Escolha uma paleta de cor ou de país e um acabamento base, preenchido, contornado ou com faixa. Veja como o cartão fica no modo claro ou escuro.
+O tipo de nota de múltipla escolha aceita perguntas com uma ou várias respostas corretas e usa os estilos do Material Notes. Ele inclui campos para a pergunta, de 2 a 10 opções, e as respostas corretas. Os campos opcionais incluem uma explicação, uma fonte e um cabeçalho (**Header**) centralizado acima da pergunta. Escolha uma paleta de cor ou de país e um acabamento base, preenchido, contornado ou com faixa. Veja como o cartão fica no modo claro ou escuro.
 
 Escolha a aparência **Anki** para usar o tema nativo. Ele mantém os botões de opção e as caixas de seleção do Anki, centraliza a pergunta e o retorno, usa um separador de largura total e limita o conteúdo das respostas a 500 px. Você também pode embaralhar as opções, usar rótulos e escolher cores, símbolos e uma ou duas colunas.
 
@@ -14,7 +14,7 @@ As opções de resposta podem conter imagens. Este exemplo mostra quatro placas 
 
 ## Modo de recordação ativa
 
-Tente lembrar a resposta antes de virar o cartão. A frente mostra apenas a pergunta. O verso revela as respostas corretas e exibe a explicação e a fonte quando preenchidas. Use `Material::note-recall-mode-2` para ativar o modo em uma nota ou `Material::note-recall-mode-1` para a revisão normal.
+Tente lembrar a resposta antes de virar o cartão. A frente mostra a pergunta e seu cabeçalho opcional. O verso revela as respostas corretas e exibe a explicação e a fonte quando preenchidas. Use `Material::note-recall-mode-2` para ativar o modo em uma nota ou `Material::note-recall-mode-1` para a revisão normal.
 
 Na [demonstração interativa](./demos/multiple-choice), abra **Configurações de múltipla escolha** e selecione **Recordação** em **Modo**.
 

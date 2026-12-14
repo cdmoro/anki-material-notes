@@ -20,6 +20,13 @@ Envolva o texto em um elemento com a classe `text-block`. Adicione `subtitle` pa
 </div>
 ```
 
+Use `header` para colocar um título curto em itálico acima do texto principal. Cole este exemplo no editor de HTML do campo **Front** de uma nota Basic. A classe funciona com qualquer tipo de nota que use os estilos compartilhados do Material.
+
+```html card-preview
+<div class="header">História do Reino Unido</div>
+<div class="text-block">Quando ocorreu a batalha de Hastings?</div>
+```
+
 ## Etiquetas compactas
 
 Use `pill` para etiquetas curtas, palavras relacionadas ou categorias.

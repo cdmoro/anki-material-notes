@@ -20,6 +20,13 @@ Placez le texte dans un élément de classe `text-block`. Ajoutez `subtitle` pou
 </div>
 ```
 
+Utilisez `header` pour placer un petit titre en italique au-dessus du texte principal. Collez cet exemple dans l’éditeur HTML du champ **Front** d’une note Basic. La classe fonctionne avec tous les types de notes qui utilisent les styles Material partagés.
+
+```html card-preview
+<div class="header">Histoire du Royaume-Uni</div>
+<div class="text-block">Quand a eu lieu la bataille d’Hastings ?</div>
+```
+
 ## Pastilles
 
 Utilisez `pill` pour afficher des libellés courts, des mots associés ou des catégories.

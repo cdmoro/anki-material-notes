@@ -52,9 +52,9 @@ Usá como máximo una etiqueta válida por ajuste en cada nota.
 | Etiqueta | Descripción |
 | --- | --- |
 | `note-recall-mode-1` | Usa la revisión habitual de Multiple Choice (predeterminado). |
-| `note-recall-mode-2` | Muestra solo la pregunta en el frente y revela únicamente las respuestas correctas en el reverso. |
+| `note-recall-mode-2` | Oculta las opciones en el frente y revela las respuestas correctas en el reverso. |
 
-Usá este modo para intentar recordar la respuesta antes de revelarla. El reverso también muestra **Explanation** y **Source** si están completos. Para activar Recall en todo el tipo de nota, elegí **Mode → Recall** en **Note settings…**. Para cambiarlo en notas individuales, usá **Explorar → Edit Multiple Choice settings…** o las etiquetas de la tabla. Para tipos de nota existentes, usá **Upgrade note…** para actualizar las plantillas y el CSS.
+Usá este modo para intentar recordar la respuesta antes de revelarla. El reverso también muestra **Explanation** y **Source** si están completos. Para activar Recall en todo el tipo de nota, elegí **Mode → Recall** en **Note settings…**. En Browse, seleccioná notas o tarjetas Multiple Choice, hacé clic derecho y elegí **Recall mode → Enable**, **Disable** o **Reset to default** para cambiar la selección en lote. En la lista de mazos, abrí el menú de opciones de un mazo para aplicar las mismas acciones a sus notas compatibles, incluidas las de sus submazos. Anki pide confirmar la cantidad de notas afectadas. Ambos menús ignoran los otros tipos de nota, cuentan una sola vez las notas con varias tarjetas y admiten **Deshacer** de Anki. También podés usar **Edit Multiple Choice settings…** o las etiquetas de la tabla para cambiar ajustes individuales. Para tipos de nota existentes, usá **Upgrade note…** para actualizar las plantillas y el CSS.
 
 ### Límite y contador de selecciones
 
@@ -248,8 +248,11 @@ Las etiquetas pertenecen a la nota y se aplican a todas sus tarjetas, incluidas 
 Las etiquetas sustituyen los antiguos campos `Shuffle Options` y `Option Layout`. El contenido usa estos campos.
 
 - `Question`
+- `Header` (opcional).
 - `Option A` y `Option B` (obligatorios), con opciones adicionales hasta `Option J`.
 - `Correct Answers` (necesario para corregir las respuestas).
 - `Explanation` y `Source` (opcionales).
+
+Usá **Header** para mostrar una línea centrada encima de la pregunta, por ejemplo **History of the UK** o **Test 1 · 4/24**. Dejalo vacío para conservar el espaciado original. El encabezado aparece en ambos lados, también en modo Recall. Activá **Header**, **Explanation** y **Source** por separado en **Optional fields** al crear el tipo o más adelante en **Settings…**. En los tipos nuevos estos campos vienen desactivados. Las actualizaciones de plantilla usan los campos que ya están activados. Si copiás las plantillas a mano, creá el campo `Header` antes de pegar la plantilla del frente.
 
 En **Correct Answers**, ingresá letras (`A C` o `A,C`) o números de opción (`1 3`), separados por espacios, comas o ambos. El número 1 corresponde a Option A. Al mezclar las opciones, se conserva la correspondencia con los campos originales aunque hayas dejado campos opcionales vacíos.

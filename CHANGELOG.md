@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- **Optional fields** can be enabled when creating or editing a note type. Multiple Choice supports **Header**, **Explanation**, and **Source**. Basic supports **Header**, including on reverse cards. Upgrades preserve the selected fields. Removing a field asks for confirmation before deleting its contents.
+- Each note type can prefer templates and CSS, CSS only, or skipping bulk upgrades.
+- The Multiple Choice answer side omits the feedback block when there is no feedback, explanation, or source to show.
+
 ## 0.8.1
 
 ### Anki Desktop add-on

@@ -52,9 +52,9 @@ Utilisez au maximum un tag valide par catégorie pour chaque note.
 | Tag | Description |
 | --- | --- |
 | `note-recall-mode-1` | Utilise la révision habituelle des QCM (par défaut). |
-| `note-recall-mode-2` | Affiche uniquement la question au recto et révèle uniquement les bonnes réponses au verso. |
+| `note-recall-mode-2` | Masque les options au recto et révèle les bonnes réponses au verso. |
 
-Utilisez ce mode pour essayer de retrouver la réponse avant de l’afficher. Le verso affiche aussi **Explanation** et **Source** si ces champs sont renseignés. Vous pouvez appliquer le tag dans **Parcourir → Edit Multiple Choice settings…**. Pour les types de notes existants, utilisez **Upgrade note…** pour mettre à jour les modèles et le CSS. Pour activer Recall pour tout le type de note, choisissez **Mode → Recall** dans **Note settings…**. Pour modifier une note, utilisez les tags ci-dessus.
+Utilisez ce mode pour essayer de retrouver la réponse avant de l’afficher. Le verso affiche aussi **Explanation** et **Source** si ces champs sont renseignés. Pour activer Recall pour tout le type de note, choisissez **Mode → Recall** dans **Note settings…**. Dans Browse, sélectionnez des notes ou des cartes à choix multiple, faites un clic droit, puis choisissez **Recall mode → Enable**, **Disable** ou **Reset to default** pour modifier la sélection en bloc. Dans la liste des paquets, ouvrez le menu d’un paquet pour appliquer les mêmes actions aux notes compatibles de ce paquet et de ses sous-paquets. Anki demande de confirmer le nombre de notes concernées. Les deux menus ignorent les autres types de notes, ne comptent qu’une fois les notes ayant plusieurs cartes et prennent en charge **Annuler** dans Anki. Vous pouvez aussi utiliser **Edit Multiple Choice settings…** ou les tags ci-dessus pour modifier des notes individuelles. Pour les types de notes existants, utilisez **Upgrade note…** pour mettre à jour les modèles et le CSS.
 
 ### Limite et compteur de sélections
 
@@ -251,8 +251,11 @@ La [démo du choix multiple](/fr/demos/multiple-choice) permet de choisir les r�
 Les tags remplacent les anciens champs `Shuffle Options` et `Option Layout`. Les champs ci-dessous contiennent les données de la carte.
 
 - `Question`
+- `Header` (facultatif).
 - `Option A` et `Option B` (obligatoires), avec des options supplémentaires jusqu’à `Option J`.
 - `Correct Answers` (nécessaire pour corriger les réponses).
 - `Explanation` et `Source` (facultatifs).
+
+Utilisez **Header** pour afficher une ligne centrée au-dessus de la question, par exemple **History of the UK** ou **Test 1 · 4/24**. Laissez le champ vide pour conserver l’espacement d’origine. L’en-tête apparaît sur les deux faces, y compris en mode Recall. Activez **Header**, **Explanation** et **Source** individuellement dans **Optional fields** lors de la création du type ou dans **Settings…**. Ces champs sont désactivés pour les nouveaux types. Les mises à jour des modèles utilisent les champs déjà activés. Si vous copiez les modèles à la main, créez le champ `Header` avant de coller le modèle du recto.
 
 Dans **Correct Answers**, saisissez des lettres (`A C` ou `A,C`) ou des numéros d’option (`1 3`), séparés par des espaces, des virgules ou les deux. Le numéro 1 correspond à Option A. Le mélange conserve la correspondance avec les champs d’origine, même si des champs facultatifs sont vides.

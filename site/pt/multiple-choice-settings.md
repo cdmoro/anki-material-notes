@@ -52,9 +52,9 @@ Use no máximo uma tag válida de cada categoria por nota.
 | Tag | Descrição |
 | --- | --- |
 | `note-recall-mode-1` | Usa a revisão normal de múltipla escolha (padrão). |
-| `note-recall-mode-2` | Mostra apenas a pergunta na frente e revela somente as respostas corretas no verso. |
+| `note-recall-mode-2` | Oculta as opções na frente e revela as respostas corretas no verso. |
 
-Use este modo para tentar lembrar a resposta antes de revelá-la. O verso também mostra **Explanation** e **Source** quando preenchidos. Você pode aplicar a tag em **Navegar → Edit Multiple Choice settings…**. Para tipos de nota existentes, use **Upgrade note…** para atualizar os modelos e o CSS. Para ativar Recall em todo o tipo de nota, escolha **Mode → Recall** em **Note settings…**. Para alterar uma nota, use as tags acima.
+Use este modo para tentar lembrar a resposta antes de revelá-la. O verso também mostra **Explanation** e **Source** quando preenchidos. Para ativar Recall em todo o tipo de nota, escolha **Mode → Recall** em **Note settings…**. No Browse, selecione notas ou cartões de múltipla escolha, clique com o botão direito e escolha **Recall mode → Enable**, **Disable** ou **Reset to default** para alterar a seleção em lote. Na lista de baralhos, abra o menu de opções de um baralho para aplicar as mesmas ações às notas compatíveis dele e dos subbaralhos. O Anki pede confirmação com a quantidade de notas afetadas. Os dois menus ignoram outros tipos de nota, contam uma só vez as notas com vários cartões e são compatíveis com **Desfazer** do Anki. Você também pode usar **Edit Multiple Choice settings…** ou as tags acima para alterar notas individuais. Para tipos de nota existentes, use **Upgrade note…** para atualizar os modelos e o CSS.
 
 ### Limite e contador de seleções
 
@@ -251,8 +251,11 @@ A [demonstração de múltipla escolha](/pt/demos/multiple-choice) permite escol
 As tags substituem os campos antigos `Shuffle Options` e `Option Layout`. O conteúdo usa os campos abaixo.
 
 - `Question`
+- `Header` (opcional).
 - `Option A` e `Option B` (obrigatórios), com opções adicionais até `Option J`.
 - `Correct Answers` (necessário para corrigir as respostas).
 - `Explanation` e `Source` (opcionais).
+
+Use **Header** para exibir uma linha centralizada acima da pergunta, como **History of the UK** ou **Test 1 · 4/24**. Deixe o campo vazio para manter o espaçamento original. O cabeçalho aparece nos dois lados, inclusive no modo Recall. Ative **Header**, **Explanation** e **Source** individualmente em **Optional fields** ao criar o tipo ou depois em **Settings…**. Esses campos começam desativados nos tipos novos. As atualizações dos modelos usam os campos já ativados. Se você copiar os modelos manualmente, crie o campo `Header` antes de colar o modelo da frente.
 
 Em **Correct Answers**, informe letras (`A C` ou `A,C`) ou números das opções (`1 3`), separados por espaços, vírgulas ou ambos. O número 1 corresponde a Option A. Ao embaralhar as opções, a correspondência com os campos originais é mantida mesmo que campos opcionais estejam vazios.

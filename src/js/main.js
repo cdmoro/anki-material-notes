@@ -579,6 +579,15 @@ card.querySelectorAll("[data-mc-selection-setting]").forEach(toggle => {
     });
 });
 
+const headerToggle = card.querySelector("[data-mc-header-toggle]");
+headerToggle?.addEventListener("click", () => {
+    const showHeader = headerToggle.getAttribute("aria-pressed") !== "true";
+    headerToggle.setAttribute("aria-pressed", String(showHeader));
+    card.querySelectorAll('.multiple-choice-js-example [data-example-field="Header"]').forEach(header => {
+        header.hidden = !showHeader;
+    });
+});
+
 const selectionButtons = document.querySelectorAll("[data-mc-selection]");
 function applyAnswerMode(example, mode) {
     example.dataset.mcSelection = mode;
@@ -654,6 +663,7 @@ function ensureMultipleChoicePreviewOptions(example) {
 
 const multipleChoiceSamples = {
     binary: {
+        header: "Solar system",
         question: "Venus is known as the Red Planet.",
         options: ["True", "False"],
         answers: "B",
@@ -661,6 +671,7 @@ const multipleChoiceSamples = {
         source: "Solar system quiz · True or false",
     },
     single: {
+        header: "Solar system · 1/10",
         question: "Which planet is known as the Red Planet?",
         options: ["Venus", "Mars", "Jupiter", "Mercury", "Earth", "Saturn", "Uranus", "Neptune", "Kepler-22b", "Proxima Centauri b"],
         answers: "B",
@@ -668,6 +679,7 @@ const multipleChoiceSamples = {
         source: "Solar system quiz · Question 1",
     },
     multiple: {
+        header: "Solar system · 4/10",
         question: "Which planets in our solar system are classified as ice giants?",
         options: ["Neptune", "Uranus", "Saturn", "Jupiter", "Earth", "Mars", "Venus", "Mercury", "Kepler-22b", "Proxima Centauri b"],
         answers: "A,B",
@@ -677,8 +689,8 @@ const multipleChoiceSamples = {
 };
 
 function setMultipleChoiceSample(example, mode) {
-    const { question, options, answers, explanation, source } = multipleChoiceSamples[mode];
-    const fields = { Question: question, "Correct Answers": answers, Explanation: explanation, Source: source };
+    const { header, question, options, answers, explanation, source } = multipleChoiceSamples[mode];
+    const fields = { Header: header, Question: question, "Correct Answers": answers, Explanation: explanation, Source: source };
     Object.entries(fields).forEach(([name, value]) => {
         example.querySelector(`[data-example-field="${name}"]`).textContent = value;
     });
@@ -850,7 +862,7 @@ function readExampleTemplates(preview) {
     });
     back.querySelectorAll("[data-example-if]").forEach(element => {
         const name = element.dataset.exampleIf;
-        const indent = element.previousSibling.textContent.match(/ *$/)[0];
+        const indent = element.previousSibling?.textContent.match(/ *$/)[0] ?? "";
         element.removeAttribute("data-example-if");
         element.before("{{#" + name + "}}\n" + indent);
         element.after("\n" + indent + "{{/" + name + "}}");
@@ -987,7 +999,10 @@ function renderExampleFields(panel, example, fields) {
         panel.append(description);
     });
 
-    fields.forEach(({ name, html, optional, content }) => {
+    const orderedFields = multipleChoice
+        ? [...fields.filter(({ name }) => name === "Question"), ...fields.filter(({ name }) => name !== "Question")]
+        : fields;
+    orderedFields.forEach(({ name, html, optional, content }) => {
         const option = multipleChoice && /^Option [A-J]$/.test(name);
         if (option && name !== "Option A") return;
 

@@ -15,6 +15,8 @@ You can also download the installable file from [GitHub Releases](https://github
 
 Select **+** and choose **Basic** or **Multiple Choice**. For Multiple Choice, choose between 2 and 10 option fields. Each question can use as many of those fields as it needs, starting with two. The card uses radio buttons for a single correct answer and checkboxes for several.
 
+Under **Optional fields**, choose **Header** for Basic or **Header**, **Explanation**, and **Source** for Multiple Choice. These fields start disabled on new types. In Basic, **Header** appears above the prompt in both directions. To change the fields later, select the type and open **Settings…**. Removing a field deletes its contents from every note of the type after you confirm. Template upgrades preserve the enabled fields.
+
 When creating a Basic type, tick **Generate reverse card** to study each note in both directions. Fill in **Front** and **Back** once to generate two cards that share the same Material style.
 
 For an existing Material Basic type with one card template, select it and choose **Add reverse card…**. The confirmation shows how many cards will be generated from notes with content in **Back**. Existing cards keep their study progress. You can undo the change from Anki’s **Edit** menu.
@@ -25,7 +27,7 @@ For an existing Material Basic type with one card template, select it and choose
 
 Choose the review mode, one column, two columns or Binary, selection counter and limit, shuffling, option labels, and answer feedback in **Settings… → Multiple Choice defaults**. See the [Multiple Choice settings guide](/multiple-choice-settings) for the available values.
 
-![Note type settings with the Multiple Choice defaults tab open](/screenshots/addon-defaults.png)
+![Note type settings showing the Upgrades menu and the Multiple Choice defaults tab](/screenshots/addon-defaults.png)
 
 ## Apply styles to existing notes
 
@@ -37,8 +39,13 @@ Choose a fixed appearance when every card of the type should look the same. Enab
 
 - **Apply Material style…** changes the appearance of selected notes that support Material style tags.
 - **Edit Multiple Choice settings…** shows the current settings and note type defaults side by side. Change only the settings you need, or choose **Use note type default** to remove an individual override. **Edit note type defaults…** opens the shared settings when the selection uses one managed note type.
+- **Recall mode → Enable, Disable, or Reset to default** applies the Recall override to compatible Multiple Choice notes. Enable and Disable set the note-level override; Reset removes it so the note type’s default applies. Anki confirms the number of selected notes, counts each note once even if it has multiple cards, and supports Undo.
+- **Suggest layouts…** analyzes selected Multiple Choice notes and offers Binary, one-column, two-column, and option-size suggestions.
+- **Convert to Material…** converts selected standard or Cloze notes and previews how their cards map to Material templates.
 
 ![Multiple Choice settings for a selected note showing two columns alongside its one-column default](/screenshots/addon-selected-settings.png)
+
+The deck list also provides **Recall mode → Enable, Disable, or Reset to default** in a deck’s options menu. It includes compatible notes from subdecks, ignores other note types, and asks you to confirm the affected-note count.
 
 ## Suggest layouts for existing notes
 
@@ -63,6 +70,8 @@ Enable **Dynamic styles (advanced)** to apply the selected appearance as tags. W
 In **Tools → Material Notes…**, select a note type and choose **Upgrade**. When multiple types have pending updates, use **Upgrade all…** below the list to update them together.
 
 **Upgrade CSS only** refreshes the stylesheets that have updates. Choose **Upgrade templates and CSS** to install new Multiple Choice features. This can replace customized HTML, JavaScript, and CSS. Both options preserve note contents and tags. After closing Material Notes, you can undo the entire upgrade from Anki’s **Edit** menu.
+
+Under **Settings… → Upgrades**, choose a preference for each note type. **Templates and CSS** is the default for Basic and Multiple Choice. **CSS only** keeps the card templates and replaces the stylesheet when a CSS update is available. **Skip upgrades** excludes the type from **Upgrade all…**. You can still confirm a one-time upgrade with **Upgrade**.
 
 For Custom types, upgrades refresh the Material CSS block and preserve the card templates and the rest of the stylesheet.
 
