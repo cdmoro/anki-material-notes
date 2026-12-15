@@ -264,6 +264,6 @@ The configuration tags replace the `Shuffle Options` and `Option Layout` fields.
 - `Correct Answers` (required to color answers correctly)
 - `Explanation` and `Source` (optional)
 
-Use **Header** for a centered line above the question, such as **History of the UK** or **Test 1 · 4/24**. Leave it blank to keep the original spacing. The header appears on both sides, including in Recall mode. Enable **Header**, **Explanation**, and **Source** individually in **Optional fields** when creating the type or later in **Settings…**. New types start with these fields disabled. Template upgrades use the fields already enabled. When copying the templates by hand, add a field named `Header` before pasting the new front template.
+Use **Header** for a centered line above the question, such as **History of the UK** or **Test 1 · 4/24**. Leave it blank to keep the original spacing. The header appears on both sides, including in Recall mode. Enable **Header**, **Explanation**, and **Source** individually in **Optional fields** when creating the type or later in **Settings…**. New types start with these fields disabled, and template upgrades preserve the enabled fields. When copying the templates by hand, add a field named `Header` before pasting the new front template.
 
 In **Correct Answers**, enter letters (`A C` or `A,C`) or option numbers (`1 3`), separated by spaces, commas, or both. Number 1 means Option A. Blank optional choices keep their positions and labels when choices are shuffled.
