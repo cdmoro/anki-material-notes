@@ -470,17 +470,9 @@ def edit_recall_mode_tags(tags, mode):
 
 
 def update_recall_mode_tags(collection, note_ids, mode):
-    undo_step = collection.undo_status().last_step
-    try:
-        notes = notes_with_updated_tags(collection, sorted(set(note_ids)), lambda tags: edit_recall_mode_tags(tags, mode))
-        if notes:
-            collection.update_notes(notes)
-    except AnkiError:
-        if collection.undo_status().last_step == undo_step:
-            collection.undo()
-        raise
+    notes = notes_with_updated_tags(collection, sorted(set(note_ids)), lambda tags: edit_recall_mode_tags(tags, mode))
     if notes:
-        collection.merge_undo_entries(undo_step)
+        collection.update_notes(notes)
     return len(notes)
 
 

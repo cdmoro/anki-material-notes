@@ -1300,8 +1300,8 @@ class AnkiStyleTests(unittest.TestCase):
             patch.object(self.addon["EditNoteTypeDialog"], "exec", edit_defaults),
             patch.dict(populate_menu.__globals__, {"CollectionOp": collection_op, "mw": main_window}),
         ):
-            for action in actions[:2]:
-                action.trigger()
+            for label in ("Apply Material style…", "Edit Multiple Choice settings…"):
+                next(action for action in actions if action.text() == label).trigger()
         main_window.reset.assert_called_once()
 
         self.assertEqual(set(self.collection.get_note(dynamic).tags), {"Material::note-blue-base", "subject::science"})
@@ -1379,7 +1379,7 @@ class AnkiStyleTests(unittest.TestCase):
         self.collection.add_note(basic_note, 1)
         parent = self.collection.decks.id("Parent")
         child = self.collection.decks.id("Parent::Child")
-        self.collection.set_deck(child, [card.id for card in mc_note.cards()])
+        self.collection.set_deck([card.id for card in mc_note.cards()], child)
         cards = mc_note.cards()
         with_cards = [cards[0].id, cards[0].id, *([cards[1].id] if len(cards) > 1 else [])]
         menu = QMenu()
