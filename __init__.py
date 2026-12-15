@@ -34,6 +34,7 @@ from aqt.qt import (
     QLineEdit,
     QListWidget,
     QMessageBox,
+    QMenu,
     QPalette,
     QPushButton,
     QRadioButton,
