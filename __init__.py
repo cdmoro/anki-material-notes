@@ -3717,19 +3717,9 @@ def add_browser_material_actions(browser, menu):
                 lambda: suggest_browser_layouts(browser, [note.id for note in choice_notes])
             )
         )
-def add_deck_browser_recall_mode_action(deck_browser, menu):
-    collection = deck_browser.mw.col
-    selected = getattr(deck_browser, "selected_deck_id", None)
-    if callable(selected):
-        selected = selected()
-    deck = collection.decks.get(selected) if selected else None
-    if not deck:
-        selected_name = getattr(deck_browser, "selected_deck_name", None)
-        if callable(selected_name):
-            selected_name = selected_name()
-        deck = next(
-            (item for item in collection.decks.all() if item["name"] == selected_name), None
-        ) if selected_name else None
+def add_deck_browser_recall_mode_action(menu, deck_id):
+    collection = mw.col
+    deck = collection.decks.get(deck_id) if deck_id else None
     if not deck:
         return
     # Anki's deck search includes child decks when the deck name ends in *.
@@ -3748,7 +3738,7 @@ def add_deck_browser_recall_mode_action(deck_browser, menu):
     if not compatible:
         return
     menu.addSeparator()
-    add_recall_mode_submenu(menu, deck_browser, collection, compatible)
+    add_recall_mode_submenu(menu, mw, collection, compatible)
 
 
 gui_hooks.main_window_did_init.append(setup_menu)

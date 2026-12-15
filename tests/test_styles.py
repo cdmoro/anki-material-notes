@@ -1383,14 +1383,14 @@ class AnkiStyleTests(unittest.TestCase):
         cards = mc_note.cards()
         with_cards = [cards[0].id, cards[0].id, *([cards[1].id] if len(cards) > 1 else [])]
         menu = QMenu()
-        deck_browser = Mock(mw=Mock(col=self.collection), selected_deck_id=parent)
+        main_window = Mock(col=self.collection)
         with (
             patch.object(self.collection, "find_cards", return_value=with_cards),
             patch.dict(self.addon["add_deck_browser_recall_mode_action"].__globals__, {
-                "askUser": Mock(return_value=True), "tooltip": Mock(),
+                "askUser": Mock(return_value=True), "tooltip": Mock(), "mw": main_window,
             }),
         ):
-            self.addon["add_deck_browser_recall_mode_action"](deck_browser, menu)
+            self.addon["add_deck_browser_recall_mode_action"](menu, parent)
             self.collection.find_cards.assert_called_once_with('deck:"Parent*"')
             submenu = next(action.menu() for action in menu.actions() if action.menu())
             self.assertEqual(submenu.title(), "Study mode")
