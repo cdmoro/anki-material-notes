@@ -1398,7 +1398,7 @@ class AnkiStyleTests(unittest.TestCase):
             ask.reset_mock()
             submenu.actions()[0].trigger()
             ask.assert_called_once()
-            self.assertIn("1 Multiple Choice notes", ask.call_args.args[0])
+            self.assertIn("1 compatible Multiple Choice notes", ask.call_args.args[0])
 
     def test_layout_suggestions_for_image_options(self):
         self.addon["create_note_type"](self.models, "multiple-choice", "Image quiz")
