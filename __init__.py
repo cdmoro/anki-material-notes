@@ -34,6 +34,7 @@ from aqt.qt import (
     QLineEdit,
     QListWidget,
     QMessageBox,
+    QMenu,
     QPalette,
     QPushButton,
     QRadioButton,
@@ -74,11 +75,8 @@ SHOW_SELECTION_COUNT_CONFIG_KEY = "multiple_choice_show_selection_count"
 OPTION_LAYOUT_CONFIG_KEY = "multiple_choice_option_layout_default"
 NOTE_TYPES = json.loads((MODEL_DIR / "presets.json").read_text(encoding="utf-8"))
 DOCUMENTATION_URL = "https://anki-material-notes.netlify.app/"
-GUIDE_URL = "https://github.com/cdmoro/anki-material-notes/blob/main/docs/using-style-tags.md"
+GUIDE_URL = "https://anki-material-notes.netlify.app/style-tags"
 MULTIPLE_CHOICE_SETTINGS_URL = f"{DOCUMENTATION_URL}multiple-choice-settings"
-LEGACY_MULTIPLE_CHOICE_SETTINGS_URL = (
-    "https://github.com/cdmoro/anki-material-notes/blob/main/docs/multiple-choice-settings.md"
-)
 COLORS = (
     "Inverted", "Blue", "Purple", "Pink", "Teal", "Green",
     "Orange", "Indigo", "Brown", "Lime", "Yellow", "Red",
@@ -184,7 +182,7 @@ LAYOUT_ANSWER_KEY = re.compile(r"\s*(?:[A-Za-z]|[0-9]+)(?:(?:\s*,\s*|\s+)(?:[A-Z
 LAYOUT_MEDIA = re.compile(r"<(?:img|audio|video|svg|iframe|object|math)\b|\[sound:|\\\(|\\\[", re.IGNORECASE)
 LAYOUT_LINE_BREAK = re.compile(r"<(?:br\b[^>]*|/(?:div|p|li|tr)\s*)>", re.IGNORECASE)
 MULTIPLE_CHOICE_TAG_SETTINGS = (
-    ("Mode", "note-recall-mode", {"1": REVIEW_MODE_CHOICES[False], "2": REVIEW_MODE_CHOICES[True]}),
+    ("Study mode", "note-recall-mode", {"1": REVIEW_MODE_CHOICES[False], "2": REVIEW_MODE_CHOICES[True]}),
     ("Shuffle options", "note-shuffle-options", {"1": "Keep listed order", "2": "Shuffle"}),
     ("Limit selections", "note-limit-selections", {"1": "Disabled", "2": "Enabled"}),
     ("Show selection count", "note-show-selection-count", {"1": "Disabled", "2": "Enabled"}),
@@ -271,7 +269,7 @@ def multiple_choice_defaults_group(dialog):
     group = QGroupBox("Multiple Choice defaults", dialog)
     layout = QFormLayout(group)
     layout.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.AllNonFixedFieldsGrow)
-    layout.addRow("Mode", dialog.recall_mode)
+    layout.addRow("Study mode", dialog.recall_mode)
     dialog.limit_selections.setToolTip("Limit selections to the number of correct answers when there is more than one.")
     layout.addRow("Limit selections", dialog.limit_selections)
     dialog.show_selection_count.setToolTip("Append a count such as (0/2) to the question when there is more than one correct answer.")
@@ -460,6 +458,24 @@ def notes_with_updated_tags(collection, note_ids, edit_tags):
     return changed_notes
 
 
+RECALL_MODE_TAGS = ("note-recall-mode-0", "note-recall-mode-1", "note-recall-mode-2")
+
+
+def edit_recall_mode_tags(tags, mode):
+    updated = [tag for tag in tags if tag.removeprefix("Material::") not in RECALL_MODE_TAGS]
+    if mode in ("mcqs", "recall"):
+        token = "note-recall-mode-1" if mode == "mcqs" else "note-recall-mode-2"
+        updated.append(token)
+    return updated
+
+
+def update_recall_mode_tags(collection, note_ids, mode):
+    notes = notes_with_updated_tags(collection, sorted(set(note_ids)), lambda tags: edit_recall_mode_tags(tags, mode))
+    if notes:
+        collection.update_notes(notes)
+    return len(notes)
+
+
 def multiple_choice_option_count(model=None, requested=None, default=MULTIPLE_CHOICE_DEFAULT_COUNT):
     if requested is not None:
         return max(2, min(MULTIPLE_CHOICE_MAX_COUNT, int(requested)))
@@ -492,15 +508,27 @@ def note_type_kind(model):
     return kind
 
 
-def preset_fields(kind, preset=None, option_count=None):
+def preset_fields(kind, preset=None, option_count=None, optional_fields=()):
     preset = preset or NOTE_TYPES[kind]
-    if kind != MULTIPLE_CHOICE_KIND:
-        return list(preset["fields"])
-    count = multiple_choice_option_count(
-        requested=option_count, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
-    )
-    options = [f"Option {chr(ord('A') + index)}" for index in range(count)]
-    return ["Question", "Header", *options, "Correct Answers", "Explanation", "Source"]
+    optional = preset.get("optional_fields", ())
+    fields = [name for name in preset["fields"] if name not in optional or name in optional_fields]
+    if kind == MULTIPLE_CHOICE_KIND:
+        count = multiple_choice_option_count(
+            requested=option_count, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
+        )
+        position = fields.index("Option B") + 1
+        fields[position:position] = [f"Option {letter}" for letter in "CDEFGHIJ"[:count - 2]]
+    return fields
+
+
+def enabled_optional_fields(model, preset):
+    names = {field["name"] for field in model["flds"]}
+    return tuple(name for name in preset.get("optional_fields", ()) if name in names)
+
+
+def note_type_fields_to_remove(model, current_count, option_count, current_optional, optional_fields):
+    removed = multiple_choice_fields_to_remove(model, current_count, option_count) if current_count is not None else []
+    return removed + [name for name in current_optional if name not in optional_fields]
 
 
 def group_multiple_choice_fields(model, option_count):
@@ -518,12 +546,16 @@ def group_multiple_choice_fields(model, option_count):
     return True
 
 
-def insert_multiple_choice_header(models, model):
-    header = models.new_field("Header")
-    header["description"] = NOTE_TYPES[MULTIPLE_CHOICE_KIND]["field_descriptions"]["Header"]
+def insert_optional_fields(models, model, preset, field_order, added_fields):
     fields = model["flds"]
-    position = next((index + 1 for index, field in enumerate(fields) if field["name"] == "Question"), len(fields))
-    fields.insert(position, header)
+    for name in added_fields:
+        field = models.new_field(name)
+        field["description"] = preset["field_descriptions"][name]
+        earlier_fields = field_order[:field_order.index(name)]
+        positions = {item["name"]: index for index, item in enumerate(fields)}
+        position = next((positions[item] + 1 for item in reversed(earlier_fields) if item in positions), len(fields))
+        # Existing fields keep their ordinals so Anki can remap their contents.
+        fields.insert(position, field)
 
 
 def template_content(
@@ -532,14 +564,18 @@ def template_content(
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none", sound_feedback=0, vibration_feedback=0,
     recall_mode=False,
-    limit_selections=False, show_selection_count=False,
+    limit_selections=False, show_selection_count=False, optional_fields=(),
 ):
     replacement = template_style_classes(appearance, style_application)
     templates = {
         key: read_model_file(MODEL_DIR / preset[side]).replace(" {{Tags}}", replacement, 1)
         for key, side in (("qfmt", "front"), ("afmt", "back"))
     }
-    if preset.get("front") == "multiple-choice/front.html":
+    if preset["front"] == "front.html" and "Header" in optional_fields:
+        # Header alone must not generate a card, including on the reverse template.
+        header = '{{#Front}}{{#Header}}<div class="header">{{Header}}</div>{{/Header}}{{/Front}}'
+        templates["qfmt"] = templates["qfmt"].replace("{{Front}}", header + "{{Front}}", 1)
+    if preset["front"] == "multiple-choice/front.html":
         defaults = {
             "recallMode": recall_mode is True,
             "shuffleOptions": bool(shuffle_default),
@@ -562,6 +598,11 @@ def template_content(
             templates["qfmt"] = re.sub(
                 block, "", templates["qfmt"], flags=re.DOTALL,
             )
+        for name in preset["optional_fields"]:
+            if name not in optional_fields:
+                block = re.escape(f"{{{{#{name}}}}}") + ".*?" + re.escape(f"{{{{/{name}}}}}")
+                for side, html in templates.items():
+                    templates[side] = re.sub(r"(?m)^[ \t]*" + block + r"[ \t]*\n", "", html, flags=re.DOTALL)
     return templates
 
 
@@ -660,9 +701,10 @@ def content_hash(*parts):
 
 
 def reverse_basic_template(template):
-    reversed_fields = {"Front": "{{Back}}", "Back": "{{Front}}"}
+    reversed_fields = {"Front": "Back", "Back": "Front"}
     return {
-        side: re.sub(r"\{\{(Front|Back)\}\}", lambda match: reversed_fields[match[1]], template[side])
+        side: re.sub(r"\{\{([#/]?)(Front|Back)\}\}",
+                     lambda match: "{{" + match[1] + reversed_fields[match[2]] + "}}", template[side])
         for side in ("qfmt", "afmt")
     }
 
@@ -705,6 +747,7 @@ def add_reverse_card_to_note_type(models, model_id):
     forward = template_content(
         NOTE_TYPES["basic"], normalize_appearance(model.get("mfc_appearance")),
         model.get("mfc_style_application", "legacy"),
+        optional_fields=enabled_optional_fields(model, NOTE_TYPES["basic"]),
     )
     reverse = append_reverse_template(models, updated, forward)
 
@@ -746,7 +789,7 @@ def create_note_type(
     option_labels=OPTION_LABELS_NONE, option_layout_default=1,
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none", sound_feedback=0, vibration_feedback=0,
     recall_mode=False,
-    limit_selections=False, show_selection_count=False, generate_reverse=False,
+    limit_selections=False, show_selection_count=False, generate_reverse=False, optional_fields=(),
 ):
     preset = NOTE_TYPES[kind]
     if answer_coloring not in ANSWER_COLORING_LABELS:
@@ -758,7 +801,7 @@ def create_note_type(
         requested=option_count, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
     ) if kind == MULTIPLE_CHOICE_KIND else None
     descriptions = preset.get("field_descriptions", {})
-    for field_name in preset_fields(kind, preset, count):
+    for field_name in preset_fields(kind, preset, count, optional_fields):
         field = models.newField(field_name)
         field["description"] = descriptions.get(field_name, "")
         models.addField(model, field)
@@ -774,6 +817,7 @@ def create_note_type(
         recall_mode=recall_mode,
         limit_selections=limit_selections,
         show_selection_count=show_selection_count,
+        optional_fields=optional_fields,
     ))
     models.addTemplate(model, template)
     if kind == "basic" and generate_reverse:
@@ -930,7 +974,7 @@ def multiple_choice_templates_match(installed, latest):
     def front(template):
         # The documentation link in the opening comment does not require an upgrade.
         source = template["qfmt"].replace(
-            f"Supported values: {LEGACY_MULTIPLE_CHOICE_SETTINGS_URL} -->",
+            f"Supported values: {MULTIPLE_CHOICE_SETTINGS_URL} -->",
             f"Supported values: {MULTIPLE_CHOICE_SETTINGS_URL} -->",
             1,
         )
@@ -969,8 +1013,6 @@ def prepare_note_type_upgrade(models, model, css, *, css_only=False):
         model, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
     ) if kind == MULTIPLE_CHOICE_KIND else None
     required_fields = set(preset_fields(kind, preset, option_count))
-    if kind == MULTIPLE_CHOICE_KIND:
-        required_fields.remove("Header")  # Older types gain it with the template upgrade.
     model_fields = {field["name"] for field in model["flds"]}
     template_indices = managed_template_indices(model)
     if not model_fields.issuperset(required_fields) or len(model["tmpls"]) != len(template_indices):
@@ -995,10 +1037,6 @@ def prepare_note_type_upgrade(models, model, css, *, css_only=False):
     descriptions = preset.get("field_descriptions", {})
     updated = deepcopy(model)
     fields_changed = option_count is not None and group_multiple_choice_fields(updated, option_count)
-    add_header = kind == MULTIPLE_CHOICE_KIND and "Header" not in model_fields
-    if add_header:
-        insert_multiple_choice_header(models, updated)
-        fields_changed = True
     for field in updated["flds"]:
         description = descriptions.get(field["name"])
         if description and not field.get("description"):
@@ -1037,6 +1075,7 @@ def prepare_note_type_upgrade(models, model, css, *, css_only=False):
         recall_mode=recall_mode,
         limit_selections=limit_selections,
         show_selection_count=show_selection_count,
+        optional_fields=enabled_optional_fields(model, preset),
     )
     latest_templates = [latest]
     if len(template_indices) == 2:
@@ -1048,7 +1087,7 @@ def prepare_note_type_upgrade(models, model, css, *, css_only=False):
         else installed_template_hash == latest_template_hash
     )
     template_changed = adopting_legacy or (
-        (add_header or model.get("mfc_template_hash") != latest_template_hash) and not templates_match
+        model.get("mfc_template_hash") != latest_template_hash and not templates_match
     )
     if not css_changed and not template_changed and not adopting_legacy:
         if fields_changed:
@@ -1162,8 +1201,8 @@ def edit_note_type_settings(
     answer_coloring, option_labels, option_layout_default, confirm_overwrite,
     *, feedback_palette=DEFAULT_FEEDBACK_PALETTE, feedback_symbols="none",
     sound_feedback=0, vibration_feedback=0, recall_mode=False,
-    limit_selections=False, show_selection_count=False, confirm_remove_options=None,
-    preferred_upgrade=None,
+    limit_selections=False, show_selection_count=False, confirm_remove_fields=None,
+    preferred_upgrade=None, optional_fields=None, confirm_schema_change=None,
 ):
     kind = note_type_kind(model)
     updated = deepcopy(model)
@@ -1215,18 +1254,26 @@ def edit_note_type_settings(
     current_count = multiple_choice_option_count(
         model, default=preset.get("option_count_default", MULTIPLE_CHOICE_DEFAULT_COUNT)
     ) if is_multiple_choice else None
-    removed_fields = []
+    current_optional = enabled_optional_fields(model, preset)
+    optional_fields = current_optional if optional_fields is None else tuple(
+        name for name in preset.get("optional_fields", ()) if name in optional_fields
+    )
     if is_multiple_choice:
         option_count = multiple_choice_option_count(requested=option_count)
-        fields_by_name = {field["name"]: field for field in updated["flds"]}
-        removed_fields = multiple_choice_fields_to_remove(updated, current_count, option_count)
-        for name in removed_fields:
-            models.remove_field(updated, fields_by_name[name])
+    removed_fields = note_type_fields_to_remove(model, current_count, option_count, current_optional, optional_fields)
+    added_optional = [name for name in optional_fields if name not in current_optional]
+    fields_by_name = {field["name"]: field for field in updated["flds"]}
+    for name in removed_fields:
+        models.remove_field(updated, fields_by_name[name])
+    if is_multiple_choice:
         for index in range(current_count, option_count):
             name = f"Option {chr(ord('A') + index)}"
             if name not in fields_by_name:
                 models.add_field(updated, models.new_field(name))
         group_multiple_choice_fields(updated, option_count)
+    insert_optional_fields(
+        models, updated, preset, preset_fields(kind, preset, option_count, optional_fields), added_optional,
+    )
 
     updated["mfc_style_application"] = style_application
     if appearance:
@@ -1255,9 +1302,11 @@ def edit_note_type_settings(
         recall_mode=recall_mode,
         limit_selections=limit_selections,
         show_selection_count=show_selection_count,
+        optional_fields=optional_fields,
     )
     if (
         is_multiple_choice and option_count == current_count and len(model["tmpls"]) == 1
+        and optional_fields == current_optional
         and style_application == model.get("mfc_style_application", "legacy")
         and appearance_classes(**normalize_appearance(model.get("mfc_appearance")))
         == appearance_classes(**normalize_appearance(updated.get("mfc_appearance")))
@@ -1278,11 +1327,12 @@ def edit_note_type_settings(
     custom_css = css != model["css"] and model.get("mfc_original_css_hash") != content_hash(model["css"])
     if (custom_css or (template_changed and custom_template)) and not confirm_overwrite(model["name"]):
         return "skipped"
-    if removed_fields and (confirm_remove_options is None or not confirm_remove_options(removed_fields)):
+    if removed_fields and (confirm_remove_fields is None or not confirm_remove_fields(removed_fields)):
         return "skipped"
-
-    if is_multiple_choice and "Header" not in fields_by_name:
-        insert_multiple_choice_header(models, updated)
+    if (removed_fields or added_optional or (is_multiple_choice and option_count != current_count)) and (
+        confirm_schema_change is not None and not confirm_schema_change()
+    ):
+        return "skipped"
 
     updated["css"] = css
     for index, formats in zip(template_indices, latest_templates):
@@ -1296,21 +1346,20 @@ class AppearancePreview(QWebEngineView):
     def __init__(self):
         super().__init__()
         self.stylesheet = read_model_file(MODEL_DIR / "styles.css")
-        self.setFixedHeight(92)
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
         self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
         self.setAccessibleName("Card appearance preview")
 
-    def render_sample(self, classes, kind, night_mode):
+    def render_sample(self, classes, kind, night_mode, show_header=False):
         body_class = "card nightMode" if night_mode else "card"
         style_classes = " ".join(classes)
         is_multiple_choice = kind in (MULTIPLE_CHOICE_KIND, "multiple-choice-legacy")
         surround = self.palette().color(QPalette.ColorRole.Window).name()
+        header = '<div class="header">History of the UK</div>' if show_header else ""
         if is_multiple_choice:
-            header = '<div class="header">History of the UK</div>' if kind == MULTIPLE_CHOICE_KIND else ""
-            self.setFixedHeight(152 if header else 128)
+            self.setFixedHeight(152 if kind == MULTIPLE_CHOICE_KIND else 128)
             options = "".join(
                 f'<li data-choice="{letter}"><label><input type="radio" {checked}>'
                 f'<span>Option {letter}</span></label></li>'
@@ -1323,10 +1372,10 @@ class AppearancePreview(QWebEngineView):
                 </div>
             """
         else:
-            self.setFixedHeight(92)
+            self.setFixedHeight(116 if kind == "basic" else 92)
             sample = f"""
                 <div class="note back {style_classes}">
-                    <div class="note front {style_classes}"><div class="body">Front</div></div>
+                    <div class="note front {style_classes}"><div class="body">{header}Front</div></div>
                     <hr id="answer">
                     <div class="body">Back</div>
                 </div>
@@ -1392,6 +1441,7 @@ class AppearanceControls(QGroupBox):
         super().__init__("Appearance")
         self.tag_help_text = tag_help_text
         self.preview_kind = kind
+        self.preview_has_header = False
         self.current_preview_classes = None
         self.preview_title = "Preview after applying" if style_application is None else "Preview"
         appearance = normalize_appearance(appearance)
@@ -1504,9 +1554,10 @@ class AppearanceControls(QGroupBox):
             "centered": palette != "anki" and self.centered.isChecked(),
         }
 
-    def set_preview_kind(self, kind):
-        if kind != self.preview_kind:
+    def set_preview_kind(self, kind, *, show_header=False):
+        if (kind, show_header) != (self.preview_kind, self.preview_has_header):
             self.preview_kind = kind
+            self.preview_has_header = show_header
             self.render_preview()
 
     def show_current_appearance(self, classes, appearance):
@@ -1524,7 +1575,7 @@ class AppearanceControls(QGroupBox):
         classes = self.current_preview_classes
         if classes is None:
             classes = appearance_classes(**self.selected_appearance())
-        self.preview.render_sample(classes, self.preview_kind, self.dark_preview.isChecked())
+        self.preview.render_sample(classes, self.preview_kind, self.dark_preview.isChecked(), self.preview_has_header)
 
     def update_appearance_preview(self):
         self.current_preview_classes = None
@@ -1548,6 +1599,21 @@ class AppearanceControls(QGroupBox):
         self.copy_tag.setText("Copied!")
 
 
+class OptionalFieldsControls(QHBoxLayout):
+    def __init__(self, names, enabled=()):
+        super().__init__()
+        self.checkboxes = {}
+        for name in names:
+            checkbox = QCheckBox(name)
+            checkbox.setChecked(name in enabled)
+            self.checkboxes[name] = checkbox
+            self.addWidget(checkbox)
+        self.addStretch()
+
+    def selected(self, names):
+        return tuple(name for name in names if self.checkboxes[name].isChecked())
+
+
 class CreateNoteTypeDialog(QDialog):
     def __init__(self, parent, models):
         super().__init__(parent)
@@ -1565,6 +1631,10 @@ class CreateNoteTypeDialog(QDialog):
         self.fields = QLabel()
         self.fields.setWordWrap(True)
         self.fields.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
+        optional_names = dict.fromkeys(
+            name for kind in CREATE_NOTE_TYPE_ORDER for name in NOTE_TYPES[kind].get("optional_fields", ())
+        )
+        self.optional_fields = OptionalFieldsControls(optional_names)
         self.option_count = QSpinBox()
         self.option_count.setRange(2, MULTIPLE_CHOICE_MAX_COUNT)
         self.option_count.setValue(MULTIPLE_CHOICE_DEFAULT_COUNT)
@@ -1623,6 +1693,7 @@ class CreateNoteTypeDialog(QDialog):
         template_layout.addRow("Number of answer options", self.option_count)
         self.option_count_label = template_layout.labelForField(self.option_count)
         template_layout.addRow(self.generate_reverse)
+        template_layout.addRow("Optional fields", self.optional_fields)
         template_layout.addRow("Fields to create", self.fields)
 
         layout = QVBoxLayout(self)
@@ -1642,6 +1713,8 @@ class CreateNoteTypeDialog(QDialog):
         self.kind.currentIndexChanged.connect(self.update_preview)
         self.kind.currentIndexChanged.connect(lambda: QTimer.singleShot(0, self.adjustSize))
         self.option_count.valueChanged.connect(self.update_preview)
+        for checkbox in self.optional_fields.checkboxes.values():
+            checkbox.toggled.connect(self.update_preview)
         self.generate_reverse.toggled.connect(self.update_suggested_name)
         self.appearance.style_application.toggled.connect(self.update_suggested_name)
         self.appearance.palette.currentIndexChanged.connect(self.update_suggested_name)
@@ -1662,7 +1735,11 @@ class CreateNoteTypeDialog(QDialog):
         kind = self.kind.currentData()
         preset = NOTE_TYPES[kind]
         is_multiple_choice = kind == MULTIPLE_CHOICE_KIND
-        self.appearance.set_preview_kind(kind)
+        optional_names = preset.get("optional_fields", ())
+        optional_fields = self.optional_fields.selected(optional_names)
+        for name, checkbox in self.optional_fields.checkboxes.items():
+            checkbox.setVisible(name in optional_names)
+        self.appearance.set_preview_kind(kind, show_header="Header" in optional_fields)
         self.update_suggested_name()
         self.description.setText(preset["description"])
         self.option_count_label.setVisible(is_multiple_choice)
@@ -1672,7 +1749,7 @@ class CreateNoteTypeDialog(QDialog):
         if not is_multiple_choice:
             self.tabs.setCurrentIndex(0)
         self.fields.setText(", ".join(preset_fields(
-            kind, preset, self.option_count.value() if is_multiple_choice else None
+            kind, preset, self.option_count.value() if is_multiple_choice else None, optional_fields,
         )))
 
     def create(self):
@@ -1711,6 +1788,9 @@ class CreateNoteTypeDialog(QDialog):
                 limit_selections=limit_selections,
                 show_selection_count=show_selection_count,
                 generate_reverse=self.generate_reverse.isChecked(),
+                optional_fields=self.optional_fields.selected(
+                    NOTE_TYPES[self.kind.currentData()].get("optional_fields", ())
+                ),
             )
             if self.kind.currentData() == MULTIPLE_CHOICE_KIND:
                 settings = QSettings("Material Notes", "Material Notes")
@@ -1749,6 +1829,9 @@ class EditNoteTypeDialog(QDialog):
 
         kind = note_type_kind(model)
         preset = NOTE_TYPES.get(kind, {})
+        self.optional_names = preset.get("optional_fields", ())
+        self.saved_optional_fields = enabled_optional_fields(model, preset)
+        self.optional_fields = OptionalFieldsControls(self.optional_names, self.saved_optional_fields)
         self.is_multiple_choice = kind == MULTIPLE_CHOICE_KIND
         self.option_count = QSpinBox()
         self.saved_option_count = multiple_choice_option_count(
@@ -1794,7 +1877,9 @@ class EditNoteTypeDialog(QDialog):
         self.option_layout_default.setCurrentIndex(max(0, self.option_layout_default.findData(layout_default)))
 
         note_group = QGroupBox("Note type")
-        note_layout = QFormLayout(note_group)
+        note_group_layout = QVBoxLayout(note_group)
+        note_layout = QFormLayout()
+        note_group_layout.addLayout(note_layout)
         note_layout.addRow("Name", QLabel(model["name"]))
         self.upgrade_preference = QComboBox()
         preferences = ("css", "skip") if kind == CUSTOM_KIND else UPGRADE_PREFERENCES
@@ -1818,12 +1903,12 @@ class EditNoteTypeDialog(QDialog):
             option_count_row.addWidget(self.reset_option_count)
             option_count_row.addStretch()
             note_layout.addRow(option_count_label, option_count_row)
-            self.option_count_warning = QLabel()
-            self.option_count_warning.setWordWrap(True)
-            note_layout.addRow(self.option_count_warning)
-            self.option_count.valueChanged.connect(self.update_option_count_controls)
-            self.update_option_count_controls(self.option_count.value())
             note_layout.addRow("Notes using this type", QLabel(str(self.note_count())))
+        if self.optional_names:
+            note_layout.addRow("Optional fields", self.optional_fields)
+        self.field_removal_warning = QLabel()
+        self.field_removal_warning.setWordWrap(True)
+        note_group_layout.addWidget(self.field_removal_warning)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel
@@ -1852,27 +1937,42 @@ class EditNoteTypeDialog(QDialog):
             self.multiple_choice_controls.hide()
             layout.addWidget(self.appearance)
         layout.addWidget(buttons)
+        self.option_count.valueChanged.connect(self.update_field_controls)
+        for checkbox in self.optional_fields.checkboxes.values():
+            checkbox.toggled.connect(self.update_field_controls)
+        self.update_field_controls()
         self.saved_settings = self.settings_values()
 
-    def update_option_count_controls(self, count):
-        self.reset_option_count.setVisible(count != self.saved_option_count)
-        removed_fields = multiple_choice_fields_to_remove(self.model, self.saved_option_count, count)
+    def update_field_controls(self):
+        count = self.option_count.value()
+        if self.is_multiple_choice:
+            self.reset_option_count.setVisible(count != self.saved_option_count)
+        optional_fields = self.optional_fields.selected(self.optional_names)
+        self.appearance.set_preview_kind(note_type_kind(self.model), show_header="Header" in optional_fields)
+        removed_fields = note_type_fields_to_remove(
+            self.model, self.saved_option_count if self.is_multiple_choice else None, count,
+            self.saved_optional_fields, optional_fields,
+        )
         if removed_fields:
-            self.option_count_warning.setText(
+            self.field_removal_warning.setText(
                 f"Saving will remove {', '.join(removed_fields)} and delete their contents "
                 "from every note of this type."
             )
-        self.option_count_warning.setVisible(bool(removed_fields))
+        self.field_removal_warning.setVisible(bool(removed_fields))
 
     def note_count(self):
         return len(self.collection.find_notes(f"mid:{self.model['id']}"))
 
-    def confirm_remove_options(self, field_names):
-        return askUser(
+    def confirm_remove_fields(self, field_names):
+        message = (
             f"Remove {', '.join(field_names)}?\n\n"
             f"Notes using this type: {self.note_count()}. Removing these fields deletes their "
-            "contents from every note of this type. Correct Answers stays as entered, so "
-            "review any answers that reference the removed options.",
+            "contents from every note of this type."
+        )
+        if any(name.startswith("Option ") for name in field_names):
+            message += " Review any Correct Answers that reference the removed options."
+        return askUser(
+            message,
             parent=self,
             defaultno=True,
         )
@@ -1883,6 +1983,7 @@ class EditNoteTypeDialog(QDialog):
             style_application=self.appearance.style_application_value(),
             shuffle_default=self.shuffle_default.isChecked(),
             option_count=self.option_count.value(),
+            optional_fields=self.optional_fields.selected(self.optional_names),
             answer_coloring=self.answer_coloring.currentData(),
             option_labels=self.option_labels.currentData(),
             option_layout_default=self.option_layout_default.currentData(),
@@ -1908,7 +2009,8 @@ class EditNoteTypeDialog(QDialog):
                 result = edit_note_type_settings(
                     self.models, self.model, **settings,
                     confirm_overwrite=self.confirm_overwrite,
-                    confirm_remove_options=self.confirm_remove_options,
+                    confirm_remove_fields=self.confirm_remove_fields,
+                    confirm_schema_change=mw.confirm_schema_modification if mw is not None else None,
                     preferred_upgrade=preference if preference_changed else None,
                 )
         except (AnkiError, OSError) as error:
@@ -2115,7 +2217,7 @@ class MultipleChoiceTagsDialog(QDialog):
             picker = QComboBox()
             if initial is None:
                 picker.addItem("Keep each note’s current setting" if len(notes) > 1 else "Keep current setting", None)
-            picker.addItem("Use note type default", "")
+            picker.addItem("Note type default", "")
             for value, label in choices.items():
                 picker.addItem(label, value)
             picker.setCurrentIndex(0 if initial is None else picker.findData(initial))
@@ -3160,6 +3262,38 @@ def edit_browser_multiple_choice_settings(browser, notes, skipped):
     update_browser_notes(browser, updated)
 
 
+def confirm_recall_mode_bulk(parent, note_ids):
+    unique_ids = sorted(set(note_ids))
+    if not unique_ids:
+        return False
+    return askUser(f"Change Study mode for {len(unique_ids)} compatible Multiple Choice notes?", parent=parent)
+
+
+def apply_recall_mode_bulk(parent, collection, note_ids, mode):
+    if not confirm_recall_mode_bulk(parent, note_ids):
+        return
+    try:
+        changed = update_recall_mode_tags(collection, note_ids, mode)
+    except AnkiError as error:
+        showInfo(str(error), parent=parent, textFormat="plain")
+        return
+    tooltip(f"Updated {changed} notes", parent=parent)
+
+
+def add_recall_mode_submenu(menu, parent, collection, note_ids):
+    unique_ids = sorted(set(note_ids))
+    if not unique_ids:
+        return None
+    submenu = QMenu("Study mode", menu)
+    menu.addMenu(submenu)
+    for label, mode in (("MCQs", "mcqs"), ("Recall", "recall"), ("Reset to note type default", "reset")):
+        action = submenu.addAction(label)
+        action.triggered.connect(
+            lambda _checked=False, mode=mode: apply_recall_mode_bulk(parent, collection, unique_ids, mode)
+        )
+    return submenu
+
+
 def can_convert_to_material(model):
     return (
         ChangeNotetypeDialog is not None and model["type"] in (MODEL_STD, MODEL_CLOZE)
@@ -3562,7 +3696,17 @@ def add_browser_material_actions(browser, menu):
         action.triggered.connect(
             lambda: apply_style_to_browser_selection(browser, style_notes, models, len(note_ids) - len(style_notes))
         )
+    if can_convert:
+        action = menu.addAction("Convert to Material…")
+        action.triggered.connect(
+            lambda: browser.editor.call_after_note_saved(
+                # Leave the editor's JavaScript callback before creating a web view.
+                lambda: QTimer.singleShot(0, lambda: convert_browser_notes_to_material(browser, note_ids, source))
+            )
+        )
     if choice_notes:
+        menu.addSeparator()
+        add_recall_mode_submenu(menu, browser, browser.col, [note.id for note in choice_notes])
         action = menu.addAction("Edit Multiple Choice settings…")
         action.triggered.connect(
             lambda: edit_browser_multiple_choice_settings(browser, choice_notes, len(note_ids) - len(choice_notes))
@@ -3573,15 +3717,31 @@ def add_browser_material_actions(browser, menu):
                 lambda: suggest_browser_layouts(browser, [note.id for note in choice_notes])
             )
         )
-    if can_convert:
-        action = menu.addAction("Convert to Material…")
-        action.triggered.connect(
-            lambda: browser.editor.call_after_note_saved(
-                # Return from the editor's JavaScript callback before creating either web view.
-                lambda: QTimer.singleShot(0, lambda: convert_browser_notes_to_material(browser, note_ids, source))
-            )
-        )
+def add_deck_browser_recall_mode_action(menu, deck_id):
+    collection = mw.col
+    deck = collection.decks.get(deck_id) if deck_id else None
+    if not deck:
+        return
+    # Anki's deck search includes child decks when the deck name ends in *.
+    deck_name = deck["name"]
+    note_ids = set()
+    escaped_deck_name = deck_name.replace('"', '\\"')
+    for card_id in collection.find_cards(f'deck:"{escaped_deck_name}*"'):
+        card = collection.get_card(card_id)
+        note_ids.add(card.nid)
+    compatible = []
+    for note_id in note_ids:
+        note = collection.get_note(note_id)
+        model = note.note_type()
+        if model and supports_multiple_choice_tags(model):
+            compatible.append(note_id)
+    if not compatible:
+        return
+    menu.addSeparator()
+    add_recall_mode_submenu(menu, mw, collection, compatible)
 
 
 gui_hooks.main_window_did_init.append(setup_menu)
 gui_hooks.browser_will_show_context_menu.append(add_browser_material_actions)
+if hasattr(gui_hooks, "deck_browser_will_show_options_menu"):
+    gui_hooks.deck_browser_will_show_options_menu.append(add_deck_browser_recall_mode_action)

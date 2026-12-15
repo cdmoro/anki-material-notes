@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STYLE_SOURCES = ("base", "variants", "elements", "audio", "utils")
-GUIDE = ROOT / "docs" / "using-style-tags.md"
+GUIDE = ROOT / "site" / "style-tags.md"
 CATALOG_START = "<!-- BEGIN STYLE TAG CATALOG -->"
 CATALOG_END = "<!-- END STYLE TAG CATALOG -->"
 TAG_SELECTOR = re.compile(r"\.note:is\(\.(note-[a-z0-9-]+), \.Material\\:\\:\1\)")

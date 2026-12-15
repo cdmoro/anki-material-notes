@@ -21,13 +21,13 @@ The screenshots show the visual difference. They are examples of the card result
 
 | One column | Two columns |
 | --- | --- |
-| ![Multiple Choice answer shown in one column](screenshots/mc-feedback-green-red.png) | ![Multiple Choice answer shown in two columns](screenshots/mc-layout-two-columns.png) |
+| ![Multiple Choice answer shown in one column](/screenshots/mc-feedback-green-red.png) | ![Multiple Choice answer shown in two columns](/screenshots/mc-layout-two-columns.png) |
 
 You can find more tags in the sections below. Use at most one valid tag from each setting category on a note. You can combine tags from different categories, such as `note-layout-1` and `note-label-option-upper-alpha`. Style tags such as `note-pink-outlined` can also be combined with Multiple Choice setting tags.
 
 When creating or editing a Multiple Choice note type, choose **Anki** in the appearance selector to use Anki’s card typography, background, and native radio buttons and checkboxes. It retains answer selection, single or multiple correct answers, shuffling, labels, explanations, sources, feedback palettes and symbols, and one- or two-column layouts. The question separator spans the card; the answer options and content below them are centered and limited to 500 px.
 
-In Anki Desktop, select notes or cards in **Browse**, right-click, and choose **Edit Multiple Choice settings…**. Each control shows the selection’s setting alongside the note type default. Choose **Use note type default** to remove an override. When selected notes have different values for a setting, **Keep each note’s current setting** preserves those differences. For a single note type managed by the add-on, **Edit note type defaults…** opens the defaults that apply to every note of that type.
+In Anki Desktop, select notes or cards in **Browse**, right-click, and choose **Edit Multiple Choice settings…**. Each control shows the selection’s setting alongside the note type default. Choose **Note type default** to remove an override. When selected notes have different values for a setting, **Keep each note’s current setting** preserves those differences. For a single note type managed by the add-on, **Edit note type defaults…** opens the defaults that apply to every note of that type.
 
 ## Suggest layouts for selected notes
 
@@ -41,24 +41,24 @@ In Anki Desktop or the web demo, hold **Alt** (**Option ⌥** on Mac) on the fro
 
 Release **Alt** or **Option** to hide the badges. In Anki Desktop, you can then use your usual shortcuts to reveal the answer and rate the card.
 
-![A two-column Multiple Choice card showing shortcut badges 1 through 4](screenshots/mc-keyboard-shortcuts.jpg)
+![A two-column Multiple Choice card showing shortcut badges 1 through 4](/screenshots/mc-keyboard-shortcuts.jpg)
 
 ## Available tags
 
 Use at most one valid tag from each category on a note.
 
-### Recall mode
+### Study mode
 
 | Tag | Description |
 | --- | --- |
 | `note-recall-mode-1` | Use regular Multiple Choice review (default). |
 | `note-recall-mode-2` | Hide the answer options on the front and reveal the correct answers on the back. |
 
-Use Recall mode to try to remember the answer before revealing it. The back also shows **Explanation** and **Source** when filled in. Choose **Mode → Recall** in **Note settings…** to enable it for the entire note type. Use **Browse → Edit Multiple Choice settings…** or the tags above to override it on individual notes. For existing note types, use **Upgrade note…** to update the templates and CSS.
+Study mode lets you choose **MCQs** or **Recall**. Recall helps you try to remember the answer before revealing it. The back also shows **Explanation** and **Source** when filled in. Choose **Study mode → Recall** in **Note settings…** to set it as the note type default. For an individual note, choose **Note type default**, **MCQs**, or **Recall** in **Edit Multiple Choice settings…**. In Browse, select Multiple Choice notes or cards, right-click, and choose **Study mode → MCQs**, **Recall**, or **Reset to note type default** to update the selection in bulk. In the deck list, open a deck’s options menu to apply the same actions to compatible notes in that deck and its subdecks. Anki asks you to confirm the number of affected notes. Both menus ignore other note types, deduplicate cards belonging to the same note, and support Anki’s **Undo**. For existing note types, use **Upgrade note…** to update the templates and CSS.
 
 | Recall front | Recall back |
 | --- | --- |
-| ![Question without the answer options](screenshots/mc-recall-front.png) | ![Question and correct answers only](screenshots/mc-recall-back.png) |
+| ![Question without the answer options](/screenshots/mc-recall-front.png) | ![Question and correct answers only](/screenshots/mc-recall-back.png) |
 
 ### Selection limit and counter
 
@@ -71,7 +71,7 @@ Use Recall mode to try to remember the answer before revealing it. The back also
 
 Set **Limit selections** and **Show selection count** independently in **Note settings…**. Both apply only to the front of regular Multiple Choice cards with more than one correct answer. With only the counter enabled, it can show `(3/2)`.
 
-![Question with the counter at (2/2) and remaining choices disabled](screenshots/mc-selection-count-limit.png)
+![Question with the counter at (2/2) and remaining choices disabled](/screenshots/mc-selection-count-limit.png)
 
 ### Shuffle options
 
@@ -92,7 +92,7 @@ Set **Limit selections** and **Show selection count** independently in **Note se
 
 | Material theme | Anki theme |
 | --- | --- |
-| ![Binary layout in the Material theme](screenshots/mc-layout-binary.png) | ![Binary layout in the Anki theme](screenshots/mc-layout-binary-anki.png) |
+| ![Binary layout in the Material theme](/screenshots/mc-layout-binary.png) | ![Binary layout in the Anki theme](/screenshots/mc-layout-binary-anki.png) |
 
 ### Option size
 
@@ -124,7 +124,7 @@ Each option can have up to six characters, including spaces. Decimals, percentag
 
 New Multiple Choice note types default to no option labels. Add `note-label-option-upper-alpha` or another label tag to show labels, or change the note type’s **Option labels** default in the add-on. Existing note types keep the default already saved in their template; choose **None** in **Note settings…** to change one to the new default.
 
-![Multiple Choice choices with letter labels](screenshots/mc-labels-letters.jpg)
+![Multiple Choice choices with letter labels](/screenshots/mc-labels-letters.jpg)
 
 ### Answer feedback
 
@@ -140,7 +140,7 @@ Each preview stacks four options vertically: **A** and **B** are correct, and **
 
 These previews use the default answer-feedback mode with the same four option states listed above.
 
-![Multiple Choice answer feedback in green and red](screenshots/mc-feedback-green-red.png)
+![Multiple Choice answer feedback in green and red](/screenshots/mc-feedback-green-red.png)
 
 | Tag | Description | Results |
 | --- | --- | --- |
@@ -264,6 +264,6 @@ The configuration tags replace the `Shuffle Options` and `Option Layout` fields.
 - `Correct Answers` (required to color answers correctly)
 - `Explanation` and `Source` (optional)
 
-Use **Header** for a centered line above the question, such as **History of the UK** or **Test 1 · 4/24**. Leave it blank to keep the original spacing. The header appears on both sides, including in Recall mode. For existing add-on note types, choose **Upgrade note… → Upgrade templates and CSS** to add the field while keeping your note contents. When copying the templates by hand, add a field named `Header` before pasting the new front template.
+Use **Header** for a centered line above the question, such as **History of the UK** or **Test 1 · 4/24**. Leave it blank to keep the original spacing. The header appears on both sides, including in Recall mode. Enable **Header**, **Explanation**, and **Source** individually in **Optional fields** when creating the type or later in **Settings…**. New types start with these fields disabled, and template upgrades preserve the enabled fields. When copying the templates by hand, add a field named `Header` before pasting the new front template.
 
 In **Correct Answers**, enter letters (`A C` or `A,C`) or option numbers (`1 3`), separated by spaces, commas, or both. Number 1 means Option A. Blank optional choices keep their positions and labels when choices are shuffled.

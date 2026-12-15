@@ -2,7 +2,11 @@
   "basic": {
     "label": "Basic",
     "description": "A question and answer for general flashcards.",
-    "fields": ["Front", "Back"],
+    "fields": ["Front", "Back", "Header"],
+    "optional_fields": ["Header"],
+    "field_descriptions": {
+      "Header": "Optional heading above the prompt."
+    },
     "front": "front.html",
     "back": "back.html"
   },
@@ -79,6 +83,7 @@
     "label": "Multiple Choice",
     "description": "Choose from 2 to 10 interactive answers, then use Show Answer to see correct, incorrect and missed choices.",
     "fields": ["Question", "Header", "Option A", "Option B", "Correct Answers", "Explanation", "Source"],
+    "optional_fields": ["Header", "Explanation", "Source"],
     "option_count_default": 4,
     "field_descriptions": {
       "Correct Answers": "Enter letters (A or A,C) or option numbers (1 or 1,4), separated by commas or spaces. Numbers map to Option A, Option B, and so on. Out-of-range choices are ignored; unparseable text makes the answer key empty.",

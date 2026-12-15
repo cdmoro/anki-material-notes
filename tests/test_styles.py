@@ -242,7 +242,10 @@ class AnkiStyleTests(unittest.TestCase):
             self.addon["create_note_type"](self.models, "basic", name, style_application="tags")
 
     def test_reducing_option_count_requires_confirmation_and_preserves_other_fields(self):
-        self.addon["create_note_type"](self.models, "multiple-choice", "Quiz", option_count=4)
+        self.addon["create_note_type"](
+            self.models, "multiple-choice", "Quiz", option_count=4,
+            optional_fields=("Header", "Explanation", "Source"),
+        )
         model = self.models.byName("Quiz")
         note = self.collection.new_note(model)
         values = {
@@ -260,14 +263,14 @@ class AnkiStyleTests(unittest.TestCase):
                 "correct-and-errors", "none", 1, lambda _: False, **kwargs,
             )
 
-        self.assertEqual(resize(2, confirm_remove_options=lambda _: False), "skipped")
+        self.assertEqual(resize(2, confirm_remove_fields=lambda _: False), "skipped")
         self.assertEqual(dict(self.collection.get_note(note.id).items()), values)
 
         def confirm_removed_fields(fields):
             self.assertEqual(fields, ["Option C", "Option D"])
             return True
 
-        self.assertEqual(resize(2, confirm_remove_options=confirm_removed_fields), "updated")
+        self.assertEqual(resize(2, confirm_remove_fields=confirm_removed_fields), "updated")
         expected = {field: value for field, value in values.items() if field not in ("Option C", "Option D")}
         self.assertEqual(dict(self.collection.get_note(note.id).items()), expected)
         model = self.models.byName("Quiz")
@@ -280,7 +283,10 @@ class AnkiStyleTests(unittest.TestCase):
         ])
 
     def test_upgrade_moves_appended_option_without_changing_values(self):
-        self.addon["create_note_type"](self.models, "multiple-choice", "Quiz", option_count=7)
+        self.addon["create_note_type"](
+            self.models, "multiple-choice", "Quiz", option_count=7,
+            optional_fields=("Header", "Explanation", "Source"),
+        )
         model = self.models.by_name("Quiz")
         option = next(field for field in model["flds"] if field["name"] == "Option G")
         self.models.reposition_field(model, option, len(model["flds"]) - 1)
@@ -303,21 +309,22 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual(dict(self.collection.get_note(note.id).items()), values)
         self.assertEqual(update(self.models, upgraded, upgraded["css"], lambda _: False), "up to date")
 
-    def test_full_upgrade_adds_optional_header_without_changing_notes_or_cards(self):
+    def test_full_upgrade_respects_existing_optional_fields_without_changing_notes_or_cards(self):
         header_block = '{{#Header}}<div class="header">{{Header}}</div>{{/Header}}'
         for existing_header in (False, True):
             with self.subTest(existing_header=existing_header):
                 name = f"Quiz {existing_header}"
-                self.addon["create_note_type"](self.models, "multiple-choice", name, recall_mode=True)
+                optional_fields = ("Header", "Explanation", "Source") if existing_header else ("Explanation", "Source")
+                self.addon["create_note_type"](
+                    self.models, "multiple-choice", name, recall_mode=True, optional_fields=optional_fields,
+                )
                 model = self.models.by_name(name)
                 template = model["tmpls"][0]
                 template["qfmt"] = template["qfmt"].replace(f"        {header_block}\n", "")
-                header = model["flds"][1]
-                self.assertEqual(header["name"], "Header")
                 if existing_header:
+                    header = model["flds"][1]
+                    self.assertEqual(header["name"], "Header")
                     self.models.reposition_field(model, header, len(model["flds"]) - 1)
-                else:
-                    self.models.remove_field(model, header)
                 self.addon["record_installed_content"](model, "multiple-choice", model["css"], template)
                 self.models.update_dict(model)
                 model = self.models.by_name(name)
@@ -336,17 +343,17 @@ class AnkiStyleTests(unittest.TestCase):
                 original_cards = [card.id for card in note.cards()]
 
                 update = self.addon["update_note_type"]
-                css = model["css"]
-                self.assertEqual(update(self.models, model, css, lambda _: False, css_only=True), "up to date")
+                self.assertEqual(update(self.models, model, model["css"], lambda _: False, css_only=True), "up to date")
                 self.assertEqual(self.models.by_name(name)["flds"], model["flds"])
+                css = model["css"] + "\n/* Updated CSS */"
                 self.assertEqual(update(self.models, model, css, lambda _: False), "updated")
                 upgraded = self.models.by_name(name)
-                self.assertEqual(upgraded["flds"][-1 if existing_header else 1]["name"], "Header")
-                self.assertEqual(upgraded["tmpls"][0]["qfmt"].count(header_block), 1)
+                self.assertEqual(upgraded["flds"], model["flds"])
+                self.assertEqual(upgraded["tmpls"][0]["qfmt"].count(header_block), int(existing_header))
                 self.assertEqual(update(self.models, upgraded, css, lambda _: False), "up to date")
 
                 saved = self.collection.get_note(note.id)
-                self.assertEqual(dict(saved.items()), {"Header": "", **original_values})
+                self.assertEqual(dict(saved.items()), original_values)
                 self.assertCountEqual(saved.tags, note.tags)
                 self.assertEqual([card.id for card in saved.cards()], original_cards)
                 card = saved.cards()[0]
@@ -359,7 +366,7 @@ class AnkiStyleTests(unittest.TestCase):
         templates = self.addon["template_content"](
             self.addon["NOTE_TYPES"]["multiple-choice"],
             {"palette": "anki"},
-            "fixed", option_count=4,
+            "fixed", option_count=4, optional_fields=("Explanation",),
         )
         self.assertIn('class="note front question-card note-anki"', templates["qfmt"])
         self.assertIn('class="note back choice-answer-card note-anki"', templates["afmt"])
@@ -368,6 +375,112 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertIn("Persistence.setItem", templates["qfmt"])
         self.assertIn("correct-answer", templates["afmt"])
         self.assertIn("{{Explanation}}", templates["afmt"])
+
+    def test_edit_optional_quiz_fields_confirms_removal_and_preserves_other_data(self):
+        app = QApplication.instance() or QApplication([])
+        model = self.addon["create_note_type"](self.models, "multiple-choice", "Modular Quiz", option_count=2)
+        required = ("Question", "Option A", "Option B", "Correct Answers")
+        self.assertEqual(tuple(field["name"] for field in model["flds"]), required)
+        for field in ("Header", "Explanation", "Source"):
+            self.assertNotIn("{{" + field + "}}", model["tmpls"][0]["qfmt"] + model["tmpls"][0]["afmt"])
+        note = self.collection.new_note(model)
+        values = dict(zip(required, ("Which year?", "1066", "1215", "A")))
+        for name, value in values.items():
+            note[name] = value
+        self.collection.add_note(note, 1)
+        [card_id] = [card.id for card in note.cards()]
+
+        edit = self.addon["EditNoteTypeDialog"]
+        confirm_overwrite = Mock(return_value=False)
+        native = Mock()
+        native.confirm_schema_modification.return_value = True
+        confirm = Mock(return_value=False)
+        with patch.dict(edit.save.__globals__, {"mw": native, "askUser": confirm, "showInfo": Mock()}):
+            dialog = edit(None, self.collection, self.models.by_name("Modular Quiz"), confirm_overwrite)
+            for checkbox in dialog.optional_fields.checkboxes.values():
+                checkbox.setChecked(True)
+            dialog.save()
+            confirm.assert_not_called()
+            native.confirm_schema_modification.assert_called_once()
+            note = self.collection.get_note(note.id)
+            for field in ("Header", "Explanation", "Source"):
+                self.assertEqual(note[field], "")
+                note[field] = f"Content for {field}"
+            self.collection.update_note(note)
+
+            dialog = edit(None, self.collection, self.models.by_name("Modular Quiz"), confirm_overwrite)
+            dialog.show()
+            app.processEvents()
+            self.assertTrue(all(checkbox.isChecked() for checkbox in dialog.optional_fields.checkboxes.values()))
+            dialog.optional_fields.checkboxes["Header"].setChecked(False)
+            dialog.optional_fields.checkboxes["Source"].setChecked(False)
+            self.assertTrue(dialog.field_removal_warning.isVisible())
+            self.assertIn("Header, Source", dialog.field_removal_warning.text())
+            native.reset_mock()
+            dialog.save()
+            confirm.assert_called_once()
+            native.confirm_schema_modification.assert_not_called()
+            self.assertEqual(dict(self.collection.get_note(note.id).items()), dict(note.items()))
+
+            confirm.return_value = True
+            native.confirm_schema_modification.return_value = False
+            dialog.save()
+            self.assertEqual(dict(self.collection.get_note(note.id).items()), dict(note.items()))
+            native.confirm_schema_modification.return_value = True
+            dialog.save()
+
+        model = self.models.by_name("Modular Quiz")
+        update = self.addon["update_note_type"]
+        self.assertEqual(update(self.models, model, model["css"] + "\n/* New CSS */", confirm_overwrite), "updated")
+        saved = self.collection.get_note(note.id)
+        self.assertEqual(dict(saved.items()), {**values, "Explanation": "Content for Explanation"})
+        [card] = saved.cards()
+        self.assertEqual(card.id, card_id)
+        self.assertIn("Content for Explanation", card.answer())
+        self.assertNotIn("Content for Header", card.answer())
+        self.assertNotIn("Content for Source", card.answer())
+        confirm_overwrite.assert_not_called()
+
+    def test_basic_header_updates_both_templates_and_preserves_card_generation(self):
+        create = self.addon["create_note_type"]
+        model = create(self.models, "basic", "Modular Basic")
+        self.assertEqual([field["name"] for field in model["flds"]], ["Front", "Back"])
+        note = self.collection.new_note(model)
+        note["Front"] = "Prompt"
+        self.collection.add_note(note, 1)
+        [forward_id] = [card.id for card in note.cards()]
+
+        edit = self.addon["edit_note_type_settings"]
+        confirm = Mock(return_value=False)
+
+        def set_header(fields, **kwargs):
+            return edit(
+                self.models, self.models.by_name("Modular Basic"), None, "fixed", False, 4,
+                "correct-and-errors", "none", 1, confirm, optional_fields=fields, **kwargs,
+            )
+
+        self.assertEqual(set_header(("Header",)), "updated")
+        note = self.collection.get_note(note.id)
+        note["Header"] = "Topic"
+        self.collection.update_note(note)
+        self.assertTrue(self.addon["add_reverse_card_to_note_type"](self.models, model["id"]))
+        self.assertEqual([card.id for card in note.cards()], [forward_id])
+        note["Back"] = "Answer"
+        self.collection.update_note(note)
+        forward, reverse = note.cards()
+        self.assertEqual(forward.id, forward_id)
+        for card, prompt in ((forward, "Prompt"), (reverse, "Answer")):
+            self.assertIn(f'<div class="header">Topic</div>{prompt}', card.question())
+            self.assertEqual(card.answer().count('<div class="header">Topic</div>'), 1)
+
+        model = self.models.by_name("Modular Basic")
+        self.assertEqual(self.addon["prepare_note_type_upgrade"](self.models, model, model["css"])[0], "up to date")
+        self.assertEqual(set_header((), confirm_remove_fields=lambda fields: fields == ["Header"]), "updated")
+        note = self.collection.get_note(note.id)
+        self.assertEqual(dict(note.items()), {"Front": "Prompt", "Back": "Answer"})
+        self.assertEqual([card.id for card in note.cards()], [forward.id, reverse.id])
+        self.assertTrue(all("Topic" not in card.question() for card in note.cards()))
+        confirm.assert_not_called()
 
     def test_anki_is_a_css_appearance_with_native_layout(self):
         self.addon["create_note_type"](
@@ -695,7 +808,14 @@ class AnkiStyleTests(unittest.TestCase):
         dialog.show()
         app.processEvents()
         self.assertIn('class="note front question-card ', self.preview_html.call_args.args[0])
-        self.assertIn('<div class="header">History of the UK</div>', self.preview_html.call_args.args[0])
+        header_markup = '<div class="header">History of the UK</div>'
+        self.assertNotIn(header_markup, self.preview_html.call_args.args[0])
+        self.assertTrue(all(not checkbox.isChecked() for checkbox in dialog.optional_fields.checkboxes.values()))
+        dialog.optional_fields.checkboxes["Source"].setChecked(True)
+        dialog.optional_fields.checkboxes["Header"].setChecked(True)
+        self.assertIn(header_markup, self.preview_html.call_args.args[0])
+        self.assertIn("Question, Header, Option A", dialog.fields.text())
+        self.assertTrue(dialog.fields.text().endswith("Correct Answers, Source"))
         self.assertIn('data-choice="B"', self.preview_html.call_args.args[0])
         self.assertIn("<span>Option B</span>", self.preview_html.call_args.args[0])
         self.assertEqual(appearance.dark_preview.isChecked(), self.addon["theme_manager"].night_mode)
@@ -718,6 +838,9 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertFalse(appearance.tag_controls.isVisible())
         self.assertEqual(appearance.style_tags.text(), "")
         self.assertIn('class="note back "', self.preview_html.call_args.args[0])
+        self.assertTrue(dialog.optional_fields.checkboxes["Source"].isHidden())
+        self.assertEqual(dialog.fields.text(), "Front, Back, Header")
+        dialog.optional_fields.checkboxes["Header"].setChecked(False)
         appearance.dark_preview.setChecked(True)
         self.assertIn('class="card nightMode preview-stage"', self.preview_html.call_args.args[0])
         appearance.palette.setCurrentIndex(appearance.palette.findData("inverted"))
@@ -866,15 +989,15 @@ class AnkiStyleTests(unittest.TestCase):
         app.processEvents()
         self.assertEqual(dialog.option_count.value(), 7)
         self.assertFalse(dialog.reset_option_count.isVisible())
-        self.assertFalse(dialog.option_count_warning.isVisible())
+        self.assertFalse(dialog.field_removal_warning.isVisible())
 
         dialog.option_count.setValue(5)
         self.assertTrue(dialog.reset_option_count.isVisible())
-        self.assertTrue(dialog.option_count_warning.isVisible())
-        self.assertIn("Option F, Option G", dialog.option_count_warning.text())
+        self.assertTrue(dialog.field_removal_warning.isVisible())
+        self.assertIn("Option F, Option G", dialog.field_removal_warning.text())
         dialog.option_count.setValue(8)
         self.assertTrue(dialog.reset_option_count.isVisible())
-        self.assertFalse(dialog.option_count_warning.isVisible())
+        self.assertFalse(dialog.field_removal_warning.isVisible())
 
         dialog.shuffle_default.setChecked(True)
         dialog.upgrade_preference.setCurrentIndex(dialog.upgrade_preference.findData("css"))
@@ -882,7 +1005,7 @@ class AnkiStyleTests(unittest.TestCase):
         dialog.reset_option_count.click()
         self.assertEqual(dialog.option_count.value(), 7)
         self.assertFalse(dialog.reset_option_count.isVisible())
-        self.assertFalse(dialog.option_count_warning.isVisible())
+        self.assertFalse(dialog.field_removal_warning.isVisible())
         dialog.save()
         model = self.models.byName("Quiz")
         self.assertEqual(model["mfc_option_count"], 7)
@@ -1109,8 +1232,13 @@ class AnkiStyleTests(unittest.TestCase):
         populate_menu(browser, menu)
         actions = [action for action in menu.actions() if not action.isSeparator()]
         self.assertEqual([action.text() for action in actions], [
-            "Apply Material style…", "Edit Multiple Choice settings…", "Suggest layouts…",
+            "Apply Material style…", "Study mode", "Edit Multiple Choice settings…", "Suggest layouts…",
         ])
+        visible_actions = menu.actions()
+        self.assertTrue(any(
+            visible_actions[index].isSeparator() and visible_actions[index + 1].text() == "Study mode"
+            for index in range(len(visible_actions) - 1)
+        ))
 
         def choose_style(dialog):
             self.assertEqual(dialog.note_count.text(), "1")
@@ -1130,17 +1258,17 @@ class AnkiStyleTests(unittest.TestCase):
             recall = dialog.settings["note-recall-mode"]
             layout = dialog.settings["note-layout"]
             shuffle = dialog.settings["note-shuffle-options"]
-            self.assertEqual(recall.currentText(), "Use note type default")
+            self.assertEqual(recall.currentText(), "Note type default")
             self.assertEqual(dialog.default_labels["note-recall-mode"].text(), "MCQs")
             self.assertEqual(layout.currentText(), "2 columns")
             self.assertEqual(dialog.default_labels["note-layout"].text(), "1 column")
-            self.assertEqual(shuffle.currentText(), "Use note type default")
+            self.assertEqual(shuffle.currentText(), "Note type default")
             mixed = self.addon["MultipleChoiceTagsDialog"](browser, [
                 self.collection.get_note(quiz), default_note,
             ], 0)
             self.assertEqual(mixed.settings["note-layout"].currentText(), "Keep each note’s current setting")
             self.assertEqual(mixed.default_labels["note-layout"].text(), "Varies by note type")
-            self.assertEqual(mixed.settings["note-shuffle-options"].currentText(), "Use note type default")
+            self.assertEqual(mixed.settings["note-shuffle-options"].currentText(), "Note type default")
             self.assertEqual(mixed.selected_settings(), {})
             self.assertTrue(mixed.edit_defaults_button.isHidden())
             layout.setCurrentIndex(layout.findData(""))
@@ -1172,8 +1300,8 @@ class AnkiStyleTests(unittest.TestCase):
             patch.object(self.addon["EditNoteTypeDialog"], "exec", edit_defaults),
             patch.dict(populate_menu.__globals__, {"CollectionOp": collection_op, "mw": main_window}),
         ):
-            for action in actions[:2]:
-                action.trigger()
+            for label in ("Apply Material style…", "Edit Multiple Choice settings…"):
+                next(action for action in actions if action.text() == label).trigger()
         main_window.reset.assert_called_once()
 
         self.assertEqual(set(self.collection.get_note(dynamic).tags), {"Material::note-blue-base", "subject::science"})
@@ -1183,6 +1311,94 @@ class AnkiStyleTests(unittest.TestCase):
             "note-sound-feedback-2", "subject::science",
         })
         self.assertEqual(set(self.collection.get_note(unselected).tags), set(choice_tags))
+
+    def test_recall_mode_bulk_tags_keep_all_choices_deduplicate_and_undo(self):
+        edit = self.addon["edit_recall_mode_tags"]
+        self.assertEqual(edit(["x", "Material::note-recall-mode-0"], "recall"), ["x", "note-recall-mode-2"])
+        self.assertEqual(edit(["x", "note-recall-mode-2"], "mcqs"), ["x", "note-recall-mode-1"])
+        self.assertEqual(edit([
+            "x", "note-recall-mode-0", "Material::note-recall-mode-1", "note-recall-mode-2",
+        ], "reset"), ["x"])
+
+        self.addon["create_note_type"](self.models, "multiple-choice", "Recall bulk")
+        model = self.models.by_name("Recall bulk")
+        note = self.collection.new_note(model)
+        for field in note.keys():
+            note[field] = field
+        note.tags = ["keep", "Material::note-recall-mode-0"]
+        self.collection.add_note(note, 1)
+        note_id = note.id
+        before = list(note.tags)
+        updated = self.addon["update_recall_mode_tags"](self.collection, [note_id, note_id], "recall")
+        self.assertEqual(updated, 1)
+        self.assertEqual(self.collection.get_note(note_id).tags, ["keep", "note-recall-mode-2"])
+        self.collection.undo()
+        self.assertEqual(self.collection.get_note(note_id).tags, before)
+
+    def test_recall_submenu_only_appears_for_compatible_notes(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        self.addon["create_note_type"](self.models, "multiple-choice", "Recall menu")
+        self.addon["create_note_type"](self.models, "basic", "Recall basic")
+        ids = []
+        for name in ("Recall menu", "Recall basic"):
+            note = self.collection.new_note(self.models.by_name(name))
+            for field in note.keys():
+                note[field] = field
+            self.collection.add_note(note, 1)
+            ids.append(note.id)
+        browser = QWidget()
+        browser.col = self.collection
+        browser.selected_notes = lambda: [ids[1]]
+        menu = QMenu(browser)
+        self.addon["add_browser_material_actions"](browser, menu)
+        self.assertEqual(menu.actions(), [])
+        browser.selected_notes = lambda: [ids[0]]
+        self.addon["add_browser_material_actions"](browser, menu)
+        action = next(item for item in menu.actions() if item.menu())
+        self.assertEqual(action.text(), "Study mode")
+        self.assertEqual([item.text() for item in action.menu().actions()], [
+            "MCQs", "Recall", "Reset to note type default",
+        ])
+
+    def test_deck_recall_menu_includes_subdecks_and_deduplicates_notes(self):
+        app = QApplication.instance() or QApplication([])
+        self.addCleanup(app.processEvents)
+        self.addon["create_note_type"](self.models, "multiple-choice", "Deck recall")
+        self.addon["create_note_type"](self.models, "basic", "Deck basic")
+        model = self.models.by_name("Deck recall")
+        basic = self.models.by_name("Deck basic")
+        mc_note = self.collection.new_note(model)
+        for field in mc_note.keys():
+            mc_note[field] = field
+        mc_note.tags = ["note-recall-mode-0"]
+        self.collection.add_note(mc_note, 1)
+        basic_note = self.collection.new_note(basic)
+        for field in basic_note.keys():
+            basic_note[field] = field
+        self.collection.add_note(basic_note, 1)
+        parent = self.collection.decks.id("Parent")
+        child = self.collection.decks.id("Parent::Child")
+        self.collection.set_deck([card.id for card in mc_note.cards()], child)
+        cards = mc_note.cards()
+        with_cards = [cards[0].id, cards[0].id, *([cards[1].id] if len(cards) > 1 else [])]
+        menu = QMenu()
+        main_window = Mock(col=self.collection)
+        with (
+            patch.object(self.collection, "find_cards", return_value=with_cards),
+            patch.dict(self.addon["add_deck_browser_recall_mode_action"].__globals__, {
+                "askUser": Mock(return_value=True), "tooltip": Mock(), "mw": main_window,
+            }),
+        ):
+            self.addon["add_deck_browser_recall_mode_action"](menu, parent)
+            self.collection.find_cards.assert_called_once_with('deck:"Parent*"')
+            submenu = next(action.menu() for action in menu.actions() if action.menu())
+            self.assertEqual(submenu.title(), "Study mode")
+            ask = self.addon["confirm_recall_mode_bulk"].__globals__["askUser"]
+            ask.reset_mock()
+            submenu.actions()[0].trigger()
+            ask.assert_called_once()
+            self.assertIn("1 compatible Multiple Choice notes", ask.call_args.args[0])
 
     def test_layout_suggestions_for_image_options(self):
         self.addon["create_note_type"](self.models, "multiple-choice", "Image quiz")

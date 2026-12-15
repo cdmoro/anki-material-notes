@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Multiple Choice has an optional **Header** field for a topic or quiz position above the question. Upgrading templates and CSS adds the field to existing types and preserves note contents.
+- **Study mode** settings and bulk actions use **Note type default**, **MCQs**, and **Recall**. Browse and deck actions apply the matching mode tags and can be undone.
+- **Optional fields** can be enabled when creating or editing a note type. Multiple Choice supports **Header**, **Explanation**, and **Source**. Basic supports **Header**, including on reverse cards. Template upgrades preserve enabled fields. Removing a field asks for confirmation before deleting its contents.
 - Each note type can prefer templates and CSS, CSS only, or skipping bulk upgrades.
 - The Multiple Choice answer side omits the feedback block when there is no feedback, explanation, or source to show.
 

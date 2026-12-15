@@ -5,5 +5,4 @@ __pycache__/
 /site/public/
 /site/.vitepress/cache/
 /site/.vitepress/dist/
-/site/multiple-choice-settings.md
 /public/

@@ -15,6 +15,8 @@ Você também pode baixar o arquivo nas [versões do GitHub](https://github.com/
 
 Escolha **+ → Basic** para cartões de pergunta e resposta ou **+ → Multiple Choice** para cartões interativos. Configure entre 2 e 10 campos de opções e preencha apenas os necessários para cada pergunta, com um mínimo de dois.
 
+Em **Optional fields**, escolha **Header** para Basic ou **Header**, **Explanation** e **Source** para Multiple Choice. Esses campos começam desativados nos tipos novos. Em Basic, **Header** aparece acima da pergunta nos dois sentidos. Para alterar os campos depois, selecione o tipo e abra **Settings…**. Após a confirmação, remover um campo apaga seu conteúdo de todas as notas do tipo. As atualizações dos modelos preservam os campos ativados.
+
 Ao criar um tipo Basic, marque **Generate reverse card** para revisar cada nota nos dois sentidos. Preencha **Front** e **Back** uma vez para gerar dois cartões com o mesmo estilo Material.
 
 Para um tipo Material Basic existente com um único modelo de cartão, selecione-o e clique em **Add reverse card…**. A confirmação mostra quantos cartões serão gerados a partir das notas com conteúdo em **Back**. Os cartões existentes mantêm o progresso de estudo. Você pode desfazer a alteração no menu **Editar** do Anki.
@@ -35,7 +37,9 @@ Ative **Dynamic styles (advanced)** para usar estilos diferentes em um mesmo tip
 
 ## Editar uma seleção no Browse
 
-Clique com o botão direito nas notas selecionadas e escolha **Apply Material style…** ou **Edit Multiple Choice settings…**. As configurações atuais aparecem ao lado dos valores padrão. Escolha **Use note type default** para voltar ao valor do tipo de nota. Se a seleção usar um único tipo gerenciado pelo complemento, **Edit note type defaults…** abre as configurações desse tipo.
+Clique com o botão direito nas notas selecionadas e escolha **Apply Material style…** ou **Edit Multiple Choice settings…**. As configurações atuais aparecem ao lado dos valores padrão. Escolha **Note type default** para voltar ao valor do tipo de nota. Se a seleção usar um único tipo gerenciado pelo complemento, **Edit note type defaults…** abre as configurações desse tipo.
+
+O menu **Study mode → MCQs, Recall** ou **Reset to note type default** define o modo de estudo das notas compatíveis de múltipla escolha. O Anki confirma a quantidade de notas afetadas, conta cada nota apenas uma vez mesmo que tenha vários cartões e oferece **Desfazer**.
 
 ![Configurações de uma nota de múltipla escolha ao lado dos valores padrão do tipo](/screenshots/addon-selected-settings.png)
 
@@ -46,6 +50,10 @@ Selecione notas ou cartões de Multiple Choice no **Navegador**, clique com o bo
 As candidatas ao layout binário têm duas opções curtas e uma resposta correta. Antes de aplicar, confirme que ✓ para a opção A e ✕ para a opção B fazem sentido para a pergunta. Para duas colunas, cada opção pode ter até quatro palavras e 15 caracteres, incluindo os espaços, com até 11 caracteres por palavra. Opções que combinam um número separado e texto, como datas, têm limite de nove caracteres. A análise inclui notas em Recall e ignora as que já têm tags de layout.
 
 ![Sugestões com botões por grupo e o layout padrão de cada tipo de nota](/screenshots/addon-suggest-layouts.png)
+
+O menu de contexto também oferece **Suggest layouts…** para analisar as notas selecionadas e sugerir layouts binário, de uma ou duas colunas e tamanho das opções. **Convert to Material…** converte notas padrão ou Cloze selecionadas e permite conferir como os cartões serão associados aos modelos Material.
+
+Na lista de baralhos, o menu de opções oferece **Study mode → MCQs, Recall** ou **Reset to note type default**. A operação inclui as notas compatíveis dos subbaralhos, ignora outros tipos de nota e pede confirmação da quantidade afetada.
 
 ## Converter notas existentes
 

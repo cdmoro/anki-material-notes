@@ -15,6 +15,8 @@ You can also download the installable file from [GitHub Releases](https://github
 
 Select **+** and choose **Basic** or **Multiple Choice**. For Multiple Choice, choose between 2 and 10 option fields. Each question can use as many of those fields as it needs, starting with two. The card uses radio buttons for a single correct answer and checkboxes for several.
 
+Under **Optional fields**, choose **Header** for Basic or **Header**, **Explanation**, and **Source** for Multiple Choice. These fields start disabled on new types. In Basic, **Header** appears above the prompt in both directions. To change the fields later, select the type and open **Settings…**. Removing a field deletes its contents from every note of the type after you confirm. Template upgrades preserve the enabled fields.
+
 When creating a Basic type, tick **Generate reverse card** to study each note in both directions. Fill in **Front** and **Back** once to generate two cards that share the same Material style.
 
 For an existing Material Basic type with one card template, select it and choose **Add reverse card…**. The confirmation shows how many cards will be generated from notes with content in **Back**. Existing cards keep their study progress. You can undo the change from Anki’s **Edit** menu.
@@ -36,9 +38,14 @@ Choose a fixed appearance when every card of the type should look the same. Enab
 ## Edit a selection in Browse
 
 - **Apply Material style…** changes the appearance of selected notes that support Material style tags.
-- **Edit Multiple Choice settings…** shows the current settings and note type defaults side by side. Change only the settings you need, or choose **Use note type default** to remove an individual override. **Edit note type defaults…** opens the shared settings when the selection uses one managed note type.
+- **Edit Multiple Choice settings…** shows the current settings and note type defaults side by side. Change only the settings you need, or choose **Note type default** to remove an individual override. **Edit note type defaults…** opens the shared settings when the selection uses one managed note type.
+- **Study mode → MCQs, Recall, or Reset to note type default** sets the study mode for compatible Multiple Choice notes. Anki confirms the number of selected notes, counts each note once even if it has multiple cards, and supports Undo.
+- **Suggest layouts…** analyzes selected Multiple Choice notes and offers Binary, one-column, two-column, and option-size suggestions.
+- **Convert to Material…** converts selected standard or Cloze notes and previews how their cards map to Material templates.
 
 ![Multiple Choice settings for a selected note showing two columns alongside its one-column default](/screenshots/addon-selected-settings.png)
+
+The deck list also provides **Study mode → MCQs, Recall, or Reset to note type default** in a deck’s options menu. It includes compatible notes from subdecks, ignores other note types, and asks you to confirm the affected-note count.
 
 ## Suggest layouts for existing notes
 
