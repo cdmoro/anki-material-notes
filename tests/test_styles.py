@@ -1361,6 +1361,51 @@ class AnkiStyleTests(unittest.TestCase):
             "MCQs", "Recall", "Reset to note type default",
         ])
 
+    def test_deck_recall_indicators_follow_effective_note_modes(self):
+        create = self.addon["create_note_type"]
+        create(self.models, "multiple-choice", "Recall default", recall_mode=True)
+        create(self.models, "multiple-choice", "MCQs default")
+        create(self.models, "basic", "Other notes")
+        decks = self.collection.decks
+        parent = decks.id("Parent")
+        child = decks.id("Parent::Child")
+        other = decks.id("Other")
+
+        def add_note(model_name, deck_id, tags=()):
+            note = self.collection.new_note(self.models.by_name(model_name))
+            for field in note.keys():
+                note[field] = field
+            note.tags = list(tags)
+            self.collection.add_note(note, deck_id)
+            return note.id
+
+        add_note("Recall default", child)
+        add_note("MCQs default", child, ["Material::note-recall-mode-2"])
+        overridden = add_note("Recall default", parent, ["note-recall-mode-1"])
+        add_note("Other notes", parent, ["note-recall-mode-2"])
+        add_note("MCQs default", other, ["note-recall-mode-1", "note-recall-mode-2"])
+
+        counts = self.addon["deck_recall_counts"]
+        self.assertEqual(counts(self.collection), {parent: (2, 3), child: (2, 2)})
+        parent_node = Mock(deck_id=parent, collapsed=False, children=[Mock(children=[])])
+        deck_browser = Mock(mw=Mock(col=self.collection))
+        deck_browser._render_data.tree.children = [parent_node]
+        links = "".join(f'<a onclick="return pycmd(\'open:{deck_id}\')">Deck</a>' for deck_id in (parent, child, other))
+        render = self.addon["render_deck_recall_indicators"]
+        expanded = Mock(tree=links, stats="")
+        render(deck_browser, expanded)
+        self.assertEqual(expanded.tree.count('class="mfc-deck-recall'), 1)
+        self.assertIn('title="Recall · 2 of 2 compatible notes"', expanded.tree)
+        self.assertTrue(expanded.tree.endswith(f'<a onclick="return pycmd(\'open:{other}\')">Deck</a>'))
+
+        parent_node.collapsed = True
+        collapsed = Mock(tree=links, stats="")
+        render(deck_browser, collapsed)
+        self.assertIn('title="Partial recall · 2 of 3 compatible notes"', collapsed.tree)
+
+        self.addon["update_recall_mode_tags"](self.collection, [overridden], "reset")
+        self.assertEqual(counts(self.collection), {parent: (3, 3), child: (2, 2)})
+
     def test_deck_recall_menu_includes_subdecks_and_deduplicates_notes(self):
         app = QApplication.instance() or QApplication([])
         self.addCleanup(app.processEvents)
