@@ -3262,15 +3262,12 @@ def edit_browser_multiple_choice_settings(browser, notes, skipped):
     update_browser_notes(browser, updated)
 
 
-def confirm_recall_mode_bulk(parent, note_ids):
-    unique_ids = sorted(set(note_ids))
-    if not unique_ids:
-        return False
-    return askUser(f"Change Study mode for {len(unique_ids)} compatible Multiple Choice notes?", parent=parent)
-
-
-def apply_recall_mode_bulk(parent, collection, note_ids, mode):
-    if not confirm_recall_mode_bulk(parent, note_ids):
+def apply_recall_mode_bulk(parent, collection, note_ids, mode, *, includes_subdecks=False):
+    if includes_subdecks and not askUser(
+        f"Change Study mode for {len(note_ids)} compatible Multiple Choice notes "
+        "in this deck and its subdecks?",
+        parent=parent,
+    ):
         return
     try:
         changed = update_recall_mode_tags(collection, note_ids, mode)
@@ -3282,7 +3279,7 @@ def apply_recall_mode_bulk(parent, collection, note_ids, mode):
     tooltip(f"Updated {changed} notes", parent=parent)
 
 
-def add_recall_mode_submenu(menu, parent, collection, note_ids):
+def add_recall_mode_submenu(menu, parent, collection, note_ids, *, includes_subdecks=False):
     unique_ids = sorted(set(note_ids))
     if not unique_ids:
         return None
@@ -3291,7 +3288,9 @@ def add_recall_mode_submenu(menu, parent, collection, note_ids):
     for label, mode in (("MCQs", "mcqs"), ("Recall", "recall"), ("Reset to note type default", "reset")):
         action = submenu.addAction(label)
         action.triggered.connect(
-            lambda _checked=False, mode=mode: apply_recall_mode_bulk(parent, collection, unique_ids, mode)
+            lambda _checked=False, mode=mode: apply_recall_mode_bulk(
+                parent, collection, unique_ids, mode, includes_subdecks=includes_subdecks,
+            )
         )
     return submenu
 
@@ -3823,16 +3822,11 @@ def refresh_deck_recall_indicators(changes, _handler):
 
 def add_deck_browser_recall_mode_action(menu, deck_id):
     collection = mw.col
-    deck = collection.decks.get(deck_id) if deck_id else None
-    if not deck:
+    if not deck_id or not collection.decks.have(deck_id):
         return
-    # Anki's deck search includes child decks when the deck name ends in *.
-    deck_name = deck["name"]
-    note_ids = set()
-    escaped_deck_name = deck_name.replace('"', '\\"')
-    for card_id in collection.find_cards(f'deck:"{escaped_deck_name}*"'):
-        card = collection.get_card(card_id)
-        note_ids.add(card.nid)
+    deck_ids = collection.decks.deck_and_child_ids(deck_id)
+    ids = ids2str(deck_ids)
+    note_ids = collection.db.list(f"SELECT DISTINCT nid FROM cards WHERE did IN {ids} OR odid IN {ids}")
     compatible = []
     for note_id in note_ids:
         note = collection.get_note(note_id)
@@ -3842,7 +3836,7 @@ def add_deck_browser_recall_mode_action(menu, deck_id):
     if not compatible:
         return
     menu.addSeparator()
-    add_recall_mode_submenu(menu, mw, collection, compatible)
+    add_recall_mode_submenu(menu, mw, collection, compatible, includes_subdecks=len(deck_ids) > 1)
 
 
 gui_hooks.main_window_did_init.append(setup_menu)

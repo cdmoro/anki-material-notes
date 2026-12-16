@@ -1360,6 +1360,11 @@ class AnkiStyleTests(unittest.TestCase):
         self.assertEqual([item.text() for item in action.menu().actions()], [
             "MCQs", "Recall", "Reset to note type default",
         ])
+        ask = Mock()
+        with patch.dict(self.addon["apply_recall_mode_bulk"].__globals__, {"askUser": ask, "tooltip": Mock()}):
+            action.menu().actions()[1].trigger()
+        ask.assert_not_called()
+        self.assertIn("note-recall-mode-2", self.collection.get_note(ids[0]).tags)
 
     def test_deck_recall_indicators_follow_effective_note_modes(self):
         create = self.addon["create_note_type"]
@@ -1406,44 +1411,50 @@ class AnkiStyleTests(unittest.TestCase):
         self.addon["update_recall_mode_tags"](self.collection, [overridden], "reset")
         self.assertEqual(counts(self.collection), {parent: (3, 3), child: (2, 2)})
 
-    def test_deck_recall_menu_includes_subdecks_and_deduplicates_notes(self):
+    def test_deck_recall_menu_confirms_parent_changes_only(self):
         app = QApplication.instance() or QApplication([])
         self.addCleanup(app.processEvents)
         self.addon["create_note_type"](self.models, "multiple-choice", "Deck recall")
-        self.addon["create_note_type"](self.models, "basic", "Deck basic")
         model = self.models.by_name("Deck recall")
-        basic = self.models.by_name("Deck basic")
-        mc_note = self.collection.new_note(model)
-        for field in mc_note.keys():
-            mc_note[field] = field
-        mc_note.tags = ["note-recall-mode-0"]
-        self.collection.add_note(mc_note, 1)
-        basic_note = self.collection.new_note(basic)
-        for field in basic_note.keys():
-            basic_note[field] = field
-        self.collection.add_note(basic_note, 1)
-        parent = self.collection.decks.id("Parent")
-        child = self.collection.decks.id("Parent::Child")
-        self.collection.set_deck([card.id for card in mc_note.cards()], child)
-        cards = mc_note.cards()
-        with_cards = [cards[0].id, cards[0].id, *([cards[1].id] if len(cards) > 1 else [])]
-        menu = QMenu()
-        main_window = Mock(col=self.collection)
-        with (
-            patch.object(self.collection, "find_cards", return_value=with_cards),
-            patch.dict(self.addon["add_deck_browser_recall_mode_action"].__globals__, {
-                "askUser": Mock(return_value=True), "tooltip": Mock(), "mw": main_window,
-            }),
-        ):
-            self.addon["add_deck_browser_recall_mode_action"](menu, parent)
-            self.collection.find_cards.assert_called_once_with('deck:"Parent*"')
-            submenu = next(action.menu() for action in menu.actions() if action.menu())
-            self.assertEqual(submenu.title(), "Study mode")
-            ask = self.addon["confirm_recall_mode_bulk"].__globals__["askUser"]
+        decks = self.collection.decks
+        parent = decks.id("Parent")
+        child = decks.id("Parent::Child")
+        similar = decks.id("Parent elsewhere")
+
+        def add_note(deck_id):
+            note = self.collection.new_note(model)
+            for field in note.keys():
+                note[field] = field
+            self.collection.add_note(note, deck_id)
+            return note.id
+
+        child_note = add_note(child)
+        similar_note = add_note(similar)
+        ask = Mock(side_effect=[False, True])
+        add_menu = self.addon["add_deck_browser_recall_mode_action"]
+        with patch.dict(add_menu.__globals__, {
+            "askUser": ask, "tooltip": Mock(), "mw": Mock(col=self.collection),
+        }):
+            parent_menu = QMenu()
+            add_menu(parent_menu, parent)
+            parent_modes = next(action.menu() for action in parent_menu.actions() if action.menu())
+            parent_modes.actions()[1].trigger()
+            self.assertEqual(self.collection.get_note(child_note).tags, [])
+            parent_modes.actions()[1].trigger()
+            self.assertEqual(self.collection.get_note(child_note).tags, ["note-recall-mode-2"])
+            self.assertEqual(self.collection.get_note(similar_note).tags, [])
+            self.assertEqual(ask.call_count, 2)
+            message = ask.call_args.args[0]
+            self.assertIn("1 compatible Multiple Choice notes", message)
+            self.assertIn("this deck and its subdecks", message)
+
             ask.reset_mock()
-            submenu.actions()[0].trigger()
-            ask.assert_called_once()
-            self.assertIn("1 compatible Multiple Choice notes", ask.call_args.args[0])
+            child_menu = QMenu()
+            add_menu(child_menu, child)
+            child_modes = next(action.menu() for action in child_menu.actions() if action.menu())
+            child_modes.actions()[2].trigger()
+            ask.assert_not_called()
+            self.assertEqual(self.collection.get_note(child_note).tags, [])
 
     def test_layout_suggestions_for_image_options(self):
         self.addon["create_note_type"](self.models, "multiple-choice", "Image quiz")
